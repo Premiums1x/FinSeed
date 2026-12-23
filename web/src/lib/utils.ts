@@ -19,7 +19,7 @@ export const tone = (v: number) => (v > 0 ? "text-up" : v < 0 ? "text-down" : "t
 
 const WEEK = "日一二三四五六";
 export const parts = (at: string) => {
-  const [date, time] = at.split(" ");
+  const [date, time] = at.slice(0, 16).split(/[ T]/);
   const [y, m, d] = date.split("-").map(Number);
   const w = WEEK[new Date(y, m - 1, d).getDay()];
   return { date, time, y, m, d, short: `${m}月${d}日`, week: `周${w}`, weekday: `星期${w}`, half: Number(time.slice(0, 2)) < 12 ? "上午" : "下午" };

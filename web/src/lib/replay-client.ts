@@ -28,7 +28,15 @@ async function request<T>(path: string, body?: object): Promise<T> {
       }
       throw new ReplayError("NETWORK", "连接不上回放服务，请检查网络后重试");
     }
-    const data = await res.json().catch(() => null);
+    // Keep start options unchanged for submission. Chart coordinates and fills
+    // use the same Beijing minute keys for the Vite fixture and FastAPI.
+    const data = await res.text().then((text) => JSON.parse(text, (key, value) => {
+      if (["at", "currentAt", "startAt", "barEndAt"].includes(key)
+          && typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\+08:00$/.test(value)) {
+        return value.slice(0, 16).replace("T", " ");
+      }
+      return value;
+    })).catch(() => null);
     if (!res.ok || !data) throw new ReplayError(data?.code ?? "UNKNOWN", data?.message ?? "回放服务没有正常响应", res.ok ? 0 : res.status);
     return data as T;
   }
@@ -105,9 +113,10 @@ export const replayClient = {
         request<{ version: number; items: Fill[] }>(`${path}/fills`),
         request<{ version: number; items: EquityPoint[] }>(`${path}/equity`),
       ]);
-      if (attempt >= 3 || (fills.version === snap.version && equity.version === snap.version)) {
+      if (fills.version === snap.version && equity.version === snap.version) {
         return { snapshot: accumulate(snap), fills: fills.items, equity: equity.items, plans: store.plans(id) };
       }
+      if (attempt >= 3) throw new ReplayError("VERSION_CONFLICT", "交易进度仍在变化，请稍后重新加载", 409);
     }
   },
   advance: async (s: Snapshot, mode: "BAR" | "NEXT_DAY", commandId: string) =>
