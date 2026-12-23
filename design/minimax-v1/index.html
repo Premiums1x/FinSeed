@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FinSeed · 历史练习样稿</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app" data-view="practice">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#075F59"/>
+        <path d="M8.5 22.5c0-6.6 3.9-10.4 9.6-10.4 0 6.6-3.9 10.4-9.6 10.4z" fill="#ffffff"/>
+        <path d="M16.8 24.5c0-4.7 2.8-7.4 6.9-7.4 0 4.7-2.8 7.4-6.9 7.4z" fill="#8FD8C8"/>
+        <path d="M6.5 12.5l5.2-4.2 3.6 2.6 4.4-5" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+      </svg>
+      <span class="wordmark">FinSeed</span>
+      <span class="topbar-sep" aria-hidden="true"></span>
+      <h1 class="topbar-title" id="viewTitle">历史练习</h1>
+    </div>
+
+    <div class="identity">
+      <span class="chip chip-sim" title="本局使用虚拟资金，不涉及真实交易">模拟账户 · 虚拟资金</span>
+      <span class="clock">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span class="clock-label">历史时间</span>
+        <b id="clockTime">2026-07-22 11:00</b>
+        <span class="clock-tag" id="clockTag">已揭示</span>
+      </span>
+    </div>
+
+    <nav class="views" id="viewSwitch" aria-label="视图" hidden>
+      <button type="button" data-view="practice" class="on">练习</button>
+      <button type="button" data-view="review">复盘</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost" id="btnRules">规则</button>
+      <button type="button" class="btn btn-ghost" id="btnRestart">重新练习</button>
+    </div>
+  </header>
+
+  <!-- ======================= 练习视图 ======================= -->
+  <main class="practice" id="practiceView">
+    <section class="col-main">
+
+      <article class="card chart-card">
+        <div class="instrument">
+          <div class="instrument-id">
+            <div class="instrument-name">
+              <strong id="instName">贵州茅台</strong>
+              <span class="code" id="instCode">600519</span>
+              <span class="unit" id="instUnit">股</span>
+            </div>
+            <div class="instrument-tags">
+              <span class="tag tag-history">历史回放 · 2026-07-22</span>
+              <span class="tag tag-soft" id="instBars">已揭示 66 根</span>
+            </div>
+          </div>
+          <div class="instrument-quote">
+            <div class="price-row">
+              <span class="price" id="price">—</span>
+              <span class="change" id="change">—</span>
+            </div>
+            <div class="quote-meta">
+              <span>昨收 <b id="prevClose">—</b></span>
+              <span>已揭示 <b id="revealedAt">—</b></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout" id="readout" aria-live="off"></div>
+
+        <div class="chart-wrap">
+          <canvas id="chart" role="img" aria-label="贵州茅台 5 分钟 K 线与成交量"></canvas>
+          <div class="chart-empty" id="chartEmpty" hidden></div>
+        </div>
+
+        <div class="controls">
+          <div class="controls-main">
+            <button type="button" class="btn btn-primary btn-step" id="btnStep">
+              <span class="step-label">下一根</span>
+              <span class="step-time" id="stepTime">11:05</span>
+            </button>
+            <div class="runstate">
+              <span class="dot" id="runDot"></span>
+              <span id="runState">已暂停</span>
+              <span class="runstate-sep">·</span>
+              <span id="runDetail">停在 11:00</span>
+            </div>
+          </div>
+          <div class="controls-progress">
+            <div class="strip" id="strip" aria-hidden="true"></div>
+            <span class="strip-text" id="stripText">今日 18 / 48 根</span>
+          </div>
+          <div class="controls-tools">
+            <div class="seg" role="group" aria-label="显示范围">
+              <button type="button" data-window="32">近 32 根</button>
+              <button type="button" data-window="all">全部</button>
+            </div>
+            <div class="seg" role="group" aria-label="均线">
+              <button type="button" data-ma="5">MA5</button>
+              <button type="button" data-ma="20">MA20</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card ledger-card">
+        <div class="ledger-head">
+          <div class="tabs" role="tablist" aria-label="本局明细">
+            <button type="button" role="tab" data-tab="position" class="on">持仓 <span class="count" id="nPos">0</span></button>
+            <button type="button" role="tab" data-tab="fills">成交 <span class="count" id="nFills">0</span></button>
+            <button type="button" role="tab" data-tab="equity">收益</button>
+          </div>
+          <span class="ledger-note" id="ledgerNote">本局明细</span>
+        </div>
+        <div class="ledger-body" id="ledgerBody"></div>
+      </article>
+
+    </section>
+
+    <aside class="col-side" id="colSide">
+      <form class="card ticket" id="ticket" autocomplete="off" novalidate>
+        <div class="sheet-head">
+          <strong>模拟下单</strong>
+          <button type="button" class="btn btn-ghost btn-close" id="btnCloseSheet" aria-label="关闭下单面板">关闭</button>
+        </div>
+
+        <section class="acct" aria-label="账户">
+          <div class="acct-total">
+            <span class="label">总资产（虚拟元）</span>
+            <b class="num" id="acctTotal">—</b>
+          </div>
+          <dl class="acct-grid">
+            <div><dt>可用现金</dt><dd class="num" id="acctCash">—</dd></div>
+            <div><dt>持仓市值</dt><dd class="num" id="acctMarket">—</dd></div>
+            <div><dt>累计盈亏</dt><dd class="num" id="acctPnl">—</dd></div>
+            <div><dt>已实现</dt><dd class="num" id="acctRealized">—</dd></div>
+          </dl>
+        </section>
+
+        <section class="plan" id="plan">
+          <button type="button" class="plan-toggle" id="planToggle" aria-expanded="false">
+            <span>计划（可选）</span>
+            <span class="plan-summary" id="planSummary">未记录</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="plan-body" id="planBody" hidden>
+            <label class="field">
+              <span class="field-label">我原本想投多少（占初始本金 %）</span>
+              <span class="field-input">
+                <input type="text" inputmode="numeric" id="planPercent" placeholder="例如 30" maxlength="3">
+                <span class="field-suffix">%</span>
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label">一句理由（可选）</span>
+              <input type="text" id="planReason" maxlength="40" placeholder="例如：先小仓试一次">
+            </label>
+            <p class="plan-note" id="planNote">计划在下单前记录，下单后不可修改。</p>
+          </div>
+        </section>
+
+        <section class="side" id="sideSection" aria-label="方向">
+          <div class="seg seg-side" role="group" aria-label="买卖方向">
+            <button type="button" id="sideBuy" class="on"><i class="dot-buy"></i>买入</button>
+            <button type="button" id="sideSell"><i class="dot-sell"></i>卖出</button>
+          </div>
+          <p class="side-note" id="sideNote"></p>
+        </section>
+
+        <section class="qty" id="qtySection" aria-label="数量">
+          <div class="qty-head">
+            <label class="field-label" for="qty" id="qtyLabel">委托数量（股）</label>
+            <span class="qty-limit" id="qtyLimit">可买 0 股</span>
+          </div>
+          <div class="qty-input">
+            <button type="button" class="stepper" id="qtyDec" aria-label="减少 1 股">−</button>
+            <input type="text" inputmode="numeric" id="qty" value="10" maxlength="9">
+            <button type="button" class="stepper" id="qtyInc" aria-label="增加 1 股">+</button>
+          </div>
+          <div class="chips" id="chips">
+            <button type="button" data-chip="10">10 股</button>
+            <button type="button" data-chip="0.25">25%</button>
+            <button type="button" data-chip="0.5">50%</button>
+            <button type="button" data-chip="1">全部</button>
+          </div>
+        </section>
+
+        <section class="estimate" id="estimateSection" aria-label="预估与成交">
+          <div class="est-row">
+            <span>当前价（<b id="estTime">11:00</b> 收盘）</span>
+            <b class="num" id="estPrice">—</b>
+          </div>
+          <div class="est-row est-strong">
+            <span>按当前价估算</span>
+            <b class="num" id="estAmount">—</b>
+          </div>
+          <p class="est-rule" id="estRule">成交按下一根开盘价，金额以成交为准。</p>
+          <p class="est-plan" id="estPlan" hidden></p>
+        </section>
+
+        <p class="ticket-state" id="ticketState" hidden></p>
+
+        <section class="submit">
+          <button type="submit" class="btn btn-primary btn-submit" id="submit">模拟买入</button>
+          <p class="submit-note" id="submitNote"></p>
+        </section>
+
+        <section class="receipt" id="receipt" hidden></section>
+      </form>
+    </aside>
+  </main>
+
+  <!-- ======================= 复盘视图 ======================= -->
+  <main class="review" id="reviewView" hidden>
+    <div class="review-inner">
+
+      <header class="rv-head">
+        <div class="rv-title">
+          <span class="rv-kicker">本次复盘</span>
+          <h2>贵州茅台 <span class="code">600519</span> · 2026-07-22</h2>
+        </div>
+        <div class="rv-actions">
+          <button type="button" class="btn btn-ghost" id="rvBack">返回练习</button>
+          <button type="button" class="btn btn-primary" id="rvNew">开始新练习</button>
+        </div>
+      </header>
+
+      <section class="rv-result card">
+        <div class="rv-result-main">
+          <span class="label">清仓实现盈亏（虚拟元）</span>
+          <b class="num rv-big" id="rvRealized">—</b>
+          <span class="rv-sub" id="rvRealizedSub">—</span>
+        </div>
+        <dl class="rv-facts" id="rvFacts"></dl>
+      </section>
+
+      <section class="rv-observe card">
+        <h3>一条可验证的观察</h3>
+        <p id="rvObservation">—</p>
+        <p class="rv-planline" id="rvPlanLine" hidden></p>
+      </section>
+
+      <section class="rv-chart card">
+        <div class="rv-chart-head">
+          <div>
+            <h3>行情证据</h3>
+            <p class="rv-chart-note" id="rvChartNote">买入与卖出都按所在 K 线的开盘价成交。</p>
+          </div>
+          <div class="rv-evidence-btns" id="rvEvidenceBtns"></div>
+        </div>
+        <div class="rv-banner" id="rvBanner" hidden>
+          <span class="rv-banner-text" id="rvBannerText"></span>
+          <button type="button" class="btn btn-ghost btn-small" id="rvExitEvidence">退出只读</button>
+        </div>
+        <div class="chart-wrap rv-chart-wrap">
+          <canvas id="rvChart" role="img" aria-label="本局买卖点所在的 5 分钟 K 线"></canvas>
+        </div>
+        <div class="readout" id="rvReadout"></div>
+      </section>
+
+      <section class="rv-cols">
+        <article class="card rv-block">
+          <h3>成交证据</h3>
+          <div id="rvEvidenceRows"></div>
+        </article>
+        <article class="card rv-block">
+          <h3>计划与实际仓位</h3>
+          <div id="rvCompare"></div>
+        </article>
+      </section>
+
+      <section class="card rv-block rv-trial">
+        <div class="rv-trial-head">
+          <div>
+            <h3>固定进出场价格，改变买入股数</h3>
+            <p class="rv-chart-note" id="rvTrialFixed">—</p>
+          </div>
+          <div class="rv-trial-controls">
+            <label class="field rv-qty">
+              <span class="field-label">买入股数</span>
+              <span class="field-input">
+                <input type="text" inputmode="numeric" id="rvQty" maxlength="9">
+                <span class="field-suffix">股</span>
+              </span>
+            </label>
+            <button type="button" class="btn btn-ghost" id="rvPlanBtn">按计划试算</button>
+            <button type="button" class="btn btn-ghost" id="rvActualBtn">恢复实际数量</button>
+          </div>
+        </div>
+        <p class="rv-trial-note" id="rvTrialNote"></p>
+        <div class="tablewrap" id="rvTrialTable"></div>
+      </section>
+
+      <section class="card rv-block rv-limits">
+        <h3>口径与局限</h3>
+        <ul>
+          <li>最深收盘浮盈亏只取 5 分钟收盘价，不是盘中最大亏损，也不是最大回撤。</li>
+          <li>买入金额占初始本金；买入那根收盘时的仓位按当时总资产计算。两个百分比的分母不同。</li>
+          <li>零费用、零滑点、零分红；数量不同只改变金额与仓位，不改变成交时点与价格。</li>
+          <li>只读证据只展示截止该笔成交的行情，不用之后的走势解释当时的决定。</li>
+        </ul>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="mobile-bar" id="mobileBar">
+    <div class="mobile-bar-acct">
+      <span>总资产 <b class="num" id="mTotal">—</b></span>
+      <span>现金 <b class="num" id="mCash">—</b></span>
+    </div>
+    <div class="mobile-bar-btns">
+      <button type="button" class="btn btn-primary" id="mBuy"><i class="dot-buy"></i>模拟买入</button>
+      <button type="button" class="btn btn-outline" id="mSell"><i class="dot-sell"></i>模拟卖出</button>
+    </div>
+  </div>
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+  <dialog id="rulesDialog" class="dlg">
+    <form method="dialog">
+      <h2>本局规则</h2>
+      <ul class="rules">
+        <li>这是模拟练习：初始 100,000 虚拟元，不涉及真实资金与真实委托。</li>
+        <li>行情是 2026-07-22 贵州茅台（600519）的真实历史 5 分钟 K 线，按结束时间逐根揭示；开局前的记录只用来观察。</li>
+        <li>每次下单消耗下一根 K 线：按它的开盘价成交、按它的收盘价计价，然后暂停。</li>
+        <li>零费用、零滑点；不能透支、卖空或回退时间。</li>
+        <li>首轮只支持一次建仓和一次清仓。到达 15:00 最后一根后不能再下单，未平仓只按收盘价估值。</li>
+        <li>查看历史、切换显示范围和复盘证据都是只读，不改变账户与进度。</li>
+      </ul>
+      <div class="dlg-actions"><button type="submit" class="btn btn-primary">知道了</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="restartDialog" class="dlg">
+    <form method="dialog">
+      <h2>重新练习</h2>
+      <p>回到 2026-07-22 11:00，账户恢复为 100,000 虚拟元，本局的成交、计划与复盘都会清空。</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn btn-ghost" value="cancel">取消</button>
+        <button type="submit" class="btn btn-primary" id="confirmRestart" value="restart">重新开始</button>
+      </div>
+    </form>
+  </dialog>
+
+</div>
+
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script src="review.js"></script>
+<script src="chart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

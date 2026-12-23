@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinSeed · 历史回放</title>
+<style>
+:root{--ink:#152b33;--muted:#60747b;--line:#e2e9eb;--brand:#007663;--tint:#e4f5ef;--up:#df4355;--dn:#00896d;--blue:#497ee0;--gold:#d88919;--paper:#f3f6f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button,select{cursor:pointer;white-space:nowrap}
+button{padding:0;border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:500;border-radius:8px;transition:background .15s,color .15s}
+button:hover:not(:disabled){background:#eff4f4}button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:not-allowed}
+:focus-visible{outline:3px solid #56b9aa;outline-offset:2px}
+svg{flex-shrink:0;vertical-align:middle}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1352px,94%);margin:auto}
+nav,.row,.between,.tabs,.actions{display:flex;align-items:center;gap:12px}
+.between,nav{justify-content:space-between}
+nav{height:65px}
+.logo{display:flex;align-items:center;gap:8px;font-size:23px;font-weight:750;letter-spacing:-.9px;color:#103f39}
+.brand{gap:18px}
+.brand h1{font-weight:600;font-size:16px;margin:0;padding-left:18px;line-height:22px;border-left:1px solid #ccd7d8}
+.actions button,.outline{padding:8px 14px;font-size:13px}
+.outline{border:1px solid #cedbda;background:white}
+main{padding:20px 0 32px}
+.portfolio{background:#103d39;color:white;border-radius:16px;position:relative;overflow:hidden;padding:21px 27px;display:grid;grid-template-columns:1.4fr 1.1fr 1fr 1fr .95fr;align-items:center;gap:16px}
+.portfolio:after{content:"";position:absolute;top:0;right:0;height:100%;width:26%;background:repeating-radial-gradient(ellipse 83% 145% at 101% 180%,transparent 0 9px,#65d8b525 9.5px 10px,transparent 10.5px 14px);pointer-events:none}
+.metric{position:relative;z-index:1;min-width:0}
+.metric span{display:flex;align-items:center;gap:8px;color:#b7d5cf;font-size:13px}
+.metric b{display:block;font-size:clamp(17px,1.55vw,23px);line-height:1.3;margin-top:6px;font-weight:600;letter-spacing:-.45px}
+.metric:first-child b{font-size:clamp(25px,2.25vw,34px);line-height:1.17}
+.metric:first-child{border-right:1px solid #ffffff29}
+.metric:nth-child(2){padding-left:8%}
+.metric em{font-size:11px;letter-spacing:0;border-radius:5px;background:#ffffff19;color:#c2f0db;padding:1px 6px;font-style:normal}
+.metric small{font-size:12px;margin-left:6px;font-weight:500}
+.up{color:var(--up)}.dn{color:var(--dn)}.portfolio .up{color:#ff9b9e}.portfolio .dn{color:#68e3bb}
+.grid{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) clamp(306px,26%,355px);gap:16px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 5px #203c4a03;min-width:0}
+.market{padding:0 21px;display:flex;flex-direction:column}
+.assetTabs{border-bottom:1px solid var(--line);gap:24px}
+.assetTabs button,.lower .tabs button{border-radius:0;position:relative;min-height:52px;font-size:15px;font-weight:600;color:#60747b}
+.assetTabs button:hover:not(:disabled),.lower .tabs button:hover{background:none;color:var(--brand)}
+.tabs button.on{color:var(--brand)}
+.tabs button.on:after{content:"";height:3px;background:var(--brand);position:absolute;bottom:-1px;left:0;right:0;border-radius:2px}
+.assetTabs small{font-size:12px;font-weight:400;opacity:.88}
+.assetTabs .clock{margin-left:auto;color:var(--muted);font-size:13px;gap:6px;white-space:nowrap}
+.quote{padding:12px 0 7px;gap:10px;flex-wrap:wrap}
+#price{font-size:27px;letter-spacing:-.65px;font-weight:650}
+#change{font-size:13px;font-weight:550}
+.quote .row{gap:9px}
+#zoom button{width:30px;height:30px;border:1px solid var(--line)}
+#zoom{margin-left:auto;gap:6px}
+.label{font-size:12px;color:var(--muted)}
+#period{background:#eef4f4;padding:3px 7px;border-radius:5px;font-size:12px;color:#354f54}
+#ohlc{display:flex;gap:5px 13px;flex-wrap:wrap;line-height:19px;color:var(--muted);font-size:12px;align-items:center}
+#ohlc b{font-weight:500;color:#324750}
+.legend{gap:11px;margin:8px 0 0}
+.legend button{font-size:12px;gap:5px}
+.legend button:before{content:"";display:inline-block;width:14px;height:2px;background:currentColor}
+.legend button[aria-pressed=false]{opacity:.65;text-decoration:line-through}
+#ma5{color:#ad6800}#ma20{color:#3569c9}
+#crossTime{color:var(--muted);font-size:12px}
+.plot{position:relative;flex:1;min-height:clamp(275px,33vh,410px);margin-top:2px}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.plot canvas{position:absolute;inset:0}
+.controls{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:13px 0;flex-wrap:wrap;gap:10px}
+.controls button,.controls select{height:36px;font-size:13px}
+.controls .row{gap:9px}
+.controls select{border:1px solid var(--line);border-radius:8px;padding:0 7px;background:white}
+.controls .outline{padding:0 10px}
+.primary,#play.primary{background:var(--brand);color:white;padding:0 17px;font-weight:600}
+.primary:hover:not(:disabled),#play.primary:hover{background:#006354}
+#runstate{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+#runstate:before{content:"";width:7px;height:7px;border-radius:50%;background:#b0bdc0}
+#runstate.playing:before{background:#0ab986}
+#jump{padding:0 8px}
+.ticket{padding:20px;display:flex;flex-direction:column;gap:15px}
+h2{font-size:17px;font-weight:650;margin:0}
+.muted{color:var(--muted)}
+.tag{font-size:12px;color:#267062;background:var(--tint);padding:4px 8px;border-radius:6px}
+.side{background:var(--paper);padding:4px;display:flex;border-radius:10px;gap:3px}
+.side button{width:50%;height:37px;font-weight:600;color:var(--muted)}
+#buy.on{background:#fff;color:var(--up);box-shadow:0 1px 4px #14283719}
+#sell.on{background:#fff;color:var(--dn);box-shadow:0 1px 4px #14283719}
+.ticket .between{font-size:13px}
+.ticket b{font-weight:600}
+.adjust{display:flex;align-items:center;border:1px solid #cdd9db;border-radius:9px;margin-top:8px;overflow:hidden}
+.adjust:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px #00766311}
+.adjust button{width:45px;height:42px;font-size:19px;border-radius:0}
+.adjust input{border:none;background:none;outline:none;width:0;flex:1;text-align:center;font-size:19px;font-weight:600}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.parts button{background:var(--paper);color:#324c51;padding:6px 0;font-size:12px}
+.parts button:hover:not(:disabled){color:var(--brand);background:var(--tint)}
+.summary{display:grid;gap:9px;padding-top:14px;border-top:1px solid var(--line)}
+.summary span,.ticket label{color:var(--muted)}
+#amount{font-size:16px}
+.confirm{margin-top:auto}
+#submit{height:45px;color:white;width:100%;background:var(--up);font-size:15px;font-weight:600;border-radius:9px}
+#submit.sell{background:var(--dn)}
+#submit:hover:not(:disabled){filter:brightness(.94)}
+.note{font-size:12px;display:flex;align-items:flex-start;gap:6px;color:var(--muted);margin:10px 0 0;line-height:1.65}
+.note svg{margin-top:2px}
+#error{font-size:12px;color:#bb3345;margin:0 0 6px}
+#error:empty{display:none}
+.lower{margin-top:16px;overflow:hidden}
+.lower .tabs{padding:0 22px;gap:25px;border-bottom:1px solid var(--line)}
+.lower .tabs button{font-size:14px;gap:7px}
+.count{font-size:11px;border-radius:5px;background:#edf3f3;padding:0 6px;line-height:18px}
+.on .count{background:var(--tint)}
+#ledger{min-height:105px}
+.empty{display:flex;align-items:center;justify-content:center;gap:10px;min-height:108px;color:var(--muted);font-size:13px;padding:16px}
+.empty svg{color:#8ca3a6}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:10px 20px;white-space:nowrap}
+td{border-top:1px solid var(--line)}th{font-weight:400;color:var(--muted);font-size:12px;background:#fafcfc}
+td:first-child,th:first-child{text-align:left}td button{color:var(--brand);font-size:13px;font-weight:600}
+td small{display:block;color:var(--muted);font-weight:400}
+.tablewrap{overflow:auto;max-height:325px}
+#equity{height:200px}
+#equityBox{padding:15px 20px}
+footer{font-size:12px;color:var(--muted);padding:15px 2px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;max-width:93%;width:max-content;border-radius:10px;background:#133833;color:white;box-shadow:0 6px 22px #1b373621;z-index:3;pointer-events:none}
+dialog{width:min(440px,92%);padding:25px;border:0;border-radius:17px;color:inherit;box-shadow:0 16px 65px #1630302b}
+dialog::backdrop{background:#10272966}
+dialog .primary{height:40px}
+dialog p,dialog li{font-size:14px;line-height:1.85;color:#405961}
+dialog li{margin:8px 0}
+dialog ul{padding-left:18px}
+dialog select{width:100%;margin:6px 0 15px;padding:10px;border:1px solid var(--line);border-radius:8px;background:white}
+dialog .actions{justify-content:flex-end;margin-top:16px}
+.x{width:32px;height:32px}
+#endInfo{padding:12px;background:#e7f6ef;color:#1e675c;margin-top:16px;border-radius:10px}
+[hidden]{display:none!important}
+@media(max-width:1080px){
+.wrap{width:96%}.market{padding:0 15px}.grid{grid-template-columns:minmax(0,1fr) 290px;gap:12px}
+.assetTabs{gap:14px}.assetTabs small{display:none}
+.metric small{display:block;margin:1px 0 0}.portfolio{padding:16px;gap:12px}
+th,td{padding:10px 11px}.ticket{padding:16px;gap:13px}
+}
+@media(max-width:880px){
+.grid{grid-template-columns:1fr}.ticket{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}.ticket>div:first-child,.ticket>.side{grid-column:1/-1}.ticket>.instrument{grid-column:1/-1}.ticket>.summary{grid-column:2;grid-row:4;padding:0;border:none}.ticket>.confirm{grid-column:1/-1}.plot{min-height:290px}.portfolio{grid-template-columns:1.25fr 1fr 1fr 1fr}.metric:nth-child(5){grid-column:4}.metric:nth-child(4){display:none}.metric:first-child b{font-size:22px}.metric:nth-child(2){padding:0}
+}
+@media(max-width:620px){
+nav{height:55px}.logo{font-size:20px;gap:5px}.brand{gap:10px}.brand h1{padding-left:10px;font-size:14px}.actions{gap:4px}nav .actions button{padding:7px;font-size:12px}nav .actions button span{display:none}
+main{padding:12px 0}.wrap{width:94%}.portfolio{grid-template-columns:1fr 1fr;gap:10px;padding:15px 16px}.metric:nth-child(4){display:block}.metric:nth-child(5){display:none}.metric:first-child{border:0}.metric b,.metric:first-child b{font-size:18px;line-height:1.3;margin-top:2px}.metric span{font-size:12px}.metric small{display:inline;font-size:11px;margin-left:5px}.metric em{display:none}
+.market{padding:0 12px}.assetTabs{gap:15px;flex-wrap:wrap;justify-content:flex-start;position:relative}
+.assetTabs button{font-size:14px;min-height:44px}.assetTabs .clock{font-size:12px;gap:3px}
+.assetTabs .clock svg{display:none}.quote{gap:4px;padding:8px 0}#price{font-size:22px}#change{font-size:12px}.quote .row{gap:5px}#ohlc{gap:3px 8px}#period{display:none}.plot{min-height:245px}.controls{padding:10px 0}.controls .row{gap:5px}.controls .outline{padding:0 8px}#play.primary{padding:0 11px}#runstate{display:none}#jump{padding:0 2px}#jump svg{display:none}.controls button,.controls select{font-size:12px}.ticket{gap:11px;display:flex}.ticket .summary{display:flex;flex-wrap:wrap;justify-content:space-between;padding-top:10px;border-top:1px solid var(--line)}.summary .between{gap:2px;display:grid;font-size:12px}.summary #amount{font-size:13px}
+.lower .tabs{gap:16px;padding:0 12px}.lower .tabs button{font-size:13px}.lower, .grid{margin-top:12px}.empty{font-size:12px}.empty svg{display:none}
+th,td{padding:10px;font-size:12px}.tablewrap{max-height:270px}
+}
+@media(max-width:390px){.brand h1{display:none}.assetTabs{gap:8px}.assetTabs button{font-size:12px}.assetTabs .clock{font-size:11px}.controls{gap:5px}.controls button svg{display:none}.metric small{display:block;margin:0}.lower .tabs{gap:10px}}
+@media(max-width:700px){
+ .tablewrap{max-height:370px}
+ .tablewrap thead{display:none}
+ .tablewrap table,.tablewrap tbody{display:block}
+ .tablewrap tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;border-bottom:1px solid var(--line);padding:12px}
+ .tablewrap tr:last-child{border:0}
+ .tablewrap td{display:block;padding:0;border:none;text-align:left;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+ .tablewrap td:before{content:attr(data-title);display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+ .tablewrap td:first-child{grid-column:span 2;font-weight:600}
+ .tablewrap td:first-child:before,.tablewrap td[data-title="操作"]:before{display:none}
+ .tablewrap td[data-title="操作"]{grid-column:span 2;align-self:center;text-align:right}
+ .tablewrap td[data-title="操作"] button{padding:6px 20px;background:var(--tint)}
+ .tablewrap td small{display:inline;margin-left:6px}
+ .tablewrap td[data-title="方向"]{text-align:right}
+ .tablewrap td[data-title="K 线结束时间"]{grid-column:1/-1}
+}
+</style></head>
+<body>
+<header><nav class="wrap"><div class="brand row"><div class="logo"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#007663"/><path d="M8 18a9 9 0 0 1 9 9 9 9 0 0 1-9-9" fill="#79e3ba"/><path d="M8 14a8 8 0 0 1 8 8v-3A13 13 0 0 1 26 6a13 13 0 0 1-10 13v3a8 8 0 0 1-8-8" fill="white"/></svg>FinSeed</div><h1>历史回放</h1></div><div class="actions"><button id="rules" aria-label="交易规则"><i data-i="help"></i><span>交易规则</span></button><button id="restart" class="outline"><i data-i="reset"></i>重新开局</button></div></nav></header>
+<main class="wrap">
+<section class="portfolio" aria-label="模拟账户">
+<div class="metric"><span>总资产（元）<em>模拟账户</em></span><b id="total"></b></div>
+<div class="metric"><span>累计收益</span><b id="pnl"></b></div>
+<div class="metric"><span>可用资金</span><b id="cash"></b></div>
+<div class="metric"><span>持仓市值</span><b id="market"></b></div>
+<div class="metric"><span>已实现收益</span><b id="realized"></b></div>
+</section>
+<div id="endInfo" hidden></div>
+<div class="grid">
+<section class="panel market">
+<div class="row tabs assetTabs">
+<button data-asset="0" class="on">贵州茅台 <small>600519</small></button><button data-asset="1">沪深300ETF <small>510300</small></button>
+<div class="clock row"><i data-i="calendar"></i><time id="clock"></time></div></div>
+<div class="quote row"><div class="row"><b id="price"></b><span id="change"></span></div><span id="period">5 分钟</span><div class="row" id="zoom"><button id="minus" title="缩小图表" aria-label="缩小图表"><i data-i="minus"></i></button><button id="plus" title="放大图表" aria-label="放大图表"><i data-i="plus"></i></button></div></div>
+<div id="ohlc"></div>
+<div class="legend row"><button id="ma5" aria-pressed="true"></button><button id="ma20" aria-pressed="true"></button><span id="crossTime"></span></div>
+<div class="plot"><canvas id="chart" aria-label="历史五分钟 K 线及成交量"></canvas></div>
+<div class="controls"><div class="row"><button id="play" class="primary"></button><button id="step" class="outline" title="前进一根 K 线"><i data-i="next"></i>下一根</button><select id="speed" aria-label="回放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></div><div class="row"><span id="runstate"></span><button id="jump" title="跳至下一交易日第一根 K 线">下一交易日<i data-i="skip"></i></button></div></div>
+</section>
+<section class="panel ticket">
+<div class="between"><h2>模拟交易</h2><span class="tag">市价单</span></div>
+<div class="side"><button id="buy">买入</button><button id="sell">卖出</button></div>
+<div class="between instrument"><span id="ticker" class="muted"></span><b id="spot"></b></div>
+<div><div class="between"><label id="qtyLabel" for="qty">委托数量</label><span id="limit"></span></div>
+<div class="adjust"><button id="decrease" aria-label="减少数量"><i data-i="minus"></i></button><input autocomplete="off" id="qty" type="text" inputmode="numeric" maxlength="9" value="10"><button id="increase" aria-label="增加数量"><i data-i="plus"></i></button></div>
+<div class="parts"><button data-f="0.25">25%</button><button data-f="0.5">50%</button><button data-f="0.75">75%</button><button data-f="1">全部</button></div></div>
+<div class="summary"><div class="between"><span>当前持仓</span><b id="held"></b></div><div class="between"><span>持仓盈亏</span><b id="floating"></b></div><div class="between"><span>预估金额</span><b id="amount"></b></div></div>
+<div class="confirm"><div id="error" role="status"></div><button id="submit"></button><p class="note"><i data-i="info"></i><span>下单自动前进一根，按该根开盘价成交后暂停。支持当日卖出，不计手续费。</span></p></div>
+</section>
+</div>
+<section class="panel lower"><div class="tabs"><button data-tab="0">当前持仓 <span id="nPos" class="count">0</span></button><button data-tab="1">成交记录 <span id="nTrades" class="count">0</span></button><button data-tab="2">收益曲线</button></div>
+<div id="ledger"></div></section>
+<footer>新浪财经历史行情 · 5 分钟 K 线 · 未复权 · 仅供模拟练习。涨跌幅相对前收盘计算，样本首日以开盘价为基准。<span id="storage"></span></footer></main>
+<div id="toast" role="status" hidden></div>
+<dialog id="ruleDlg"><div class="between"><h2>交易规则</h2><button class="x" aria-label="关闭" data-close><i data-i="x"></i></button></div>
+<ul><li>初始资金 100,000 虚拟元。两个标的共享资金和回放时间。开局前的 K 线仅供观察。</li>
+<li>每根代表 5 个交易分钟，时间标记为该段结束时刻。1× 每秒推进一根，跳过午休和休市。空格播放或暂停，右方向键前进一步。</li>
+<li>按当前收盘价估算，点击后在下一根的开盘价模拟成交，随后按这根的收盘价更新持仓。若跳空导致现金不足，订单不成交，时间仍推进。</li>
+<li>为方便练习，按 1 股或 1 份交易，可当日卖出。忽略手续费、滑点、分红、涨跌停限制和排队撮合。只允许用现金买入和卖出已有持仓。</li>
+<li>持仓采用移动平均成本，已实现收益来自卖出，累计收益还包括持仓浮盈亏。到最后一根按收盘价估值，不强制平仓。</li>
+<li>切换标的会暂停。重新开局可选择起始交易日，确认后会清空本局。回放数据和账户只在本地使用。</li></ul>
+<div class="actions"><button class="primary" data-close>知道了</button></div></dialog>
+<dialog id="restartDlg"><div class="between"><h2>重新开局</h2><button class="x" data-close aria-label="关闭"><i data-i="x"></i></button></div><p>选择回放起点。确认后会清空本局持仓和成交记录，并重新获得 100,000 虚拟元。</p>
+<label for="date">起始交易日</label><select id="date"></select><div class="actions"><button class="outline" data-close>取消</button><button id="fresh" class="primary">确认开局</button></div></dialog>
+<script>
+const rows=/*DATA*/;
+/*ENGINE*/
+/*APP*/
+</script></body></html>

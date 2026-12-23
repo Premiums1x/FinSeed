@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinSeed · 历史行情回放</title>
+<style>
+:root{color-scheme:light dark;--background:#ffffff;--paper:#eff3f5;--foreground:#192837;--blue:#325ac4;--green:#008568;--red:#d63c50;--line:#d8e0e5;--active:#113f39;--inv:#fff}
+@media(prefers-color-scheme:dark){:root{--background:#182329;--paper:#10191f;--foreground:#edf5fa;--blue:#94b8ff;--green:#44d5aa;--red:#ff7c89;--line:#3a4951;--active:#8de2cb;--inv:#102520}}
+*{box-sizing:border-box}body{margin:0;color:var(--foreground);background:var(--paper);font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(980px,96%);margin:3vh auto}header{display:flex;align-items:center;justify-content:space-between;margin:0 5px 15px;font-size:13px;color:var(--active)}
+strong{font-size:24px;letter-spacing:-1px}section{background:var(--background);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,32px)}
+h3{font-size:17px;margin:0;font-weight:600}button{font:inherit;font-weight:500;border:1px solid var(--line);color:inherit;background:transparent;cursor:pointer;padding:8px 15px;border-radius:8px}button[aria-pressed=true],.btn-primary{background:var(--active);color:var(--inv);border-color:var(--active)}
+button:disabled{opacity:.45;cursor:default}button:hover:enabled{border-color:var(--active)}
+input{accent-color:var(--active);cursor:pointer}label{cursor:pointer}footer{padding:14px 6px;font-size:13px;line-height:1.9;color:var(--foreground)}a{color:var(--blue)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:520px){body{font-size:14px}button{font-size:13px;padding:8px 7px;min-height:44px}main{margin:12px auto}}
+</style></head>
+<body><main><header><strong>FinSeed</strong><span>历史样本 · 2026.11.24 至 12.21</span></header>
+<section><div id="finseed-market" class="tabular-nums">
+<style>
+#finseed-market {display:grid;gap:14px;min-width:0;container-type:inline-size}
+#finseed-market .line{display:flex;gap:8px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#finseed-market .group {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#finseed-market .val {font-size:1.85em;letter-spacing:-.035em;font-weight:500;line-height:1.25}
+#finseed-market .details{display:flex;gap:5px 16px;flex-wrap:wrap;font-size:.9em;min-height:20px}
+#finseed-market .details span{white-space:nowrap}
+#finseed-market .sub{color:color-mix(in srgb,var(--foreground) 73%,var(--background))}
+#finseed-market svg {width:100%;display:block;touch-action:pan-y;cursor:crosshair}
+#finseed-market .play{display:grid;grid-template-columns:auto minmax(50px,1fr) auto;gap:14px;align-items:center}
+#finseed-market .track{display:grid;gap:3px;min-width:0}
+#finseed-market .track input{width:100%;margin:0}
+#finseed-market .hint{font-size:.84em;line-height:1.6}
+#finseed-market #fs-meta{min-height:18px}
+@container (max-width:440px){#finseed-market .play{gap:8px}#finseed-market .details{gap:4px 10px}#finseed-market .val{font-size:1.65em}}
+</style>
+<div class="line"><h3>2026 年末 · 日行情回放</h3></div>
+<div class="group" id="fs-assets" role="group" aria-label="切换标的">
+<button type="button" class="btn" aria-pressed="true">贵州茅台</button>
+<button type="button" class="btn" aria-pressed="false">沪深300ETF</button>
+<button type="button" class="btn" aria-pressed="false">华夏联接 A</button>
+</div>
+<div>
+<div class="line hint sub"><span id="fs-name"></span><span id="fs-day"></span></div>
+<div class="line" style="margin:5px 0 8px"><div class="group"><span id="fs-price" class="val"></span><span class="sub text-small" id="fs-unit"></span></div>
+<label class="form-check"><input class="form-check-input" type="checkbox" id="fs-mean" checked><span class="form-check-label" style="color:var(--blue)" id="fs-legend">5 日均线</span></label></div>
+<div id="fs-values" class="details"></div>
+</div>
+<svg id="fs-plot" role="img" aria-label="历史行情图"></svg>
+<div class="play">
+<button type="button" class="btn btn-primary" id="fs-go">回放</button>
+<label class="track"><span class="hint sub" id="fs-meta"></span><input type="range" min="1" max="20" value="20" id="fs-range" class="form-range" aria-label="回放至交易日"></label>
+<button type="button" class="btn" id="fs-step">下一日</button>
+</div>
+<div class="line hint sub"><span id="fs-info"></span><span id="fs-src"></span></div>
+<div class="sr-only" aria-live="polite" id="fs-live"></div>
+<script type="application/json" id="fs-quotes">{"series": [[["2026-11-25", 1458.0, 1480.0, 1447.0, 1474.84, 46674.0], ["2026-11-26", 1470.0, 1473.0, 1456.0, 1469.0, 32408.0], ["2026-11-27", 1469.99, 1481.41, 1452.99, 1472.36, 39808.0], ["2026-11-30", 1465.0, 1490.0, 1456.36, 1465.5, 47754.0], ["2026-12-01", 1464.33, 1486.43, 1450.1, 1481.06, 38560.0], ["2026-12-02", 1470.58, 1494.74, 1462.0, 1481.78, 39828.0], ["2026-12-03", 1477.02, 1485.0, 1466.0, 1485.0, 29834.0], ["2026-12-04", 1489.88, 1518.51, 1472.8, 1513.0, 57515.0], ["2026-12-07", 1518.0, 1532.88, 1507.5, 1532.88, 43230.0], ["2026-12-08", 1535.0, 1535.0, 1502.0, 1502.0, 40335.0], ["2026-12-09", 1510.0, 1529.5, 1503.1, 1523.0, 31394.0], ["2026-12-10", 1520.0, 1533.0, 1510.8, 1525.52, 28976.0], ["2026-12-11", 1538.68, 1550.0, 1510.6, 1542.0, 49685.0], ["2026-12-14", 1535.0, 1549.89, 1533.01, 1539.8, 27609.0], ["2026-12-15", 1535.8, 1558.73, 1520.9, 1525.0, 36887.0], ["2026-12-16", 1521.11, 1528.85, 1503.88, 1514.02, 28209.0], ["2026-12-17", 1508.0, 1524.1, 1506.06, 1512.0, 23910.0], ["2026-12-18", 1490.0, 1522.0, 1486.6, 1516.44, 33470.0], ["2026-12-21", 1517.17, 1526.5, 1492.1, 1500.93, 29174.0], ["2026-12-22", 1500.0, 1533.0, 1494.0, 1530.0, 37488.0]], [["2026-11-25", 4.004, 4.013, 3.962, 3.97, 19830746.0], ["2026-11-26", 3.987, 3.995, 3.952, 3.959, 8606401.0], ["2026-11-27", 3.973, 4.162, 3.958, 4.162, 30280345.0], ["2026-11-30", 4.145, 4.195, 4.103, 4.183, 31816542.0], ["2026-12-01", 4.154, 4.175, 4.141, 4.159, 18069391.0], ["2026-12-02", 4.156, 4.168, 4.128, 4.151, 10362572.0], ["2026-12-03", 4.137, 4.153, 4.123, 4.129, 5936082.0], ["2026-12-04", 4.152, 4.154, 4.069, 4.08, 38800066.0], ["2026-12-07", 4.063, 4.084, 4.045, 4.063, 23873435.0], ["2026-12-08", 4.06, 4.1, 4.045, 4.088, 8590663.0], ["2026-12-09", 4.071, 4.08, 4.056, 4.069, 5166145.0], ["2026-12-10", 4.076, 4.135, 4.069, 4.093, 8300363.0], ["2026-12-11", 4.06, 4.075, 4.025, 4.067, 10973909.0], ["2026-12-14", 4.07, 4.1, 4.057, 4.07, 8773676.0], ["2026-12-15", 4.05, 4.08, 4.048, 4.065, 8967281.0], ["2026-12-16", 4.045, 4.09, 4.038, 4.071, 9644298.0], ["2026-12-17", 4.078, 4.09, 4.062, 4.069, 16426023.0], ["2026-12-18", 4.078, 4.098, 4.051, 4.078, 36164338.0], ["2026-12-21", 4.074, 4.09, 4.063, 4.065, 11342234.0], ["2026-12-22", 4.06, 4.072, 4.027, 4.032, 48409245.0]], [["2026-11-24", 1.533], ["2026-11-25", 1.5089], ["2026-11-26", 1.5096], ["2026-11-27", 1.5699], ["2026-11-30", 1.5887], ["2026-12-01", 1.577], ["2026-12-02", 1.5748], ["2026-12-03", 1.569], ["2026-12-04", 1.5491], ["2026-12-07", 1.5449], ["2026-12-08", 1.5522], ["2026-12-09", 1.5457], ["2026-12-10", 1.5535], ["2026-12-11", 1.5427], ["2026-12-14", 1.5459], ["2026-12-15", 1.5433], ["2026-12-16", 1.545], ["2026-12-17", 1.544], ["2026-12-18", 1.5443], ["2026-12-21", 1.5433]]], "failed": [], "checked": "2026-12-22T16:53:18+08:00"}</script>
+<script>
+(()=>{
+const root=document.getElementById('finseed-market'), $=id=>root.querySelector('#fs-'+id);
+const payload=JSON.parse($('quotes').textContent), feeds=payload.series;
+let data=feeds?feeds[0]:payload;
+const N=data.length;
+const names=['贵州茅台 · 600519','华泰柏瑞沪深300ETF · 510300','华夏沪深300ETF联接A · 000051'];
+const buttons=Array.from($('assets').querySelectorAll('button')), svg=$('plot'), slider=$('range');
+let asset=0, end=N, hover=-1, timer=null, dx=1, left=6;
+if(feeds){
+  document.querySelector('header span').textContent='检查时间 · '+payload.checked.slice(0,16).replace('T',' ')+' 北京时间';
+  root.querySelector('h3').textContent='最近 20 个交易日 · 日行情回放';
+  window.addEventListener('DOMContentLoaded',()=>{
+    document.querySelector('footer').textContent='每个标的独立更新，按各自最近 20 条记录回放。切换时请核对日期。腾讯成交量以手计，价格未计入分红。重新采集后刷新页面即可读取新数据。';
+  });
+}
+const fmt=x=>x.toFixed([2,3,4][asset]);
+const dateAt=i=>data[i][0].slice(5).replace('-','/');
+const colorUp='var(--red)',colorDown='var(--green)',ink='var(--foreground)',blue='var(--blue)';
+function row(i){
+  if(feeds){
+    const [,o,h,l,c,v]=data[i];
+    return asset===2?{c:o}:{o,h,l,c,v};
+  }
+  const d=data[i],s=asset===0?1:6;
+  if(asset===2) return {c:d[11]};
+  return {o:d[s],h:d[s+1],l:d[s+2],c:d[s+3],v:d[s+4]};
+}
+function avg(i){let k=0;for(let n=i-4;n<=i;n++) k+=row(n).c;return k/5}
+function show(i){
+  const r=row(i), fund=asset===2;
+  $('day').textContent=data[i][0];
+  $('price').textContent=fmt(r.c);
+  $('unit').textContent=fund?'元 / 份 · 单位净值':'元 · 收盘';
+  $('legend').textContent='5 日均线'+(i>=4&&$('mean').checked?'  '+fmt(avg(i)):'');
+  let items;
+  if(fund){
+    const diff=r.c-row(0).c;
+    items=['期初净值 '+fmt(row(0).c),'较期初 '+(diff>0?'+':'')+diff.toFixed(4)+' 元'];
+  }else{
+    const unit=feeds?' 手':asset?' 份':' 股';
+    items=['开 '+fmt(r.o),'高 '+fmt(r.h),'低 '+fmt(r.l),'量 '+r.v.toLocaleString('en-US')+unit];
+  }
+  $('values').innerHTML=items.map(s=>'<span>'+s+'</span>').join('');
+}
+function draw(){
+  const w=Math.max(230,Math.floor(svg.getBoundingClientRect().width)), small=w<480, fund=asset===2;
+  const H=small?307:357,top=16,base=H-(fund?36:110), bottom=H-31, right=w-(asset===0?61:54);
+  const list=Array.from({length:end},(_,i)=>row(i));
+  const low=Math.min(...list.map(r=>r.l??r.c)), high=Math.max(...list.map(r=>r.h??r.c));
+  const pad=Math.max((high-low)*.09,Math.pow(10,-asset-2)*3), max=high+pad, min=low-pad;
+  dx=(right-left)/N;
+  const X=i=>left+(i+.5)*dx,Y=v=>top+(max-v)/(max-min)*(base-top);
+  let html='';
+  const line=(x,y,u,v,c,width=1,alpha=1,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+width+'" opacity="'+alpha+'" stroke-dasharray="'+dash+'"/>';
+  const label=(x,y,s,anchor='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+(small?11:12)+'" fill="'+ink+'" opacity=".72" text-anchor="'+anchor+'">'+s+'</text>';
+  const path=(d,col,width)=>'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round"/>';
+  const rect=(x,y,a,b,col,op)=>'<rect x="'+x+'" y="'+y+'" width="'+a+'" height="'+b+'" fill="'+col+'" opacity="'+op+'"/>';
+  svg.setAttribute('height',H);
+  svg.setAttribute('aria-label',names[asset]+(fund?'单位净值曲线':'日K与成交量')+'，至'+data[end-1][0]);
+  for(let j=0;j<=4;j++){
+    let v=min+(max-min)*j/4;
+    html+=line(left,Y(v),right,Y(v),ink,1,.12,'3 4')+label(w-1,Y(v)+4,fmt(v),'end');
+  }
+  const id=hover>=0?hover:end-1;
+  html+=rect(X(id)-dx*.48,top,dx*.96,bottom-top,ink,.048);
+  if(fund){
+    let d=list.map((r,i)=>(i?'L':'M')+X(i)+' '+Y(r.c)).join(' ');
+    html+='<path fill="var(--green)" opacity=".09" d="'+d+' L'+X(end-1)+' '+base+' L'+X(0)+' '+base+' Z"/>'+path(d,colorDown,2.3);
+    list.forEach((r,i)=>{html+='<circle cx="'+X(i)+'" cy="'+Y(r.c)+'" r="'+(i===id?4.4:2.1)+'" fill="'+colorDown+'"/>'});
+  }else{
+    const vmax=Math.max(...list.map(r=>r.v));
+    const volumeLabel=feeds?'成交量（万手）':asset?'成交量（亿份）':'成交量（万股）';
+    html+=line(left,bottom,right,bottom,ink,1,.18)+label(left,base+19,volumeLabel)+label(w-1,base+32,(vmax/(!feeds&&asset?1e8:1e4)).toFixed(2),'end');
+    list.forEach((r,i)=>{
+      let col=r.c>r.o?colorUp:r.c<r.o?colorDown:ink,bw=Math.min(dx*.59,23),vh=r.v/vmax*(bottom-base-28);
+      html+=line(X(i),Y(r.h),X(i),Y(r.l),col,1.35)+rect(X(i)-bw/2,Math.min(Y(r.o),Y(r.c)),bw,Math.max(1.6,Math.abs(Y(r.o)-Y(r.c))),col,1)+rect(X(i)-bw/2,bottom-vh,bw,vh,col,.55);
+    });
+  }
+  if($('mean').checked&&end>=5){
+    let d='';for(let i=4;i<end;i++) d+=(i>4?' L':'M')+X(i)+' '+Y(avg(i));
+    html+=path(d,blue,1.8);
+  }
+  for(const i of (small?[0,6,12,19]:[0,3,6,9,12,15,19])){
+    html+=label(i===0?left:i===19?right:X(i),H-8,dateAt(i),i===0?'start':i===19?'end':'middle')
+  }
+  html+=line(X(id),top,X(id),bottom,ink,1,.5,'3 4')+line(left,Y(row(id).c),right,Y(row(id).c),ink,1,.38,'3 4');
+  svg.innerHTML=html;
+  show(id);
+}
+function paint(){
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(asset===j)));
+  $('name').textContent=names[asset];
+  $('src').textContent=asset===2?'华夏基金 / 新浪财经':'英为财情 / Stock Analysis';
+  if(feeds){
+    data=feeds[asset];
+    const source=asset===2?'天天基金':'腾讯行情';
+    const status=payload.failed.includes(names[asset].slice(-6))?' · 更新失败，显示缓存':'';
+    $('src').textContent=source+' · 最新 '+data[N-1][0]+status;
+  }
+  $('info').textContent=asset===2?'场外基金 · 按净值日期显示':'日 K · 未复权价格 · 红涨绿跌（与开盘比）';
+  $('go').textContent=timer!==null?'暂停':end===N?'回放':'继续';
+  $('step').disabled=end>=N;
+  $('meta').textContent=dateAt(0)+' 至 '+dateAt(end-1)+' · '+end+'/'+N;
+  slider.value=end;slider.setAttribute('aria-valuetext',data[end-1][0]);
+  hover=-1;draw();
+}
+function pause(){ if(timer!==null) clearInterval(timer);timer=null }
+function save(){
+  $('live').textContent=names[asset]+' '+data[end-1][0]+' '+fmt(row(end-1).c);
+  window.openai?.setWidgetState?.({modelContent:{asset,end,mean:$('mean').checked},privateContent:null})?.catch(()=>{});
+}
+function restore(state){
+  const v=state?.modelContent||{};
+  if([0,1,2].includes(v.asset))asset=v.asset;
+  if(Number.isInteger(v.end)&&v.end>=1&&v.end<=N)end=v.end;
+  if(typeof v.mean==='boolean')$('mean').checked=v.mean;
+  pause();paint()
+}
+buttons.forEach((b,j)=>b.onclick=()=>{asset=j;pause();paint();save()});
+$('mean').onchange=()=>{draw();save()};
+slider.oninput=()=>{pause();end=+slider.value;paint()};
+slider.onchange=save;
+$('step').onclick=()=>{pause();end=Math.min(N,end+1);paint();save()};
+$('go').onclick=()=>{
+  if(timer!==null)pause();
+  else{
+    if(end===N)end=1;
+    timer=setInterval(()=>{end++;if(end>=N)pause();paint();if(timer===null)save()},740);
+  }
+  paint();save()
+};
+function inspect(ev){
+ const i=Math.max(0,Math.min(end-1,Math.floor((ev.clientX-svg.getBoundingClientRect().left-left)/dx)));
+ if(hover!==i){hover=i;draw()}
+}
+svg.onpointermove=inspect;
+svg.onpointerdown=inspect;
+svg.onpointerleave=e=>{if(e.pointerType!=='touch'){hover=-1;draw()}};
+window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)});
+restore(window.openai?.widgetState);
+new ResizeObserver(()=>draw()).observe(svg);
+})();
+</script>
+</div></section>
+<footer>移动鼠标或触摸图表查看当天数据，拖动进度条可逐日回看。均线仅在有 5 条记录后显示。<br>
+数据核对　<a href="https://cn.investing.com/equities/moutai-historical-data">贵州茅台</a> · <a href="https://cn.investing.com/etfs/huataipinebridge-csi-300-historical-data">沪深300ETF</a> · <a href="https://www.chinaamc.com/fund/000051/index.shtml">华夏基金</a>　价格未计入分红。仅作技术验证。</footer>
+</main></body></html>

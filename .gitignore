@@ -1,0 +1,35 @@
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.log
+*.local
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+/.temp/
+/%SystemDrive%/
+/.codex/
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+*.sqlite*
+*.db
+*.db-*
+/server/.local/

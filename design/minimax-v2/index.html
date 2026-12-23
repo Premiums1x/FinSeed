@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FinSeed · 模拟练习台</title>
+<meta name="description" content="用真实历史行情练习一次完整的投资决策：观察、计划、建仓、持有、清仓、复盘。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#decision">跳到决策区</a>
+
+<div class="app" id="app" data-stage="observe">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 20V4" />
+        <path d="M4 20h16" />
+        <path d="M8 16V11" />
+        <path d="M12.5 16V7" />
+        <path d="M17 16v-3" />
+        <circle cx="12.5" cy="7" r="2.2" />
+      </svg>
+      <span class="brand-name">FinSeed</span>
+      <span class="brand-tag">模拟练习台</span>
+    </div>
+
+    <div class="quote" id="quote">
+      <span class="quote-code">600519</span>
+      <span class="quote-name">贵州茅台</span>
+      <span class="quote-time" id="q-time">--</span>
+      <span class="quote-price" id="q-price">--</span>
+      <span class="quote-chg" id="q-chg">--</span>
+    </div>
+
+    <div class="topbar-tools">
+      <button type="button" class="btn ghost sm" id="btn-rules">规则说明</button>
+      <button type="button" class="btn ghost sm" id="btn-theme" aria-pressed="false">深色</button>
+      <button type="button" class="btn ghost sm" id="btn-restart">换一局</button>
+    </div>
+  </header>
+
+  <ol class="track" id="track" aria-label="练习阶段"></ol>
+
+  <main class="desk" id="desk">
+    <section class="col-main">
+      <div class="strip" id="strip" aria-label="账户"></div>
+
+      <section class="panel chart-card" aria-label="行情">
+        <div class="chart-head" id="chart-head"></div>
+        <div class="chart-wrap" id="chart-wrap">
+          <canvas id="kline" class="canvas" role="img" aria-label="600519 五分钟 K 线图"></canvas>
+          <button type="button" class="back-live" id="btn-live" hidden>回到最新</button>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <div class="controls" id="controls">
+          <div class="ctl-group">
+            <button type="button" class="btn step" data-step="1"><b>+1 根</b><small>5 分钟</small></button>
+            <button type="button" class="btn step" data-step="12"><b>+12 根</b><small>1 小时</small></button>
+            <button type="button" class="btn step" data-step="day"><b>下一交易日</b><small>隔夜</small></button>
+          </div>
+          <div class="ctl-group">
+            <button type="button" class="btn step play" id="btn-play" aria-pressed="false"><b>自动播放</b><small id="play-note">关</small></button>
+            <div class="seg" id="speed" role="group" aria-label="播放速度">
+              <button type="button" class="seg-btn" data-speed="2">慢</button>
+              <button type="button" class="seg-btn" data-speed="6" aria-pressed="true">中</button>
+              <button type="button" class="seg-btn" data-speed="14">快</button>
+            </div>
+          </div>
+          <p class="ctl-note" id="ctl-note"></p>
+        </div>
+      </section>
+
+      <section class="panel equity" aria-label="本局盈亏变化">
+        <div class="eq-head">
+          <h3 class="panel-title">本局盈亏变化</h3>
+          <span class="eq-now" id="eq-now"></span>
+        </div>
+        <div class="eq-chart"><canvas id="equity" class="canvas" role="img" aria-label="本局累计盈亏曲线"></canvas></div>
+      </section>
+
+      <section class="panel ledger" id="ledger" aria-label="持仓与成交"></section>
+    </section>
+
+    <aside class="col-side">
+      <section class="panel decision" id="decision" tabindex="-1" aria-label="当前决策"></section>
+      <section class="panel record" id="record" aria-label="本局记录"></section>
+    </aside>
+  </main>
+
+  <section class="review" id="review" hidden aria-label="投资复盘"></section>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<div class="mbar" id="mbar">
+  <button type="button" class="btn step" data-step="1"><b>+1 根</b></button>
+  <button type="button" class="btn step" data-step="12"><b>+1 小时</b></button>
+  <button type="button" class="btn primary" id="mbar-cta">写下计划</button>
+</div>
+
+<dialog class="dlg" id="dlg-rules" aria-labelledby="dlg-rules-title">
+  <form method="dialog">
+    <header class="dlg-head">
+      <h2 id="dlg-rules-title">这一局怎么玩</h2>
+      <button type="submit" class="btn ghost sm" value="close" aria-label="关闭">关闭</button>
+    </header>
+    <ol class="rules">
+      <li><b>成交规则</b>下单后行情前进一根，按那一根的开盘价成交。成交价来自你还看不到的那一根，所以下单前只能估算。</li>
+      <li><b>资金</b>初始 100,000 元虚拟资金。这一局只做一次买入和一次清仓，不融资、不做空。</li>
+      <li><b>计划</b>下单前必须先写下计划；下单之后计划锁定，复盘时原样摆出来。</li>
+      <li><b>复盘口径</b>「最深浮亏」只按 5 分钟收盘价计算；「对投入的收益率」分母是买入金额，「对本金的收益率」分母是 100,000 元。</li>
+      <li><b>数据</b>600519 贵州茅台真实历史 5 分钟线，2026-07-21 至 2026-12-22，共 5,040 根。只有推进到的时点才会显示价格，未来的数据不参与任何计算。</li>
+      <li><b>键盘</b>→ 前进一根，Shift + → 前进 12 根；图上可以横向拖动回看已经走过的行情。</li>
+    </ol>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="dlg-restart" aria-labelledby="dlg-restart-title">
+  <form method="dialog" id="restart-form">
+    <header class="dlg-head">
+      <h2 id="dlg-restart-title">换一局</h2>
+      <button type="submit" class="btn ghost sm" value="cancel" aria-label="关闭">关闭</button>
+    </header>
+    <p class="dlg-lede">选一个交易日作为起点，从那天上午 11:00 开始，账户重置为 100,000 元。当前这一局的进度会被清空。</p>
+    <div class="field">
+      <label for="restart-day">起点交易日</label>
+      <select id="restart-day"></select>
+      <p class="hint" id="restart-hint"></p>
+    </div>
+    <footer class="dlg-foot">
+      <button type="submit" class="btn ghost" value="cancel">取消</button>
+      <button type="button" class="btn primary" id="restart-go">开始这一局</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="core.js"></script>
+<script src="chart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

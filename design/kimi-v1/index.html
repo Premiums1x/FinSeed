@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173f35">
+  <meta name="description" content="FinSeed 投资决定练习室：用真实历史行情，练习不承担真实资金风险的投资决策。">
+  <title>FinSeed · 把每一次决定，种成成长</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V10M12 15c-5.5 0-8-2.8-8-8 5.5 0 8 2.8 8 8Zm0-3c0-5.2 2.7-8 8-8 0 5.2-2.7 8-8 8Z"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15V9m0 0-2 2m2-2 2 2m4 4V6m0 0-2 2m2-2 2 2"/></symbol>
+      <symbol id="i-review" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 2v4m6-4v4M8 12l2.5 2.5L16 9"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H11v17H7.5A3.5 3.5 0 0 0 4 22V5.5Zm16 0A3.5 3.5 0 0 0 16.5 2H13v17h3.5A3.5 3.5 0 0 1 20 22V5.5Z"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H19v16H5a2 2 0 0 1-2-2V6.5Zm0 2h16M15 12h6v4h-6a2 2 0 0 1 0-4Z"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 7v5h5M4.5 12a8 8 0 1 0 2-5.3L4 9m8-3v6l4 2"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l3.5-.7L20 6.8 17.2 4 4.7 16.5 4 20Z"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Zm7 13 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell" id="app-shell">
+    <aside class="side-rail" aria-label="主导航">
+      <button class="brand" data-action="go-home" aria-label="FinSeed 练习场首页">
+        <span class="brand-mark"><svg><use href="#i-seed"/></svg></span>
+        <span class="brand-word">FinSeed<small>投资决定练习室</small></span>
+      </button>
+      <nav class="main-nav">
+        <button class="nav-item is-active" data-action="nav" data-view="practice"><svg><use href="#i-chart"/></svg><span>练习场</span><i></i></button>
+        <button class="nav-item" data-action="nav" data-view="review"><svg><use href="#i-review"/></svg><span>投资复盘</span><b id="review-count" hidden>0</b></button>
+        <button class="nav-item" data-action="nav" data-view="learn"><svg><use href="#i-book"/></svg><span>新手指南</span></button>
+      </nav>
+      <div class="rail-note">
+        <svg><use href="#i-seed"/></svg>
+        <p>不必急着变厉害。<br>先看懂自己的每个决定。</p>
+        <span>虚拟练习 · 零真实资金</span>
+      </div>
+      <button class="rail-help" data-action="open-rules"><svg><use href="#i-info"/></svg>练习规则</button>
+    </aside>
+
+    <div class="app-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark"><svg><use href="#i-seed"/></svg></span><strong>FinSeed</strong></div>
+        <div class="session-context" id="session-context"><span class="live-dot"></span>准备开始第一段练习</div>
+        <div class="top-actions">
+          <span class="virtual-badge">模拟账户</span>
+          <button class="text-button" data-action="new-session"><svg><use href="#i-history"/></svg><span>换一段行情</span></button>
+        </div>
+      </header>
+      <main id="app-view" tabindex="-1">
+        <div class="loading-state"><span class="loading-seed"></span><p>正在准备真实历史行情…</p></div>
+      </main>
+    </div>
+  </div>
+
+  <section class="welcome" id="welcome" hidden aria-labelledby="welcome-title">
+    <div class="welcome-top">
+      <div class="brand welcome-brand"><span class="brand-mark"><svg><use href="#i-seed"/></svg></span><span class="brand-word">FinSeed<small>投资决定练习室</small></span></div>
+      <span class="welcome-safe"><i></i>不使用真实资金</span>
+    </div>
+    <div class="welcome-body">
+      <div class="welcome-copy">
+        <p class="eyebrow">给投资新手的决定练习室</p>
+        <h1 id="welcome-title">把“如果当时”<br>变成一次<span>练习。</span></h1>
+        <p class="welcome-lead">在真实历史行情里买入、等待、卖出。<br>不冒真实资金风险，只认真看见自己的决定。</p>
+        <div class="welcome-start">
+          <label for="start-date">选择练习起点</label>
+          <div class="start-row">
+            <div class="select-wrap"><select id="start-date" aria-label="选择历史练习日期"></select><svg><use href="#i-chevron"/></svg></div>
+            <button class="primary-button welcome-cta" data-action="start-session">种下第一颗种子<svg><use href="#i-arrow"/></svg></button>
+          </div>
+          <p>贵州茅台 600519 · 真实 5 分钟历史 K 线 · 初始资金 ¥100,000</p>
+        </div>
+      </div>
+      <div class="welcome-art" aria-label="从计划、练习到复盘的成长路径示意">
+        <svg class="growth-line" viewBox="0 0 560 480" fill="none" aria-hidden="true"><path d="M50 401C134 400 122 318 198 318s74-87 143-87 59-105 157-105" stroke="currentColor" stroke-width="2" stroke-dasharray="5 8"/><path d="M425 126c2-35 24-56 61-55-2 34-24 54-61 55Zm-1 1c-28-4-46-22-49-50 29 3 46 21 49 50Z" fill="currentColor" opacity=".12"/><path d="M425 126c2-35 24-56 61-55-2 34-24 54-61 55Zm-1 1c-28-4-46-22-49-50 29 3 46 21 49 50Z" stroke="currentColor" stroke-width="2"/></svg>
+        <div class="journey-card plan-card"><span class="journey-dot">1</span><div><small>在决定之前</small><strong>给未来的自己留句话</strong><p>为什么买？期待什么？能承受多少？</p></div><svg><use href="#i-edit"/></svg></div>
+        <div class="journey-card practice-card"><span class="journey-dot">2</span><div><small>在行情之中</small><strong>按自己的节奏做决定</strong><p>未来行情不会提前出现。</p></div><svg><use href="#i-chart"/></svg></div>
+        <div class="journey-card review-card"><span class="journey-dot">3</span><div><small>在结果之后</small><strong>不只盯收益，也看懂过程</strong><p>回到买卖点，再试一种仓位。</p></div><svg><use href="#i-review"/></svg></div>
+        <div class="art-caption"><span></span>一颗种子，就是一次完整的决定</div>
+      </div>
+    </div>
+    <div class="welcome-foot"><span>学习投资，而不是预测市场</span><span>FinSeed Prototype · 2026</span></div>
+  </section>
+
+  <div class="modal-layer" id="modal-layer" hidden></div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <noscript><div class="noscript">请启用 JavaScript，以运行 FinSeed 的真实行情回放与模拟交易。</div></noscript>
+
+  <script src="engine.js"></script>
+  <script src="market-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
