@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Fill, Quote } from "@/lib/types";
-import { parts, yuan } from "@/lib/utils";
+import { priceOf, digits } from "@/lib/replay-format";
+import { parts } from "@/lib/utils";
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -55,7 +56,7 @@ export function SceneChart({ quote, fills = [], roll, reserve = 0, count, demo }
   const example = demo && n === bars.length && eve >= 0 && prev != null;
 
   return (
-    <div ref={host} className="absolute inset-0" role="img" aria-label={`${quote.name} 5 分钟 K 线，截至 ${parts(bars.at(-1)!.at).short} ${parts(bars.at(-1)!.at).time}，最新价 ${yuan(bars.at(-1)!.closeMills)} 元`}>
+    <div ref={host} className="absolute inset-0" role="img" aria-label={`${quote.name} 5 分钟 K 线，截至 ${parts(bars.at(-1)!.at).short} ${parts(bars.at(-1)!.at).time}，最新价 ${priceOf(quote.symbol, bars.at(-1)!.closeMills)} 元`}>
       {w > 0 && h > 0 && (
         <svg width={w} height={h} className="block" fontFamily="inherit" fontSize="12" fill="var(--ink-2)" aria-hidden>
           {prev != null && prev < hi && prev > lo && (
@@ -104,7 +105,7 @@ export function SceneChart({ quote, fills = [], roll, reserve = 0, count, demo }
           <rect x={Math.max(0, x(n - 1) - 50)} y="2" width="56" height="25" rx="12.5" fill="var(--ink)" />
           <text x={Math.max(0, x(n - 1) - 50) + 28} y="19.500" textAnchor="middle" fontSize="13" fontWeight="800" fill="var(--field)">{now.time}</text>
           <rect x={x(n - 1) + 12} y={y(last.closeMills) - 13} width={tagW - 14} height="26" rx="7" fill={color} />
-          <text x={x(n - 1) + 12 + (tagW - 14) / 2} y={y(last.closeMills) + 4.5} textAnchor="middle" fontSize="13" fontWeight="800" fill="var(--field)">{(last.closeMills / 1000).toFixed(2)}</text>
+          <text x={x(n - 1) + 12 + (tagW - 14) / 2} y={y(last.closeMills) + 4.5} textAnchor="middle" fontSize="13" fontWeight="800" fill="var(--field)">{(last.closeMills / 1000).toFixed(digits(quote.symbol))}</text>
         </svg>
       )}
     </div>
