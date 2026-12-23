@@ -8,18 +8,19 @@ import { Button } from "@/components/ui/button";
 import { useCurrentSession } from "@/hooks/use-session";
 import type { SessionData } from "@/lib/replay-client";
 import { toRounds } from "@/lib/review";
-import { parts, yuan } from "@/lib/utils";
+import { holdings, amount as yuan } from "@/lib/replay-format";
+import { parts } from "@/lib/utils";
 
 function List({ data }: { data: SessionData }) {
   const { snapshot: s, fills, plans, equity } = data;
   const rounds = useMemo(() => toRounds(fills, plans).reverse(), [fills, plans]);
-  const held = s.positions[0];
+  const held = holdings(s.positions);
   const from = parts(s.startAt), to = parts(s.currentAt);
   const goOn = <Button asChild variant="sun" size="lg"><Link to={`/replay/${s.id}`} viewTransition>{s.status === "FINISHED" ? "查看这一局" : "继续这一局"}<ArrowRight /></Link></Button>;
 
   if (!rounds.length) {
     return held
-      ? <StatePage title={`${held.quantity} 股还在手里`} actions={goOn}>全部卖出后才能复盘。</StatePage>
+      ? <StatePage title={`${held} 仍在持仓`} actions={goOn}>每只标的清仓后单独复盘。</StatePage>
       : <StatePage title="还没有可以复盘的买卖" actions={goOn}>买入再卖出一次，这里就有记录了。</StatePage>;
   }
   const [first, ...rest] = rounds;
@@ -34,7 +35,7 @@ function List({ data }: { data: SessionData }) {
       </div>
       {held && (
         <p className="mb-5 flex flex-wrap items-center gap-x-3 rounded-2xl bg-paper px-5 py-3.5">
-          <b>还有 {held.quantity} 股没有卖出</b><span className="text-ink-2">浮动盈亏 {yuan(held.unrealizedMills, true)} 元</span>
+          <b>持有 {held}</b><span className="text-ink-2">浮动盈亏 {yuan(s.account.unrealizedMills, true)} 元</span>
         </p>
       )}
       <div className="animate-rise"><RoundCard round={first} equity={equity} sessionId={s.id} featured /></div>

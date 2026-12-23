@@ -1,13 +1,14 @@
 import { BarChart, CandlestickChart, EffectScatterChart, LineChart, ScatterChart } from "echarts/charts";
 import { AxisPointerComponent, DataZoomInsideComponent, GridComponent, MarkAreaComponent, MarkLineComponent, MarkPointComponent, TooltipComponent } from "echarts/components";
 import * as echarts from "echarts/core";
+import { LabelLayout } from "echarts/features";
 import { CanvasRenderer } from "echarts/renderers";
 import { useEffect, useRef, useState } from "react";
 import type { Bar, Fill } from "@/lib/types";
 
 echarts.use([
   BarChart, CandlestickChart, EffectScatterChart, LineChart, ScatterChart, AxisPointerComponent, DataZoomInsideComponent,
-  GridComponent, MarkAreaComponent, MarkLineComponent, MarkPointComponent, TooltipComponent, CanvasRenderer,
+  GridComponent, MarkAreaComponent, MarkLineComponent, MarkPointComponent, TooltipComponent, CanvasRenderer, LabelLayout,
 ]);
 
 export function useChart() {
@@ -65,6 +66,7 @@ export const fillMarks = (fills: Fill[], t: Theme) => ({
   symbolSize: 11,
   silent: true,
   animation: false,
+  labelLayout: { hideOverlap: true },
   data: fills.map((f) => {
     const buy = f.side === "BUY";
     return {

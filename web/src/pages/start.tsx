@@ -1,3 +1,4 @@
+import { holdings } from "@/lib/replay-format";
 import { ArrowRight, LoaderCircle, RotateCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -77,7 +78,7 @@ export default function Start() {
           {current && at && (
             <div className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[24px] bg-ink p-4 pr-5 text-paper">
               <DayTile at={current.currentAt} />
-              <p className="min-w-0 flex-1 leading-snug"><b className="text-[17px]">你有一局停在 {at.short} {at.time}</b><br /><span className="text-sm opacity-75">{current.positions[0] ? `持有 ${current.positions[0].quantity} 股贵州茅台` : "目前没有持仓"}</span></p>
+              <p className="min-w-0 flex-1 leading-snug"><b className="text-[17px]">你有一局停在 {at.short} {at.time}</b><br /><span className="text-sm opacity-75">{current.positions[0] ? holdings(current.positions) : "目前没有持仓"}</span></p>
               <Button asChild variant="sun" className="max-sm:w-full"><Link to={`/replay/${current.id}`} viewTransition>继续这一局<ArrowRight /></Link></Button>
             </div>
           )}
@@ -102,7 +103,7 @@ export default function Start() {
             {error ? <span className="font-medium">{error}</span> : value !== options.defaultStartAt && <button type="button" className="font-bold text-what underline-offset-4 hover:underline" onClick={() => pick(options.defaultStartAt)}>恢复默认的 {parts(options.defaultStartAt).short}</button>}
           </p>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-[15px]">
-            {[["标的", "贵州茅台 600519"], ["本金", "10 万虚拟元"], ["节奏", "每根 K 线 5 分钟"], ["成交", "按下一根的开盘价"], ["费用", "不计手续费和分红"]].map(([k, v]) => <div key={k} className="contents"><dt className="text-ink-2">{k}</dt><dd className="font-bold">{v}</dd></div>)}
+            {[["标的", "贵州茅台、沪深300ETF"], ["本金", "10 万虚拟元"], ["节奏", "每根 K 线 5 分钟"], ["成交", "按下一根的开盘价"], ["费用", "不计手续费和分红"]].map(([k, v]) => <div key={k} className="contents"><dt className="text-ink-2">{k}</dt><dd className="font-bold">{v}</dd></div>)}
           </dl>
         </aside>
       </div>

@@ -173,6 +173,15 @@ def curve(db, game, bars):
         if f:
             cash = f.cash_after
             quantities[f.symbol] += f.quantity if f.side == "BUY" else -f.quantity
-        value = sum(q * bars[s][i].c for s, q in quantities.items())
-        result.append({"at": iso(b.end_at), "pnlMills": cash + value - principal})
+        closes = {s: bars[s][i].c for s in SYMBOLS}
+        total = cash + sum(q * closes[s] for s, q in quantities.items())
+        result.append(
+            {
+                "at": iso(b.end_at),
+                "closesMills": closes,
+                "cashMills": cash,
+                "totalMills": total,
+                "pnlMills": total - principal,
+            }
+        )
     return result
