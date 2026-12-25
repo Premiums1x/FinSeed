@@ -12,7 +12,8 @@ import { useSession } from "@/hooks/use-session";
 import type { SessionData } from "@/lib/replay-client";
 import { analyse, toRounds, type Analysis } from "@/lib/review";
 import type { Fill, Round } from "@/lib/types";
-import { cheng, cn, parts, percent, planGap, tone, yuan } from "@/lib/utils";
+import { amount as yuan, priceOf, unit, nameOf } from "@/lib/replay-format";
+import { cheng, cn, parts, percent, planGap, tone } from "@/lib/utils";
 
 function BackLink() {
   const navigate = useNavigate();
@@ -22,8 +23,8 @@ function BackLink() {
 }
 
 function Verdict({ round, data, sessionId }: { round: Round; data: Analysis; sessionId: string }) {
-  const { buy, sell, plan } = round;
-  const pnl = sell.realizedMills ?? 0;
+  const { buy, plan } = round;
+  const pnl = round.realizedMills;
   const weight = data.weight(buy.quantity);
   const target = plan?.targetPct ?? null;
   const gap = target === null ? null : planGap(weight, target);
@@ -35,11 +36,11 @@ function Verdict({ round, data, sessionId }: { round: Round; data: Analysis; ses
         <div className="flex items-center justify-between"><BackLink /><Button asChild><Link to={`/replay/${sessionId}`} viewTransition>回到这一局<ArrowRight /></Link></Button></div>
         <div className="mt-5 grid items-end gap-x-14 gap-y-9 lg:grid-cols-[1.5fr_1fr]">
           <div className="animate-rise min-w-0">
-            <div className="flex items-center gap-3"><DayTile at={buy.barEndAt} /><p className="font-bold leading-snug">贵州茅台 {buy.quantity} 股<br /><span className="font-normal text-ink-2">{day.y}年 {day.weekday}，{day.time} 买入</span></p></div>
+            <div className="flex items-center gap-3"><DayTile at={buy.barEndAt} /><p className="font-bold leading-snug">{nameOf(buy.symbol)} · 累买 {round.bought} {unit(buy.symbol)}<br /><span className="font-normal text-ink-2">{day.y}年 {day.weekday}，{day.time} 首次买入</span></p></div>
             <h1 className="display mt-5 text-[clamp(38px,5vw,76px)]">
-              {gap === null ? <>买了 {cheng(weight * 100)} 成仓，<br />事先没有写计划。</>
+              {gap === null ? <>买了 {cheng(weight * 100)} 成仓，<br />没写计划仓位。</>
                 : gap.kind === "same" ? <>计划 {cheng(target!)} 成，<br />也确实买了 {cheng(weight * 100)} 成。</>
-                : <>计划 {cheng(target!)} 成，<br />实际买了 {cheng(weight * 100)} 成。</>}
+                : <>计划 {cheng(target!)} 成，<br />首次买了 {cheng(weight * 100)} 成。</>}
             </h1>
             <PositionGauge size="lg" className="mt-7 max-w-[720px] [--cell:#fff]" value={weight} plan={target === null ? null : target / 100} />
             <p className="mt-2 max-w-[46em] [&_i]:mx-1 [&_i]:align-[-2px]">
@@ -49,14 +50,14 @@ function Verdict({ round, data, sessionId }: { round: Round; data: Analysis; ses
             </p>
           </div>
           <div className="night rounded-[28px] bg-field p-6 lg:p-8">
-            <p className="font-bold">这次买卖的收益</p>
+            <p className="font-bold">本轮收益 · {round.fills.length} 笔成交</p>
             <p className={cn("figure mt-3 text-[clamp(48px,5vw,72px)]", tone(pnl))}>{yuan(pnl, true)}</p>
-            <p className={cn("mt-1 text-lg font-bold", tone(pnl))}>{percent(pnl / buy.amountMills, true)}</p>
+            <p className={cn("mt-1 text-lg font-bold", tone(pnl))}>{percent(pnl / round.spentMills, true)}<span className="ml-2 text-sm font-normal text-ink-2">按累计买入金额</span></p>
             <blockquote className="mt-6 border-t border-line pt-5">
-              <p className="text-sm text-ink-2">买入时你写道</p>
+              <p className="text-sm text-ink-2">首次买入时你写道</p>
               <p className="mt-1 text-[17px] font-medium">{plan?.reason || <span className="text-ink-2">没有写</span>}</p>
             </blockquote>
-            <Button asChild variant="sun" size="lg" className="mt-6 w-full"><a href="#lab">换个股数试试<ArrowDown /></a></Button>
+            <Button asChild variant="sun" size="lg" className="mt-6 w-full"><a href={data.trial ? "#lab" : "#trades"}>{data.trial ? "换个数量试试" : "逐笔核对收益"}<ArrowDown /></a></Button>
           </div>
         </div>
       </div>
@@ -67,12 +68,12 @@ function Verdict({ round, data, sessionId }: { round: Round; data: Analysis; ses
 function Story({ round, data, bars, compact }: { round: Round; data: Analysis; bars: SessionData["snapshot"]["quotes"][number]["bars"]; compact: boolean }) {
   const { buy, sell } = round;
   const [moment, setMoment] = useState<Moment | null>(null);
-  const low = data.low.unit * buy.quantity;
+  const low = data.low.unrealizedMills;
   const complete = bars.some((b) => b.at === buy.barEndAt);
   const list: { id: Moment; name: string; at: string; price: number; pnl: number | null; note: string }[] = [
-    { id: "buy", name: "买入", at: buy.barEndAt, price: buy.priceMills, pnl: null, note: `${buy.quantity} 股，花了 ${yuan(buy.amountMills)} 元` },
-    { id: "low", name: low < 0 ? "浮亏最深" : "浮盈最少", at: data.low.at, price: buy.priceMills + data.low.unit, pnl: low, note: "按收盘价估算" },
-    { id: "sell", name: "卖出", at: sell.barEndAt, price: sell.priceMills, pnl: sell.realizedMills, note: `收回 ${yuan(sell.amountMills)} 元` },
+    { id: "buy", name: "建仓", at: buy.barEndAt, price: buy.priceMills, pnl: null, note: `${buy.quantity} ${unit(buy.symbol)}，花了 ${yuan(buy.amountMills)} 元` },
+    { id: "low", name: low < 0 ? "浮亏最深" : "浮盈最少", at: data.low.at, price: data.low.closeMills, pnl: low, note: "按收盘价估算" },
+    { id: "sell", name: "清仓", at: sell.barEndAt, price: sell.priceMills, pnl: sell.realizedMills, note: `最后一笔 ${sell.quantity} ${unit(sell.symbol)}，收回 ${yuan(sell.amountMills)} 元` },
   ];
   return (
     <section className="bg-paper">
@@ -90,7 +91,7 @@ function Story({ round, data, bars, compact }: { round: Round; data: Analysis; b
                 <button type="button" aria-pressed={moment === x.id} onClick={() => setMoment(moment === x.id ? null : x.id)} className={cn("grid w-full grid-cols-[40px_1fr_auto] items-center gap-x-4 rounded-[22px] p-4 text-left transition-colors hover:bg-field", moment === x.id && "bg-what-soft hover:bg-what-soft")}>
                   <span className={cn("grid size-10 place-items-center rounded-full text-[17px] font-black ring-4 ring-paper", x.id === "buy" ? "bg-ink text-paper" : x.id === "sell" ? "bg-paper shadow-[inset_0_0_0_2px_var(--ink)]" : "bg-what text-white")}>{x.id === "buy" ? "买" : x.id === "sell" ? "卖" : low < 0 ? "低" : "少"}</span>
                   <span className="min-w-0"><b className="block">{x.name}<span className="ml-2 font-normal text-ink-2">{parts(x.at).short} {parts(x.at).time}</span></b><span className="text-sm text-ink-2">{x.note}</span></span>
-                  <span className="text-right"><span className="figure block text-[17px]">{yuan(x.price)}</span>{x.pnl !== null && <span className={cn("figure text-[15px]", tone(x.pnl))}>{yuan(x.pnl, true)}</span>}</span>
+                  <span className="text-right"><span className="figure block text-[17px]">{priceOf(buy.symbol, x.price)}</span>{x.pnl !== null && <span className={cn("figure text-[15px]", tone(x.pnl))}>{yuan(x.pnl, true)}</span>}</span>
                 </button>
               </li>
             ))}
@@ -101,9 +102,9 @@ function Story({ round, data, bars, compact }: { round: Round; data: Analysis; b
   );
 }
 
-/** 用金额变化说明股数的影响，不评价决定好坏。 */
+/** 用金额变化说明数量的影响，不评价决定好坏。 */
 function compare(diff: number, final: number, trialFinal: number, low: number, trialLow: number) {
-  if (diff === 0) return "和实际股数一样";
+  if (diff === 0) return "和实际数量一样";
   const d = trialFinal - final;
   const verb = final > 0 ? (d < 0 ? "少赚" : "多赚") : d > 0 ? "少亏" : "多亏";
   const first = final === 0 ? "最后都是不赚不亏" : `最后${verb} ${yuan(Math.abs(d))} 元`;
@@ -111,8 +112,8 @@ function compare(diff: number, final: number, trialFinal: number, low: number, t
 }
 
 function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: boolean }) {
-  const { buy, sell, plan } = round;
-  const { maxQty: max, planned } = data;
+  const { buy, plan } = round;
+  const { maxQty: max, planned } = data.trial!;
   const [trial, setTrial] = useState(Math.max(1, Math.floor(buy.quantity / 2)));
   const [text, setText] = useState(String(trial));
   const pick = (n: number) => {
@@ -120,8 +121,8 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
     setTrial(v);
     setText(String(v));
   };
-  const final = sell.realizedMills ?? 0, trialFinal = data.finalUnit * trial;
-  const low = data.low.unit * buy.quantity, trialLow = data.low.unit * trial;
+  const final = round.realizedMills, trialFinal = (final / buy.quantity) * trial;
+  const low = data.low.unrealizedMills, trialLow = (low / buy.quantity) * trial;
   const round11 = "grid size-11 max-sm:size-10 shrink-0 place-items-center rounded-full bg-white/14 text-white transition-colors hover:bg-white/24 active:scale-95";
   const chip = (on: boolean) => cn("h-10 rounded-full px-4 text-sm font-bold transition-colors", on ? "bg-ink text-paper" : "bg-field hover:bg-what-soft");
   const columns = [
@@ -132,40 +133,40 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
     <section id="lab" className="scroll-mt-0 bg-[#3d50e6]">
       <div className="mx-auto max-w-[1440px] px-3 pb-10 pt-10 lg:px-10 lg:pb-14 lg:pt-9">
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3 px-2 text-white">
-          <h2 className="display flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(26px,3.6vw,52px)] max-sm:flex-nowrap max-sm:gap-x-2 max-sm:whitespace-nowrap">
+          <h2 className="display flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(26px,3.6vw,52px)] max-sm:gap-x-2">
             如果当时买
             <span className="flex items-center gap-2">
-              <button type="button" aria-label="减少 1 股" className={round11} onClick={() => pick(trial - 1)}><Minus className="size-5" /></button>
-              <input id="trial" inputMode="numeric" autoComplete="off" aria-label="试算股数" value={text} className="figure w-[2.1em] rounded-2xl bg-white/14 py-1 text-center text-white outline-none focus:bg-white/24"
+              <button type="button" aria-label={`减少 1 ${unit(buy.symbol)}`} className={round11} onClick={() => pick(trial - 1)}><Minus className="size-5" /></button>
+              <input id="trial" inputMode="numeric" autoComplete="off" aria-label="试算数量" value={text} style={{ width: `${Math.max(2.1, text.length * 0.65 + 0.5)}em` }} className="figure rounded-2xl bg-white/14 py-1 text-center text-white outline-none focus:bg-white/24"
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "").slice(0, 5);
                   setText(v);
                   if (Number(v) >= 1 && Number(v) <= max) setTrial(Number(v));
                 }}
                 onBlur={() => pick(Number(text) || trial)} />
-              <button type="button" aria-label="增加 1 股" className={round11} onClick={() => pick(trial + 1)}><Plus className="size-5" /></button>
+              <button type="button" aria-label={`增加 1 ${unit(buy.symbol)}`} className={round11} onClick={() => pick(trial + 1)}><Plus className="size-5" /></button>
             </span>
-            股
+            {unit(buy.symbol)}
           </h2>
           <p className="max-w-[27em] text-[17px] font-medium lg:min-h-[3.2em]" aria-live="polite">{compare(trial - buy.quantity, final, trialFinal, low, trialLow)}</p>
         </div>
 
         <div className="mt-5 grid gap-5 rounded-[28px] bg-paper p-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:p-7">
           <div className="min-w-0">
-            <div className="flex gap-5 text-sm font-bold"><span className="flex items-center gap-2"><i className="h-1 w-5 rounded bg-ink" />实际 {buy.quantity} 股</span><span className="flex items-center gap-2 text-what"><i className="h-1.5 w-5 rounded bg-what" />试算 {trial} 股</span></div>
+            <div className="flex gap-5 text-sm font-bold"><span className="flex items-center gap-2"><i className="h-1 w-5 rounded bg-ink" />实际 {buy.quantity} {unit(buy.symbol)}</span><span className="flex items-center gap-2 text-what"><i className="h-1.5 w-5 rounded bg-what" />试算 {trial} {unit(buy.symbol)}</span></div>
             <div className="mt-2 h-[210px] lg:h-[clamp(200px,calc(100dvh-490px),340px)]"><OutcomeChart round={round} data={data} trial={trial} compact={compact} /></div>
-            <PositionGauge size="lg" tone="what" className="mt-5" value={trial / max} actual={buy.quantity / max} plan={null} slider={{ value: trial, max, onChange: pick, label: "试算股数", unit: "股" }} />
+            <PositionGauge size="lg" tone="what" className="mt-5" value={data.weight(trial)} actual={data.weight(buy.quantity)} plan={null} slider={{ value: trial, max: Math.round(trial / data.weight(trial)), onChange: pick, label: "试算数量", unit: unit(buy.symbol) }} />
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              {planned !== null && planned >= 1 && <button type="button" className={chip(trial === planned)} onClick={() => pick(planned)}>按计划 {cheng(plan!.targetPct!)} 成，{planned} 股</button>}
+              {planned !== null && planned >= 1 && <button type="button" className={chip(trial === planned)} onClick={() => pick(planned)}>按计划 {cheng(plan!.targetPct!)} 成，{planned} {unit(buy.symbol)}</button>}
               {buy.quantity > 1 && <button type="button" className={chip(trial === Math.floor(buy.quantity / 2))} onClick={() => pick(Math.floor(buy.quantity / 2))}>少买一半</button>}
               <button type="button" className={chip(trial === buy.quantity)} onClick={() => pick(buy.quantity)}>和实际一样</button>
-              <span className="text-sm text-ink-2 lg:ml-auto">{planned === 0 ? `计划的 ${cheng(plan!.targetPct!)} 成不够买 1 股，` : ""}当时最多可买 {max} 股</span>
+              <span className="text-sm text-ink-2 lg:ml-auto">{planned === 0 ? `计划的 ${cheng(plan!.targetPct!)} 成不够买 1 ${unit(buy.symbol)}，` : ""}预留同期交易现金后最多可买 {max} {unit(buy.symbol)}</span>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             {columns.map((c) => (
               <dl key={c.name} className={cn("flex flex-col justify-center rounded-[22px] p-4 lg:p-6", c.className)}>
-                <div className="flex items-baseline justify-between gap-2"><dt className={cn("font-extrabold", c.name === "试算" && "text-what")}>{c.name}</dt><dd className="figure text-[15px]">{c.qty} 股<span className="text-ink-2 max-sm:block">　{percent(data.weight(c.qty), false, 1)}</span></dd></div>
+                <div className="flex items-baseline justify-between gap-2"><dt className={cn("font-extrabold", c.name === "试算" && "text-what")}>{c.name}</dt><dd className="figure text-[15px]">{c.qty} {unit(buy.symbol)}<span className="text-ink-2 max-sm:block">　{percent(data.weight(c.qty), false, 1)}</span></dd></div>
                 <dt className="sr-only">最终收益</dt>
                 <dd className={cn("figure mt-2 text-[clamp(27px,3.4vw,46px)]", tone(c.pnl))}>{yuan(c.pnl, true)}</dd>
                 <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 text-sm"><dt className="text-ink-2">最低收盘浮盈亏</dt><dd className={cn("figure text-[17px]", tone(c.low))}>{yuan(c.low, true)}</dd></div>
@@ -173,8 +174,38 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
             ))}
           </div>
         </div>
-        <p className="mt-4 px-2 text-sm text-white/85">只改股数，买卖时间和价格不变。不影响账户，未计手续费。</p>
+        <p className="mt-4 px-2 text-sm text-white/85">只改数量，买卖时间和价格不变。不影响账户，未计手续费。</p>
       </div>
+    </section>
+  );
+}
+
+function Transactions({ round }: { round: Round }) {
+  const symbol = round.buy.symbol;
+  return (
+    <section id="trades" className="mx-auto max-w-[1100px] px-5 py-12 lg:px-10">
+      <h2 className="display text-3xl">这 {round.fills.length} 笔成交怎么算？</h2>
+      <p className="mt-3 text-ink-2">本轮有分批交易，每次加减仓都会改变持仓数量。只改首次买入量可能导致后续无法成交，因此这里保留实际记录，暂不提供数量试算。</p>
+      <ol className="my-6 divide-y divide-line rounded-3xl bg-paper px-5">
+        {round.fills.map((f) => {
+          const at = parts(f.barEndAt);
+          return (
+            <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <div>
+                <p className="font-bold">{f.side === "BUY" ? "买入" : "卖出"} {f.quantity} {unit(symbol)} × {priceOf(symbol, f.priceMills)}</p>
+                <p className="text-sm text-ink-2">{at.short} {at.time} · 成交额 {yuan(f.amountMills)} 元</p>
+              </div>
+              {f.realizedMills !== null && (
+                <div>
+                  <p className={cn("font-bold", tone(f.realizedMills))}>已实现 {yuan(f.realizedMills, true)} 元</p>
+                  <p className="text-sm text-ink-2">结转成本 {yuan(f.amountMills - f.realizedMills)} 元</p>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="font-bold">累计卖出 {yuan(round.spentMills + round.realizedMills)} 元 − 累计买入 {yuan(round.spentMills)} 元 = {yuan(round.realizedMills)} 元</p>
     </section>
   );
 }
@@ -186,14 +217,14 @@ function Detail({ data, fillId }: { data: SessionData; fillId: string }) {
   const round = useMemo(() => toRounds(fills, plans).find((r) => r.sell.id === fillId) ?? null, [fills, plans, fillId]);
   const analysis = useMemo(() => round && analyse(round, equity), [round, equity]);
   if (!round || !analysis) {
-    return <StatePage title="这一局里没有这笔买卖" actions={<><Button asChild variant="sun" size="lg"><Link to="/reviews">看看其他记录</Link></Button><Button asChild size="lg"><Link to={`/replay/${snapshot.id}`}>回到这一局</Link></Button></>}>可能还没卖出，或者链接不对。</StatePage>;
+    return <StatePage title="这一局里没有这笔买卖" actions={<><Button asChild variant="sun" size="lg"><Link to="/reviews">看看其他记录</Link></Button><Button asChild size="lg"><Link to={`/replay/${snapshot.id}`}>回到这一局</Link></Button></>}>可能还没清仓，或者链接不对。</StatePage>;
   }
   const bars = snapshot.quotes.find((q) => q.symbol === round.buy.symbol)!.bars;
   return (
     <>
       <Verdict round={round} data={analysis} sessionId={snapshot.id} />
       <Story round={round} data={analysis} bars={bars} compact={compact} />
-      <Lab round={round} data={analysis} compact={compact} />
+      {analysis.trial ? <Lab round={round} data={analysis} compact={compact} /> : <Transactions round={round} />}
     </>
   );
 }

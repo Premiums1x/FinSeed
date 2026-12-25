@@ -5,7 +5,8 @@ import type { Notice, Replay } from "@/hooks/use-replay";
 import { plannedQty } from "@/lib/review";
 import type { Draft } from "@/lib/store";
 import type { Fill, Plan, Position, Quote, Round, Snapshot } from "@/lib/types";
-import { cheng, cn, parts, percent, planGap, tone, yuan } from "@/lib/utils";
+import { amount as yuan, priceOf, unit } from "@/lib/replay-format";
+import { cheng, cn, parts, percent, planGap, tone } from "@/lib/utils";
 import { OverSwatch, PositionGauge } from "./position-gauge";
 import { Button } from "./ui/button";
 
@@ -27,7 +28,7 @@ export function NoticeLine({ notice, className }: { notice: Notice | null; class
   return (
     <div aria-live="polite" className={className}>
       {notice?.kind === "warn" && <p className="animate-rise mb-3 rounded-2xl bg-ink px-4 py-2.5 text-sm font-bold text-paper">{notice.text}</p>}
-      {notice?.kind === "fill" && <span className="sr-only">{notice.fill.side === "BUY" ? "买入" : "卖出"}成交，{notice.fill.quantity} 股，价格 {yuan(notice.fill.priceMills)} 元</span>}
+      {notice?.kind === "fill" && <span className="sr-only">{notice.fill.side === "BUY" ? "买入" : "卖出"}成交，{notice.fill.quantity} {unit(notice.fill.symbol)}，价格 {priceOf(notice.fill.symbol, notice.fill.priceMills)} 元</span>}
     </div>
   );
 }
@@ -44,7 +45,7 @@ function BuyForm({ snapshot, quote, draft, setDraft, busy, onBuy }: BuyProps) {
   const targetOk = target === null || (target > 0 && target <= 100);
   const plan = target !== null && targetOk ? target : null;
   const suggested = plan === null ? null : plannedQty(totalMills, plan, price, max);
-  const error = draft.qty === "" ? null : qty < 1 ? "请输入 1 股以上的整数" : qty > max ? `现金最多够买 ${max} 股` : null;
+  const error = draft.qty === "" ? null : qty < 1 ? `请输入至少 1 ${quote.unit}的整数` : qty > max ? `现金最多够买 ${max} ${quote.unit}` : null;
   const ready = qty >= 1 && !error && targetOk && !busy && snapshot.status === "ACTIVE";
   const weight = (price * qty) / totalMills;
   const gap = plan !== null && qty > 0 && !error ? planGap(weight, plan) : null;
@@ -71,26 +72,28 @@ function BuyForm({ snapshot, quote, draft, setDraft, busy, onBuy }: BuyProps) {
       </div>
 
       <div className="mt-4 flex items-center gap-2">
-        <button type="button" aria-label="减少 1 股" className={round} onClick={() => setQty(qty - 1)}><Minus className="size-5" /></button>
+        <button type="button" aria-label={`减少 1 ${quote.unit}`} className={round} onClick={() => setQty(qty - 1)}><Minus className="size-5" /></button>
         <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5">
-          <input id="qty" inputMode="numeric" autoComplete="off" value={draft.qty} aria-invalid={!!error} aria-label="买入股数" aria-describedby="qty-help"
+          <input id="qty" inputMode="numeric" autoComplete="off" value={draft.qty} aria-invalid={!!error} aria-label="买入数量" aria-describedby="qty-help"
             onChange={(e) => setDraft({ ...draft, qty: e.target.value.replace(/\D/g, "").slice(0, 6) })}
             style={{ width: `${Math.max(1, draft.qty.length) * 0.62 + 0.15}em` }}
             className={cn("figure bg-transparent text-right text-[52px] outline-none", error && "text-ink-2")} />
-          <span className="font-bold">股</span>
+          <span className="font-bold">{quote.unit}</span>
         </label>
-        <button type="button" aria-label="增加 1 股" className={round} onClick={() => setQty(qty + 1)}><Plus className="size-5" /></button>
+        <button type="button" aria-label={`增加 1 ${quote.unit}`} className={round} onClick={() => setQty(qty + 1)}><Plus className="size-5" /></button>
       </div>
-      <p id="qty-help" className={cn("mt-1 text-center text-sm", error ? "font-bold text-ink" : "text-ink-2")}>{error ?? `现价 ${yuan(price)}，最多可买 ${max} 股`}</p>
+      <p id="qty-help" className={cn("mt-1 text-center text-sm", error ? "font-bold text-ink" : "text-ink-2")}>{error ?? `现价 ${priceOf(quote.symbol, price)}，最多可买 ${max} ${quote.unit}`}</p>
 
-      <PositionGauge size="lg" className="mt-2.5" value={max ? Math.min(1, qty / max) : 0} plan={plan === null ? null : plan / 100} slider={{ value: Math.min(qty, max), max, onChange: setQty, label: "买入股数", unit: "股" }} />
+      <PositionGauge size="lg" className="mt-2.5" value={Math.min(1, weight)} plan={plan === null ? null : plan / 100} slider={{ value: Math.min(qty, max), max: Math.floor(totalMills / price), onChange: setQty, label: "买入数量", unit: quote.unit }} />
       <div className="mt-2 min-h-10">
         {!targetOk ? <p className="text-sm font-bold">计划仓位请填 0 到 10 成之间</p>
-          : suggested === 0 ? <p className="text-sm font-medium text-ink-2">按这个比例还不够买 1 股</p>
+          : suggested === 0 ? <p className="text-sm font-medium text-ink-2">计划金额或现金不足 1 {quote.unit}</p>
+          : plan !== null && max < Math.floor(totalMills * plan / 100 / price)
+            ? <p className="text-sm font-bold">现金不足以达到计划仓位，最多可买 {max} {quote.unit}</p>
           : gap && gap.kind !== "same" ? (
             <div className={cn("flex items-center justify-between gap-2 rounded-2xl py-1 pl-3.5 pr-1 text-sm font-bold", gap.kind === "over" ? "bg-ink text-paper" : "bg-what-soft")}>
               {gap.text}
-              <button type="button" onClick={() => setQty(suggested!)} className={cn("h-8 rounded-full px-3", gap.kind === "over" ? "bg-paper text-ink" : "bg-ink text-paper")}>改为 {suggested} 股</button>
+              <button type="button" onClick={() => setQty(suggested!)} className={cn("h-8 rounded-full px-3", gap.kind === "over" ? "bg-paper text-ink" : "bg-ink text-paper")}>改为 {suggested} {quote.unit}</button>
             </div>
           ) : gap ? <p className="py-1 text-sm font-bold text-what">{gap.text}</p> : null}
       </div>
@@ -101,14 +104,20 @@ function BuyForm({ snapshot, quote, draft, setDraft, busy, onBuy }: BuyProps) {
         <Fact label="剩余现金">{error ? "—" : yuan(cashMills - price * qty)}</Fact>
       </dl>
       <Button type="submit" variant="sun" size="lg" className="mt-4 w-full" disabled={!ready}>
-        {busy && <LoaderCircle className="animate-spin" />}{busy ? "正在成交" : qty ? `买入 ${qty} 股` : "买入"}
+        {busy && <LoaderCircle className="animate-spin" />}{busy ? "正在成交" : qty ? `买入 ${qty} ${quote.unit}` : "买入"}
       </Button>
       <p className="mt-2 text-center text-xs text-ink-2">按下一根K线开盘价成交</p>
     </form>
   );
 }
 
-function Holding({ snapshot, quote, position, buy, plan, busy, onSell }: { snapshot: Snapshot; quote: Quote; position: Position; buy: Fill; plan: Plan | null; busy: boolean; onSell: () => void }) {
+function Holding({ snapshot, quote, position, cycle, plan, busy, onOrder }: { snapshot: Snapshot; quote: Quote; position: Position; cycle: { fills: Fill[]; realizedMills: number }; plan: Plan | null; busy: boolean; onOrder: (side: "BUY" | "SELL", qty: number) => Promise<boolean> }) {
+  const [side, setSide] = useState<"BUY" | "SELL" | null>(null);
+  const [text, setText] = useState("");
+  const price = quote.bars.at(-1)!.closeMills;
+  const max = side === "BUY" ? Math.floor(snapshot.account.cashMills / price) : position.quantity - 1;
+  const qty = Number(text);
+  const valid = Number.isSafeInteger(qty) && qty > 0 && qty <= max;
   const weight = position.marketValueMills / snapshot.account.totalMills;
   const pnl = position.unrealizedMills;
   const target = plan?.targetPct ?? null;
@@ -124,49 +133,88 @@ function Holding({ snapshot, quote, position, buy, plan, busy, onSell }: { snaps
     <div className="flex flex-1 flex-col">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-bold">手里有 {position.quantity} 股</p>
-          <p className={cn("figure mt-2.5 text-[50px]", tone(pnl))}>{yuan(pnl, true)}</p>
+          <p className="font-bold">手里有 {position.quantity} {quote.unit}</p>
+          <p className={cn("figure mt-2.5", yuan(pnl, true).length > 8 ? "text-[32px]" : "text-[46px]", tone(pnl))}>{yuan(pnl, true)}</p>
           <p className={cn("mt-1 font-bold", tone(pnl))}>{percent(pnl / position.costMills, true)}<span className="ml-2 font-normal text-ink-2">浮动盈亏</span></p>
         </div>
-        <Stamp fill={buy} />
+        <Stamp fill={cycle.fills.at(-1)!} />
       </div>
-      <div className="mt-6 flex items-baseline justify-between"><span className="font-bold">仓位</span><span className="figure text-2xl">{percent(weight, false, 1)}</span></div>
-      <PositionGauge size="lg" className="mt-1" value={weight} plan={target === null ? null : target / 100} />
-      {gap && <p className="mt-1.5 flex items-center gap-2 text-sm font-bold">{gap.kind === "over" && <OverSwatch />}{gap.kind === "under" && <i className="size-3.5 rounded bg-what/35" />}计划 {cheng(target!)} 成，{gap.kind === "same" ? "实际基本一致" : `实际${gap.text.slice(3)}`}</p>}
-      {plan?.reason && <p className="mt-3 line-clamp-2 text-sm text-ink-2">买入时你写道：<span className="font-medium text-ink">{plan.reason}</span></p>}
-      <dl className="mt-auto grid grid-cols-2 gap-x-3 gap-y-3 border-t-2 border-dashed pt-3.5">
-        <Fact label="成本价">{yuan(position.costMills / position.quantity)}</Fact>
-        <Fact label="现价">{yuan(quote.bars.at(-1)!.closeMills)}</Fact>
+      {(!side || ended) && (
+        <>
+          <div className="mt-4 flex items-baseline justify-between"><span className="font-bold">仓位</span><span className="figure text-2xl">{percent(weight, false, 1)}</span></div>
+          <PositionGauge size="lg" className="mt-1" value={weight} plan={target === null ? null : target / 100} />
+          {gap && <p className="mt-1.5 flex items-center gap-2 text-sm font-bold">{gap.kind === "over" && <OverSwatch />}{gap.kind === "under" && <i className="size-3.5 rounded bg-what/35" />}计划 {cheng(target!)} 成，{gap.kind === "same" ? "实际基本一致" : `实际${gap.text.slice(3)}`}</p>}
+          {plan?.reason && <p className="mt-3 line-clamp-2 text-sm text-ink-2">买入时你写道：<span className="font-medium text-ink">{plan.reason}</span></p>}
+        </>
+      )}
+      <dl className="mt-auto grid grid-cols-2 gap-x-3 gap-y-2 border-t-2 border-dashed pt-2.5">
+        <Fact label="成本价">{priceOf(quote.symbol, position.costMills / position.quantity)}</Fact>
+        <Fact label="现价">{priceOf(quote.symbol, price)}</Fact>
         <Fact label="持仓市值">{yuan(position.marketValueMills)}</Fact>
         <Fact label="剩余现金">{yuan(snapshot.account.cashMills)}</Fact>
       </dl>
-      <Button variant="ink" size="lg" className="mt-4 w-full" disabled={!armed || busy || ended} onClick={onSell}>
-        {busy && <LoaderCircle className="animate-spin" />}{busy ? "正在成交" : `全部卖出 ${position.quantity} 股`}
-      </Button>
+      <p className="mt-3 text-sm text-ink-2">本轮 {cycle.fills.length} 笔成交 · 已实现 {yuan(cycle.realizedMills, true)} 元</p>
+      {!ended && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {(["BUY", "SELL"] as const).map((kind) => (
+            <Button key={kind} variant={side === kind ? "ink" : "ghost"} className="border border-line"
+              aria-pressed={side === kind} disabled={busy}
+              onClick={() => { setSide(side === kind ? null : kind); setText(""); }}>
+              {kind === "BUY" ? "加仓" : "减仓"}
+            </Button>
+          ))}
+        </div>
+      )}
+      {side && !ended ? (
+        <form className="mt-3" onSubmit={async (e) => {
+          e.preventDefault();
+          if (valid && !busy && armed && await onOrder(side, qty)) setSide(null);
+        }}>
+          <label className="flex items-center gap-2 rounded-2xl bg-field px-4 py-3">
+            {side === "BUY" ? "再买" : "卖出"}
+            <input id="adjust-qty" autoFocus aria-label="调整数量" inputMode="numeric" autoComplete="off"
+              className="figure min-w-0 flex-1 rounded-lg px-1 text-right text-xl" placeholder="输入数量" value={text} disabled={busy}
+              aria-invalid={!!text && !valid} onChange={(e) => setText(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+            {quote.unit}
+          </label>
+          <p className="mt-2 text-sm text-ink-2" aria-live="polite">
+            {!max ? side === "BUY" ? "现金不足，无法加仓" : "仅剩一单位，请收起减仓后全部卖出"
+              : valid ? `预计${side === "BUY" ? "花费" : "收回"} ${yuan(qty * price)} 元，交易后持有 ${position.quantity + (side === "BUY" ? qty : -qty)} ${quote.unit}`
+              : `请输入 1 至 ${max} ${quote.unit}${side === "SELL" ? "，清仓请用全部卖出" : ""}`}
+          </p>
+          <Button type="submit" variant="sun" size="lg" className="mt-3 w-full" disabled={!valid || !armed || busy}>
+            {busy ? "正在成交" : side === "BUY" ? "确认加仓" : "确认减仓"}
+          </Button>
+        </form>
+      ) : (
+        <Button variant="ink" size="lg" className="mt-3 w-full" disabled={!armed || busy || ended} onClick={() => onOrder("SELL", position.quantity)}>
+          {busy && <LoaderCircle className="animate-spin" />}{busy ? "正在成交" : `全部卖出 ${position.quantity} ${quote.unit}`}
+        </Button>
+      )}
       <p className="mt-2 text-center text-xs text-ink-2">{ended ? "行情已播完，不能再卖出" : "按下一根K线开盘价成交"}</p>
     </div>
   );
 }
 
 function Result({ round, sessionId, ended, onAgain }: { round: Round; sessionId: string; ended: boolean; onAgain: () => void }) {
-  const pnl = round.sell.realizedMills ?? 0;
+  const pnl = round.realizedMills;
   const a = parts(round.buy.barEndAt), b = parts(round.sell.barEndAt);
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-bold">这次买卖完成了</p>
-          <p className={cn("figure mt-2.5 text-[50px]", tone(pnl))}>{yuan(pnl, true)}</p>
-          <p className={cn("mt-1 font-bold", tone(pnl))}>{percent(pnl / round.buy.amountMills, true)}<span className="ml-2 font-normal text-ink-2">单笔收益</span></p>
+          <p className="font-bold">本轮已清仓 · {round.fills.length} 笔成交</p>
+          <p className={cn("figure mt-2.5", yuan(pnl, true).length > 8 ? "text-[32px]" : "text-[46px]", tone(pnl))}>{yuan(pnl, true)}</p>
+          <p className={cn("mt-1 font-bold", tone(pnl))}>{percent(pnl / round.spentMills, true)}<span className="ml-2 font-normal text-ink-2">本轮收益</span></p>
         </div>
         <Stamp fill={round.sell} />
       </div>
       <dl className="mt-6 grid grid-cols-2 gap-3">
-        <Fact label={`${a.short} ${a.time} 买入`}>{yuan(round.buy.priceMills)}</Fact>
-        <Fact label={`${b.short} ${b.time} 卖出`}>{yuan(round.sell.priceMills)}</Fact>
+        <Fact label={`${a.short} ${a.time} 建仓`}>{priceOf(round.buy.symbol, round.buy.priceMills)}</Fact>
+        <Fact label={`${b.short} ${b.time} 清仓`}>{priceOf(round.sell.symbol, round.sell.priceMills)}</Fact>
       </dl>
       <div className="mt-auto rounded-[22px] bg-what-soft p-5">
-        <p className="display text-[26px] leading-tight">如果当时<br />少买一些呢？</p>
+        <p className="display text-[26px] leading-tight">{round.fills.length === 2 ? <>如果当时<br />少买一些呢？</> : <>分批买卖，<br />每笔赚亏多少？</>}</p>
         <Button asChild variant="ink" size="lg" className="mt-4 w-full"><Link to={`/reviews/${sessionId}/${round.sell.id}`} viewTransition>回看这次买卖<ArrowRight /></Link></Button>
       </div>
       {!ended && <Button variant="ghost" className="mt-2 w-full" onClick={onAgain}>在这一局里继续练</Button>}
@@ -192,13 +240,13 @@ export function Records({ replay, focusId, onLocate }: { replay: Replay; focusId
             const p = parts(f.barEndAt);
             return (
               <li key={f.id} className={cn("flex items-center rounded-2xl", f.id === focusId && "bg-what-soft")}>
-                <button type="button" title="在图中定位" onClick={() => onLocate(f)} className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-2 text-left">
+                <button type="button" title="在图中定位" onClick={() => onLocate(f)} className="group flex min-w-0 flex-1 items-center gap-1.5 rounded-2xl p-2 text-left">
                   <span className={cn("grid size-9 shrink-0 place-items-center rounded-full font-black", buy ? "bg-ink text-paper" : "border-2 border-ink")}>{buy ? "买" : "卖"}</span>
-                  <span className="min-w-0 leading-snug"><span className="figure block text-[15px]">{yuan(f.priceMills)} × {f.quantity}</span><span className="text-xs text-ink-2">{p.short} {p.time}</span></span>
+                  <span className="min-w-0 leading-snug"><span className="figure block text-sm">{priceOf(f.symbol, f.priceMills)} × {f.quantity} {unit(f.symbol)}</span><span className="text-xs text-ink-2">{f.symbol} · {p.short} {p.time}</span></span>
                   <span className={cn("figure ml-auto text-[15px]", tone(f.realizedMills ?? 0))}>{f.realizedMills != null && yuan(f.realizedMills, true)}</span>
                   <Crosshair className="size-4 shrink-0 text-ink-2 group-hover:text-what" />
                 </button>
-                {!buy && <Link to={`/reviews/${snapshot!.id}/${f.id}`} viewTransition className="grid h-11 place-items-center rounded-full px-3 text-sm font-bold text-what hover:bg-what-soft">复盘</Link>}
+                {rounds.some((r) => r.sell.id === f.id) && <Link to={`/reviews/${snapshot!.id}/${f.id}`} viewTransition className="grid h-11 place-items-center rounded-full px-3 text-sm font-bold text-what hover:bg-what-soft">复盘</Link>}
               </li>
             );
           })}
@@ -213,16 +261,18 @@ type Props = {
   result: Round | null; onDone: (side: "BUY" | "SELL") => void; onAgain: () => void;
 };
 export function OrderSlip({ replay, quote, draft, setDraft, position, result, onDone, onAgain }: Props) {
-  const { snapshot, ordering, order, notice, unresolved, fills, plans } = replay;
+  const { snapshot, ordering, order, notice, unresolved, open, plans } = replay;
   const s = snapshot!;
   const busy = ordering || !!unresolved;
-  const buy = position ? fills.find((f) => f.side === "BUY") : null;
+  const cycle = open.get(quote.symbol);
   return (
     <>
       <NoticeLine notice={notice} />
-      {position && buy ? (
-        <Holding snapshot={s} quote={quote} position={position} buy={buy} plan={plans[buy.id] ?? null} busy={busy} onSell={async () => {
-          if (await order(quote.symbol, "SELL", position.quantity)) onDone("SELL");
+      {position && cycle ? (
+        <Holding snapshot={s} quote={quote} position={position} cycle={cycle} plan={plans[cycle.fills[0].id] ?? null} busy={busy} onOrder={async (side, qty) => {
+          const ok = await order(quote.symbol, side, qty);
+          if (ok) onDone(side);
+          return ok;
         }} />
       ) : result ? (
         <Result round={result} sessionId={s.id} ended={s.status !== "ACTIVE"} onAgain={onAgain} />

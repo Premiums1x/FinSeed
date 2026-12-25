@@ -1,3 +1,5 @@
+import { store } from "@/lib/store";
+import { amount, holdings } from "@/lib/replay-format";
 import { ArrowRight, LoaderCircle, RotateCw } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -41,7 +43,7 @@ function Scene({ title, lead, quote, fills, first, slip }: {
       </div>
       <div className="night relative z-10 flex min-h-0 flex-1 flex-col rounded-[28px] bg-field p-4 lg:min-h-[400px] lg:rounded-[36px] lg:p-6">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:pr-[380px]">
-          <h2 className="font-extrabold">{quote?.name ?? "贵州茅台"}<span className="ml-2 font-normal text-ink-2">{SYMBOL}　5分钟K线</span></h2>
+          <h2 className="font-extrabold">{quote?.name ?? "贵州茅台"}<span className="ml-2 font-normal text-ink-2">{quote?.symbol ?? SYMBOL}　5分钟K线</span></h2>
         </div>
         <div className="relative mt-2 h-[158px] lg:h-auto lg:min-h-0 lg:flex-1">
           {quote && <SceneChart quote={quote} fills={fills} roll={first} demo={first} count={compact ? 36 : 66} reserve={compact ? 0 : SLIP + 12} />}
@@ -81,7 +83,7 @@ function FirstVisit({ note }: { note?: string }) {
       quote={quote} first
       title={<>{change === null ? "回到那天上午，" : `茅台${change < 0 ? "跌" : "涨"}了 ${percent(Math.abs(change))}，`}<br />换你，买不买？</>}
       lead={<>
-        <p>{day.y}年{day.short}{day.half} {Number(day.time.slice(0, 2))} 点的真实行情。用 10 万模拟金买卖，卖出后可以改股数重算。</p>
+        <p>{day.y}年{day.short}{day.half} {Number(day.time.slice(0, 2))} 点的真实行情。用 10 万模拟金买卖，一买一卖后可以改数量重算。</p>
         {note && <p className="mt-2 text-sm">{note}</p>}
       </>}
       slip={failed ? (
@@ -122,39 +124,43 @@ function FirstVisit({ note }: { note?: string }) {
 function Returning({ data }: { data: SessionData }) {
   const { snapshot: s, fills, plans, equity } = data;
   const now = parts(s.currentAt);
-  const quote = s.quotes.find((q) => q.symbol === SYMBOL)!;
-  const held = s.positions.find((p) => p.symbol === SYMBOL);
   const rounds = useMemo(() => toRounds(fills, plans), [fills, plans]);
   const last = rounds.at(-1);
+  const selected = store.selected(s.id);
+  const held = s.positions.find((p) => p.symbol === selected) ?? s.positions[0];
+  const symbol = held?.symbol ?? last?.buy.symbol ?? selected;
+  const quote = s.quotes.find((q) => q.symbol === symbol) ?? s.quotes[0];
   const ended = s.status === "FINISHED";
   const pnl = held?.unrealizedMills ?? 0;
-  const plan = held && fills[0] ? plans[fills[0].id] ?? null : null;
+  const closedAt = rounds.findLast((r) => r.buy.symbol === symbol)?.sell.barEndAt;
+  const entry = fills.findLast((f) => f.symbol === symbol && f.side === "BUY" && (!closedAt || f.barEndAt > closedAt));
+  const plan = entry ? plans[entry.id] : null;
   const go = <Button asChild variant="sun" size="lg" className="mt-4 w-full"><Link to={`/replay/${s.id}`} viewTransition>{ended ? "查看这一局" : `从 ${now.time} 继续`}<ArrowRight /></Link></Button>;
   return (
     <>
       <Scene
-        quote={quote} fills={fills}
+        quote={quote} fills={fills.filter((f) => f.symbol === symbol)}
         title={held
-          ? <>手里有 {held.quantity} 股，<br />{ended ? "行情播完了。" : "继续拿，还是卖？"}</>
+          ? <>手里有 {held.quantity} {quote.unit}，<br />{ended ? "行情播完了。" : "继续拿，还是卖？"}</>
           : last
-            ? <>上一笔卖完了，<br />换个股数看看？</>
+            ? <>上一轮卖完了，<br />{last.fills.length === 2 ? "换个数量看看？" : "回看每笔成交？"}</>
             : <>你还没出手，<br />{ended ? "行情播完了。" : "现在买不买？"}</>}
-        lead={<><p>上次看到 {now.short} {now.time}</p>
+        lead={<><p>上次看到 {now.short} {now.time}</p>{held && <p>{holdings(s.positions)}</p>}
           {!held && last && <Button asChild variant="ink" className="mt-3"><Link to={`/reviews/${s.id}/${last.sell.id}`} viewTransition>回看这一笔<ArrowRight /></Link></Button>}</>}
         slip={
           <>
             <h3 className="text-lg font-extrabold">{held ? "浮动盈亏" : "你的模拟账户"}</h3>
             {held ? (
               <>
-                <p className={cn("figure mt-3 text-[46px] lg:mt-auto", tone(pnl))}>{yuan(pnl, true)}</p>
+                <p className={cn("figure mt-3 text-[46px] lg:mt-auto", tone(pnl))}>{amount(pnl, true)}</p>
                 <p className="mt-4 flex justify-between font-bold"><span>仓位</span><span className="figure">{percent(held.marketValueMills / s.account.totalMills, false, 1)}</span></p>
                 <PositionGauge value={held.marketValueMills / s.account.totalMills} plan={plan?.targetPct == null ? null : plan.targetPct / 100} />
               </>
             ) : (
               <dl className="mt-3 grid gap-4 lg:my-auto">
-                <div><dt className="text-sm text-ink-2">可用现金</dt><dd className="figure mt-1 text-[38px]">{yuan(s.account.cashMills)}</dd></div>
+                <div><dt className="text-sm text-ink-2">可用现金</dt><dd className="figure mt-1 text-[38px]">{amount(s.account.cashMills)}</dd></div>
                 <div className="flex gap-10">
-                  <div><dt className="text-sm text-ink-2">本局累计盈亏</dt><dd className={cn("figure mt-1 text-xl", tone(s.account.pnlMills))}>{yuan(s.account.pnlMills, true)}</dd></div>
+                  <div><dt className="text-sm text-ink-2">本局累计盈亏</dt><dd className={cn("figure mt-1 text-xl", tone(s.account.pnlMills))}>{amount(s.account.pnlMills, true)}</dd></div>
                   <div><dt className="text-sm text-ink-2">完成买卖</dt><dd className="figure mt-1 text-xl">{rounds.length} 次</dd></div>
                 </div>
               </dl>

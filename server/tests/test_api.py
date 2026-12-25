@@ -137,6 +137,30 @@ def test_split(client):
     assert client.get(p + "/equity").json()["items"][-1]["pnlMills"] == snap["account"]["pnlMills"]
 
 
+def test_cycle_marks_and_cash_are_bound_to_revealed_bars(client):
+    p = new(client)
+    snapshots = [client.get(p).json()]
+    commands = [
+        trade(0, 11), trade(1, 123, symbol="510300"), trade(2, 7),
+        trade(3, 5, "SELL"), trade(4, 123, "SELL", "510300"), trade(5, 13, "SELL"),
+        trade(6, 1), trade(7, 1, "SELL"),
+    ]
+    for cmd in commands:
+        snapshots.append(client.post(p + "/orders", json=cmd).json()["snapshot"])
+    curve = client.get(p + "/equity").json()
+    assert curve["version"] == 8
+    for point, snap in zip(curve["items"], snapshots, strict=True):
+        assert point["at"] == snap["currentAt"]
+        assert point["closesMills"] == {
+            q["symbol"]: q["bars"][-1]["closeMills"] for q in snap["quotes"]
+        }
+        for key in ("cashMills", "totalMills", "pnlMills"):
+            assert point[key] == snap["account"][key]
+    fills = client.get(p + "/fills").json()["items"]
+    assert sum(f["realizedMills"] or 0 for f in fills) == curve["items"][-1]["pnlMills"]
+    assert snapshots[-1]["positions"] == []
+
+
 def test_gap_marks_existing_position_to_market(client):
     p = new(client, 0)
     client.post(p + "/advance", json=step(0, "NEXT_DAY"))

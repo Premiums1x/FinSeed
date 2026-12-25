@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { newCommand, replayClient, ReplayError } from "@/lib/replay-client";
-import { toRounds } from "@/lib/review";
+import { groupTrades } from "@/lib/review";
 import { store } from "@/lib/store";
 import type { Fill, OrderResult, Plan, Snapshot } from "@/lib/types";
 import { parts } from "@/lib/utils";
@@ -158,7 +158,7 @@ export function useReplay(id: string) {
     return ok;
   }, [accept, commit, enqueue, ordering]);
 
-  const rounds = useMemo(() => toRounds(fills, plans), [fills, plans]);
-  return { phase, snapshot, fills, plans, rounds, playing, setPlaying, speed, setSpeed, ordering, notice, setNotice, unresolved, retrying, advance, order, reload: load };
+  const { rounds, open } = useMemo(() => groupTrades(fills, plans), [fills, plans]);
+  return { phase, snapshot, fills, plans, rounds, open, playing, setPlaying, speed, setSpeed, ordering, notice, setNotice, unresolved, retrying, advance, order, reload: load };
 }
 export type Replay = ReturnType<typeof useReplay>;

@@ -117,6 +117,9 @@ class Fills(Schema):
 
 class Point(Schema):
     at: str
+    closes_mills: dict[str, int]
+    total_mills: int
+    cash_mills: int
     pnl_mills: int
 
 

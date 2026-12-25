@@ -41,6 +41,8 @@ export const store = {
     write(localStorage, planKey(id), next);
     return next;
   },
+  selected: (id: string) => read<string>(sessionStorage, `finseed.symbol.${id}`, "600519"),
+  select: (id: string, symbol: string) => write(sessionStorage, `finseed.symbol.${id}`, symbol),
   draft: (id: string) => read<Draft>(sessionStorage, draftKey(id), emptyDraft),
   saveDraft: (id: string, d: Draft) => write(sessionStorage, draftKey(id), d),
 };

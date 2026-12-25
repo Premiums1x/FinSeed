@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Fill, Quote } from "@/lib/types";
-import { parts, tone, yuan } from "@/lib/utils";
+import { digits, priceOf } from "@/lib/replay-format";
+import { parts, tone } from "@/lib/utils";
 import { candles, fillMarks, focusRing, isUp, theme, timeAxis, useChart } from "./chart-base";
 
 const PAD = 4; // 右侧留白，让最新一根不贴边
@@ -83,8 +84,8 @@ export function PriceChart({ quote, fills, costMills, focus, compact }: Props) {
         {
           position: "right", scale: true, splitNumber: compact ? 4 : 5, boundaryGap: ["6%", "4%"],
           splitLine: { lineStyle: { color: t.line, opacity: 0.6 } },
-          axisLabel: { color: t.sub, fontSize: 11, formatter: (v: number) => v.toFixed(2), showMinLabel: false, showMaxLabel: false },
-          axisPointer: { show: !compact, label: { show: true, backgroundColor: t.sub, fontSize: 11, formatter: ({ value }: any) => Number(value).toFixed(2) } },
+          axisLabel: { color: t.sub, fontSize: 11, formatter: (v: number) => v.toFixed(digits(quote.symbol)), showMinLabel: false, showMaxLabel: false },
+          axisPointer: { show: !compact, label: { show: true, backgroundColor: t.sub, fontSize: 11, formatter: ({ value }: any) => Number(value).toFixed(digits(quote.symbol)) } },
         },
         { gridIndex: 1, position: "right", splitNumber: 1, splitLine: { show: false }, axisLabel: { show: false }, axisPointer: { show: false } },
       ],
@@ -97,7 +98,7 @@ export function PriceChart({ quote, fills, costMills, focus, compact }: Props) {
               ...bars.filter((b) => b.at.endsWith("09:35")).map((b) => ({ xAxis: b.at, lineStyle: { color: t.line, type: "solid" as const, width: 1 }, label: { show: false } })),
               ...(previousCloseMills == null ? [] : [{ yAxis: previousCloseMills / 1000, lineStyle: { color: t.sub, opacity: 0.6, type: "dashed" as const }, label: { position: "insideEndTop" as const, opacity: 1, formatter: "昨收", color: t.sub, backgroundColor: t.card, padding: [2, 3], fontSize: 11 } }]),
               ...(costMills == null ? [] : [{ yAxis: costMills / 1000, lineStyle: { color: t.ink, type: "solid" as const, width: 1.5 }, label: { position: "insideStartBottom" as const, formatter: "我的成本", color: t.ink, fontSize: 11, fontWeight: 600 } }]),
-              { yAxis: last.closeMills / 1000, lineStyle: { color: lastColor, type: "dotted" as const, width: 1 }, label: { ...tag(t.card, lastColor), formatter: (last.closeMills / 1000).toFixed(2) } },
+              { yAxis: last.closeMills / 1000, lineStyle: { color: lastColor, type: "dotted" as const, width: 1 }, label: { ...tag(t.card, lastColor), formatter: (last.closeMills / 1000).toFixed(digits(quote.symbol)) } },
             ],
           },
         },
@@ -116,7 +117,7 @@ export function PriceChart({ quote, fills, costMills, focus, compact }: Props) {
   const { short, time } = parts(bar.at);
   const cell = (k: string, v: number) => (
     <span>
-      {k} <b className={`font-medium ${tone(v - bar.openMills)}`}>{yuan(v)}</b>
+      {k} <b className={`font-medium ${tone(v - bar.openMills)}`}>{priceOf(quote.symbol, v)}</b>
     </span>
   );
   return (
@@ -130,7 +131,7 @@ export function PriceChart({ quote, fills, costMills, focus, compact }: Props) {
         <span>量 {(bar.volume / 10000).toFixed(1)}万</span>
         {!compact && <span className="ml-auto flex items-center gap-1.5"><i className="h-0.5 w-4 rounded bg-what" />{MA} 根均线</span>}
       </div>
-      <div ref={host} className="size-full" role="img" aria-label={`${quote.name} 5 分钟 K 线与成交量，最新价 ${yuan(bars.at(-1)!.closeMills)} 元`} />
+      <div ref={host} className="size-full" role="img" aria-label={`${quote.name} 5 分钟 K 线与成交量，最新价 ${priceOf(quote.symbol, bars.at(-1)!.closeMills)} 元`} />
     </div>
   );
 }

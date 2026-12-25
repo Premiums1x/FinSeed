@@ -190,7 +190,17 @@ export function replayDevServer(): Plugin {
         if (post && (action === "advance" || action === "orders")) return command(s, action, await readBody(req));
         if (!post && !action) return snapshot(s);
         if (!post && action === "fills") return { version: s.version, items: s.sim.account.trades.map((t, n) => toFill(s, t, n)).reverse() };
-        if (!post && action === "equity") return { version: s.version, items: s.sim.equity().map((pnlMills, n) => ({ at: rows[s.sim.account.start + n][0], pnlMills })) };
+        if (!post && action === "equity") {
+          const { start, principal, trades } = s.sim.account;
+          const balances = new Map(trades.map((t) => [t.i, t.cash]));
+          let cashMills = principal;
+          const items = s.sim.equity().map((pnlMills, n) => {
+            const [at, stock, etf] = rows[start + n];
+            cashMills = balances.get(start + n) ?? cashMills;
+            return { at, pnlMills, totalMills: principal + pnlMills, cashMills, closesMills: { "600519": stock[3], "510300": etf[3] } };
+          });
+          return { version: s.version, items };
+        }
         throw new HttpError(404, "NOT_FOUND", "接口不存在");
       };
 
