@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useCompact } from "@/hooks/use-compact";
 import { useCurrentSession, useOptions, useStart } from "@/hooks/use-session";
 import { replayClient, SYMBOL, type SessionData } from "@/lib/replay-client";
+import { INVEST_ENABLED } from "@/lib/invest-client";
 import { plannedQty, toRounds } from "@/lib/review";
 import type { Fill, Quote } from "@/lib/types";
 import { cn, parts, percent, tone, yuan } from "@/lib/utils";
@@ -28,7 +29,15 @@ function Scene({ title, lead, quote, fills, first, slip }: {
       <div className="relative grid gap-x-12 gap-y-4 px-2 pb-6 pt-3 lg:grid-cols-[minmax(0,1fr)_356px] lg:items-end lg:px-0 lg:pb-7 lg:pt-4">
         <h1 className="display text-[clamp(42px,min(6.2vw,11.4vh),92px)]">{title}</h1>
         {/* 与下方卡片左缘对齐 */}
-        <div className="font-medium lg:-ml-6 lg:pb-2 lg:text-[17px]">{lead}</div>
+        <div className="font-medium lg:-ml-6 lg:pb-2 lg:text-[17px]">
+          {INVEST_ENABLED && (
+            <div className="mb-3 inline-flex rounded-full bg-ink/8 p-1 text-sm font-bold" aria-label="投资模式">
+              <span className="grid h-9 place-items-center rounded-full bg-ink px-4 text-paper" aria-current="true">历史回放</span>
+              <Link to="/invest" viewTransition className="grid h-9 place-items-center rounded-full px-4 transition-colors hover:bg-ink/8">自由投资</Link>
+            </div>
+          )}
+          {lead}
+        </div>
       </div>
       <div className="night relative z-10 flex min-h-0 flex-1 flex-col rounded-[28px] bg-field p-4 lg:min-h-[400px] lg:rounded-[36px] lg:p-6">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:pr-[380px]">

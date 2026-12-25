@@ -1,11 +1,14 @@
-import { BookOpenCheck, CalendarDays, House } from "lucide-react";
+import { BookOpenCheck, CalendarDays, ChartNoAxesCombined, House } from "lucide-react";
 import type { ReactNode } from "react";
 import { NavLink, ScrollRestoration } from "react-router";
+import { INVEST_ENABLED } from "@/lib/invest-client";
 import { cn } from "@/lib/utils";
 import { Logo } from "./brand";
 
 const NAV = [
   { to: "/", label: "首页", icon: House },
+  // 正式接口未接入时，生产环境不显示
+  ...(INVEST_ENABLED ? [{ to: "/invest", label: "自由投资", icon: ChartNoAxesCombined }] : []),
   { to: "/replay", label: "历史回放", icon: CalendarDays },
   { to: "/reviews", label: "投资复盘", icon: BookOpenCheck },
 ];
@@ -34,7 +37,7 @@ export function Page({ title, className, children, tabs = true }: { title: strin
       <TopNav />
       <main className="flex flex-1 flex-col">{children}</main>
       {tabs && (
-        <nav aria-label="主导航" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 bg-paper pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_var(--line)] lg:hidden">
+        <nav aria-label="主导航" className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col bg-paper pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_var(--line)] lg:hidden">
           {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === "/"} viewTransition className="group flex h-16 flex-col items-center justify-center gap-0.5 text-xs font-bold text-ink-2 aria-[current=page]:text-ink">
               <span className="grid h-8 w-14 place-items-center rounded-full transition-colors group-aria-[current=page]:bg-sun"><Icon className="size-5" /></span>

@@ -11,7 +11,9 @@ type Props = {
   actual?: number | null;
   tone?: "ink" | "what";
   size?: "md" | "lg";
-  slider?: { value: number; max: number; onChange: (v: number) => void; label: string; unit: string };
+  /** 直接指定填充段，用于展示多只持仓或调仓前后 */
+  segments?: { from: number; to: number; background: string }[];
+  slider?: { value: number; max: number; min?: number; onChange: (v: number) => void; label: string; unit: string };
   className?: string;
 };
 const GAP = 4;
@@ -32,11 +34,11 @@ function Flag({ v, name, className, tall }: { v: number; name: string; className
 }
 
 /** 仓位尺：10 格，一格一成。实心是买到的，斜纹是超出计划的，浅蓝是计划了还没买的。 */
-export function PositionGauge({ value, plan, actual, tone = "ink", size = "md", slider, className }: Props) {
+export function PositionGauge({ value, plan, actual, tone = "ink", size = "md", segments, slider, className }: Props) {
   const tall = size === "lg";
   const v = clamp(value), p = plan == null ? null : clamp(plan);
   const inside = p === null || tone === "what" ? v : Math.min(v, p);
-  const parts: { from: number; to: number; background: string }[] = [
+  const parts = segments ?? [
     { from: 0, to: inside, background: tone === "ink" ? "var(--ink)" : "var(--what)" },
     { from: inside, to: v, background: HATCH },
     ...(p !== null && p > v ? [{ from: v, to: p, background: "color-mix(in srgb, var(--what) 34%, transparent)" }] : []),
@@ -68,7 +70,7 @@ export function PositionGauge({ value, plan, actual, tone = "ink", size = "md", 
         <Slider.Root
           className={cn("absolute inset-x-0 top-[13px] flex touch-none items-center", tall ? "h-[50px]" : "h-9")}
           min={0} max={Math.max(1, slider.max)} value={[Math.min(slider.value, slider.max)]}
-          onValueChange={([x]) => slider.onChange(Math.max(1, x))}
+          onValueChange={([x]) => slider.onChange(Math.max(slider.min ?? 1, x))}
         >
           <Slider.Track className="h-full grow cursor-pointer" />
           <Slider.Thumb

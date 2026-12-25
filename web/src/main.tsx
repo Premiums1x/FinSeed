@@ -5,6 +5,7 @@ import { StatePage } from "./components/brand";
 import { Page } from "./components/shell";
 import { Button } from "./components/ui/button";
 import "./index.css";
+
 import Home from "./pages/home";
 import Reviews from "./pages/reviews";
 import Start from "./pages/start";
@@ -21,6 +22,12 @@ const router = createBrowserRouter([
   { path: "/", Component: Home, ErrorBoundary: NotFound },
   { path: "/replay", Component: Start },
   { path: "/replay/:sessionId", HydrateFallback: Fallback, lazy: async () => ({ Component: (await import("./pages/desk")).default }) },
+  // 直接写条件而不引用常量，正式接口未接入时整块代码不会进入生产包
+  ...(import.meta.env.DEV || import.meta.env.VITE_INVEST_API ? [
+    { path: "/invest", HydrateFallback: Fallback, lazy: async () => ({ Component: (await import("./pages/invest-home")).default }) },
+    { path: "/invest/quotes/:symbol", HydrateFallback: Fallback, lazy: async () => ({ Component: (await import("./pages/invest-quote")).default }) },
+    { path: "/invest/portfolio", HydrateFallback: Fallback, lazy: async () => ({ Component: (await import("./pages/invest-portfolio")).default }) },
+  ] : []),
   { path: "/reviews", Component: Reviews },
   { path: "/reviews/:sessionId/:sellFillId", HydrateFallback: Fallback, lazy: async () => ({ Component: (await import("./pages/review-detail")).default }) },
   { path: "*", Component: NotFound },
