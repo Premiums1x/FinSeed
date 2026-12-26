@@ -19,12 +19,26 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 Set-Location web
 pnpm install --frozen-lockfile
 $env:VITE_API_BASE = 'http://127.0.0.1:8000/api/v1'
+$env:VITE_INVEST_API = "$env:VITE_API_BASE/invest"
 pnpm dev --host 127.0.0.1 --port 5174 --strictPort
 ```
 
 打开 [Web](http://127.0.0.1:5174) 和 [Swagger](http://127.0.0.1:8000/docs)。Vite 在启动或构建时读取环境变量。建议把仅前端模式留在 5173 端口，避免两种服务共用浏览器存档。只在本机使用固定演示身份。
 
+打开[自由投资](http://127.0.0.1:5174/invest)。休市或离线演示时选择「历史样本」，即可用本地保存的真实报价练习。盘中自动采集需在另一个终端运行以下命令，退出时按 Ctrl+C。没有报价或报价失效时不能成交。
+
+```powershell
+Set-Location server
+uv run python -m app.quotes --watch
+```
+
 ## 如何验收
+
+### 自由投资
+
+在历史样本中进入模拟，买 10 股贵州茅台，现金应为 84,752.50 元。更新一次报价，清仓后到账户核对两笔成交和三笔流水。刷新后记录保留。切换盘中行情和历史回放，三套账户各自记账。[接口、采集与故障验证](./docs/invest-api.md)包含自动化复测步骤。
+
+### 历史回放
 
 首页选择 3 成计划，默认 2026-07-22 11:00 进入，实际买入 60 股。成交后推进 10 根再清仓，本轮收益应为 +330.60 元。查看复盘，按 3 成试算 23 股，最终收益 +126.73 元。切回原局检查余额。行情样本在 `market-lab/intraday/`，可离线演示。
 
@@ -41,7 +55,7 @@ node --experimental-strip-types tests/replay.mjs http://127.0.0.1:8000/api/v1
 
 ## 分工与进度
 
-- 已保存 Web V2 设计基线，标签为 `v0.1.0-web-design`。Web 回放支持贵州茅台和沪深300ETF 切换、加仓、减仓、逐笔核算及按标的清仓复盘。FastAPI 回放已支持股票和 ETF 共用资金、分批交易、资金流水与断线后恢复查询。正式 AI 报告和自由投资仍属后续阶段。
+- 已保存 Web V2 设计基线，标签为 `v0.1.0-web-design`。Web 回放支持贵州茅台和沪深300ETF 切换、加仓、减仓、逐笔核算及按标的清仓复盘。FastAPI 回放已支持股票和 ETF 共用资金、分批交易、资金流水与断线后恢复查询。自由投资前端初版标签为 `v0.2.0-invest-ui`，后续已接入 FastAPI 的历史样本与盘中模拟。可追溯 AI 复盘尚待开发。
 - [产品地图](./docs/product-map.md) · [开发计划](./docs/plan.md) · [整体架构](./docs/architecture.md) · [接口契约](./docs/replay-api.md) · [行情验证](./market-lab/intraday/README.md)
 - [Web 交接](./web/HANDOFF.md) · [Opus 自由投资任务](./docs/opus-investing.md) · [离线引擎](./replay/README.md)
 
