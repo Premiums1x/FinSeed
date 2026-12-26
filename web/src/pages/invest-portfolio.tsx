@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { useState } from "react";
 import { Link } from "react-router";
-import { AssetGauge, clock, EnterButton, holdingInk, InvestGate, MarketBar, Pnl, price } from "@/components/invest-parts";
+import { AssetGauge, EnterButton, holdingInk, InvestGate, MarketBar, Pnl, price, when } from "@/components/invest-parts";
 import { StatePage } from "@/components/brand";
 import { Page } from "@/components/shell";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { cn, percent, yuan } from "@/lib/utils";
 function AssetTrend({ account }: { account: InvestAccount }) {
   const h = account.history;
   const values = h.map((p) => p.totalMills), hi = Math.max(...values), lo = Math.min(...values);
-  if (h.length < 3 || hi === lo) return <p className="grid h-full min-h-24 place-items-center rounded-[20px] bg-field px-4 text-center text-sm text-ink-2">{h.length < 3 ? "再更新几次报价，这里会显示资产变化" : "总资产还没有变化"}</p>;
+  if (h.length < 3 || hi === lo) return <p className="grid h-full min-h-24 place-items-center rounded-[20px] bg-field px-4 text-center text-sm text-ink-2">{h.length < 3 ? "报价再更新几次，这里会显示资产变化" : "总资产还没有变化"}</p>;
   const x = (i: number) => (i / (h.length - 1)) * 100, y = (v: number) => 8 + ((hi - v) / (hi - lo)) * 84;
   const line = values.map((v, i) => `${i ? "L" : "M"}${x(i)} ${y(v)}`).join("");
   return (
@@ -25,7 +25,7 @@ function AssetTrend({ account }: { account: InvestAccount }) {
           <path d={line} fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
       </div>
-      <figcaption className="mt-2 flex justify-between text-xs text-ink-2"><span>{clock(h[0].at)}</span><span>最高 {yuan(hi)}　最低 {yuan(lo)}</span><span>{clock(h.at(-1)!.at)}</span></figcaption>
+      <figcaption className="mt-2 flex justify-between text-xs text-ink-2"><span>{when(h[0].at, h.at(-1)!.at)}</span><span>最高 {yuan(hi)}　最低 {yuan(lo)}</span><span>{when(h.at(-1)!.at, null)}</span></figcaption>
     </figure>
   );
 }
@@ -62,7 +62,7 @@ function Holdings({ account, quotes }: { account: InvestAccount; quotes: InvestQ
   );
 }
 
-function Records({ account, quotes }: { account: InvestAccount; quotes: InvestQuote[] }) {
+function Records({ account, quotes, today }: { account: InvestAccount; quotes: InvestQuote[]; today: string | null }) {
   const [tab, setTab] = useState("fills");
   /** 成交与流水通过成交编号互相定位 */
   const [open, setOpen] = useState<string | null>(null);
@@ -90,7 +90,7 @@ function Records({ account, quotes }: { account: InvestAccount; quotes: InvestQu
               <div key={f.id} className={cn("-mx-2 rounded-[18px] transition-colors", on && "bg-field")}>
                 <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : f.id)} className={cn(row, !on && "hover:bg-field")}>
                   {badge(f.side)}
-                  <span className="min-w-0 leading-snug"><b className="block truncate">{q.name}</b><span className="text-xs text-ink-2">{clock(f.quoteTime)}　{price(f.priceMills, q.digits)} × {f.quantity}</span></span>
+                  <span className="min-w-0 leading-snug"><b className="block truncate">{q.name}</b><span className="text-xs text-ink-2">{when(f.quoteTime, today)}　{price(f.priceMills, q.digits)} × {f.quantity}</span></span>
                   <span className="ml-auto text-right leading-snug"><span className="figure block text-[15px]">{f.side === "BUY" ? "−" : "+"}{yuan(f.amountMills)}</span>{f.realizedMills !== null && <span className="text-xs text-ink-2">盈亏 <Pnl value={f.realizedMills} /></span>}</span>
                   <ChevronDown className={cn("size-4 shrink-0 text-ink-2 transition-transform", on && "rotate-180")} />
                 </button>
@@ -110,7 +110,7 @@ function Records({ account, quotes }: { account: InvestAccount; quotes: InvestQu
             return (
               <button key={o.id} type="button" onClick={() => go("fills", o.fillId)} className={cn(row, "hover:bg-field")}>
                 {badge(o.side)}
-                <span className="min-w-0 leading-snug"><b className="block truncate">{o.side === "BUY" ? "买入" : "卖出"}{q.name}</b><span className="text-xs text-ink-2">{clock(o.quoteTime)}　{o.quantity} {q.unit}</span></span>
+                <span className="min-w-0 leading-snug"><b className="block truncate">{o.side === "BUY" ? "买入" : "卖出"}{q.name}</b><span className="text-xs text-ink-2">{when(o.quoteTime, today)}　{o.quantity} {q.unit}</span></span>
                 <span className="ml-auto rounded-full bg-field px-3 py-1 text-xs font-bold">全部成交</span>
               </button>
             );
@@ -121,7 +121,7 @@ function Records({ account, quotes }: { account: InvestAccount; quotes: InvestQu
             const f = c.fillId ? account.fills.find((x) => x.id === c.fillId) : null;
             const body = (
               <>
-                <span className="min-w-0 leading-snug"><b className="block truncate">{f ? `${f.side === "BUY" ? "买入" : "卖出"}${meta(f.symbol).name}` : "模拟本金"}</b><span className="text-xs text-ink-2">{clock(c.at)}</span></span>
+                <span className="min-w-0 leading-snug"><b className="block truncate">{f ? `${f.side === "BUY" ? "买入" : "卖出"}${meta(f.symbol).name}` : "模拟本金"}</b><span className="text-xs text-ink-2">{when(c.at, today)}</span></span>
                 <span className="ml-auto text-right leading-snug"><span className="figure block text-[15px]">{yuan(c.amountMills, true)}</span><span className="text-xs text-ink-2">余额 <span className="figure">{yuan(c.balanceMills)}</span></span></span>
               </>
             );
@@ -160,7 +160,7 @@ function Portfolio({ state, account }: { state: InvestState; account: InvestAcco
         </section>
         <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <Holdings account={account} quotes={quotes} />
-          <Records account={account} quotes={quotes} />
+          <Records account={account} quotes={quotes} today={state.market.receivedAt} />
         </div>
       </div>
     </>

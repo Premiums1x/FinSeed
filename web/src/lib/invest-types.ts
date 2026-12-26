@@ -47,4 +47,9 @@ export type InvestAccount = {
   history: { at: string; totalMills: number }[];
 };
 /** account 为 null 表示尚未进入模拟，只能看行情 */
-export type InvestState = { market: Market; account: InvestAccount | null };
+export type InvestState = {
+  market: Market;
+  account: InvestAccount | null;
+  /** FastAPI 下单回执。重发时原成交可能已随账户重置归档。 */
+  executedFillId?: string | null;
+};

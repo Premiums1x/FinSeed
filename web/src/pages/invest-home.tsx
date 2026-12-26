@@ -31,7 +31,8 @@ function EntryPanel({ market }: { market: Market }) {
     <section className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 rounded-[28px] bg-sun p-6 lg:rounded-[36px] lg:px-9 lg:py-8">
       <div>
         <h1 className="display text-[clamp(36px,5vw,68px)]">10 万模拟金，<br />自己挑，自己买。</h1>
-        {market.range && <p className="mt-3 font-medium">用 {day(market.range.from)} {clock(market.range.from).slice(0, 5)} 起约一分钟的真实报价练习。</p>}
+        {market.mode === "LIVE" ? <p className="mt-3 font-medium">{market.status === "CLOSED" ? "现在休市，开市后可以买卖。也可以先用历史样本练习。" : "按盘中报价成交，资金是虚拟的。"}</p>
+          : market.range && <p className="mt-3 font-medium">用 {day(market.range.from)} {clock(market.range.from).slice(0, 5)} 起约一分钟的真实报价练习。</p>}
       </div>
       <EnterButton className="bg-ink text-paper hover:bg-ink hover:opacity-88 max-sm:w-full" />
     </section>
@@ -92,7 +93,7 @@ function MarketList({ state }: { state: InvestState }) {
       ) : (
         <div className="mt-4 rounded-[28px] bg-paper px-6 py-12 text-center">
           <p className="text-lg font-extrabold">{key ? `没有找到“${text.trim()}”` : tab === "watch" && !watch.length ? "还没有自选" : "没有符合条件的标的"}</p>
-          <p className="mt-1 text-ink-2">{key ? "目前有贵州茅台和沪深300ETF。" : tab === "watch" && !watch.length ? "在市场里点“自选”就会加到这里。" : "换个筛选条件看看。"}</p>
+          <p className="mt-1 text-ink-2">{key ? `目前有${state.market.quotes.map((q) => q.name).join("和")}。` : tab === "watch" && !watch.length ? "在市场里点“自选”就会加到这里。" : "换个筛选条件看看。"}</p>
           <Button className="mt-5" onClick={() => { setText(""); setKind("ALL"); setTab("all"); }}>查看全部</Button>
         </div>
       )}
@@ -107,7 +108,7 @@ export default function InvestHome() {
     <Page title="自由投资">
       {!ok ? <InvestGate /> : (
         <>
-          <MarketBar state={data} />
+          <MarketBar state={data} feeds />
           <div className="animate-rise mx-auto w-full max-w-[1440px] px-3 pb-10 pt-3 lg:px-10">
             {data.account ? <AssetPanel account={data.account} quotes={data.market.quotes} /> : <EntryPanel market={data.market} />}
             <MarketList state={data} />

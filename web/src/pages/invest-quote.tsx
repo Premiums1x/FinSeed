@@ -19,10 +19,11 @@ function Detail({ state, quote: q }: { state: InvestState; quote: InvestQuote })
   const { key } = useLocation();
   const [sheet, setSheet] = useState<Side | null>(null);
   const { market, account } = state;
+  const { lost } = useInvest();
   const held = account?.positions.find((p) => p.symbol === q.symbol);
   const fills = (account?.fills ?? []).filter((f) => f.symbol === q.symbol);
   const first = q.samples[0], last = q.samples.at(-1);
-  const blocked = blockedBy(market, q);
+  const blocked = blockedBy(market, q, lost);
   return (
     <>
       <MarketBar state={state} />
@@ -44,7 +45,7 @@ function Detail({ state, quote: q }: { state: InvestState; quote: InvestQuote })
               ))}
             </dl>
           </div>
-          <div className="mt-3 h-[230px] [--chart-ground:var(--field)] lg:h-auto lg:min-h-[180px] lg:flex-1">
+          <div className="mt-3 h-[230px] [--chart-ground:var(--field)] lg:h-auto lg:min-h-[180px] lg:flex-1 lg:contain-size">
             <InvestChart quote={q} range={market.range} fills={fills} costMills={held ? held.costMills / held.quantity : null} compact={compact} />
           </div>
           <DayRange quote={q} className="mt-2" />
@@ -85,13 +86,15 @@ function Detail({ state, quote: q }: { state: InvestState; quote: InvestQuote })
 
 export default function InvestQuotePage() {
   const { symbol = "" } = useParams();
-  const { data } = useInvest();
+  const { data, resets } = useInvest();
+  // 换标的或重置（包括其他窗口的重置）时，同时关闭弹层并清空核对单和回执。
+  const detailKey = [symbol, data?.account?.ledger.at(-1)?.id, resets].join("/");
   const ok = data && data.market.status !== "UNAVAILABLE";
   const quote = data?.market.quotes.find((q) => q.symbol === symbol);
   return (
     <Page title={quote?.name ?? "行情"} tabs={false}>
-      {!ok ? <InvestGate /> : quote ? <Detail state={data} quote={quote} />
-        : <StatePage title={`没有 ${symbol} 的行情`} actions={<Button asChild variant="sun" size="lg"><Link to="/invest">查看市场</Link></Button>}>目前有贵州茅台和沪深300ETF。</StatePage>}
+      {!ok ? <InvestGate /> : quote ? <Detail key={detailKey} state={data} quote={quote} />
+        : <StatePage title={`没有 ${symbol} 的行情`} actions={<Button asChild variant="sun" size="lg"><Link to="/invest">查看市场</Link></Button>}>目前有{data.market.quotes.map((q) => q.name).join("和")}。</StatePage>}
     </Page>
   );
 }

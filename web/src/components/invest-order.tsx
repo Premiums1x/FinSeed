@@ -17,7 +17,7 @@ const Row = ({ k, children }: { k: string; children: ReactNode }) => (
 const BLUE = "var(--what)", LEAVING = "color-mix(in srgb, var(--what) 34%, transparent)", OTHERS = "color-mix(in srgb, var(--ink) 20%, transparent)";
 
 export function OrderPanel({ market, quote: q, account, initialSide = "BUY" }: Props) {
-  const { busy, pending } = useInvest();
+  const { busy, pending, lost } = useInvest();
   const [side, setSide] = useState<Side>(initialSide);
   const lot = q.kind === "ETF" ? 100 : 1;
   const [text, setText] = useState(q.kind === "ETF" ? "100" : "10");
@@ -38,7 +38,7 @@ export function OrderPanel({ market, quote: q, account, initialSide = "BUY" }: P
   const holding = account.positions.find((p) => p.symbol === q.symbol);
   const held = holding?.quantity ?? 0;
   const last = q.lastMills;
-  const blocked = blockedBy(market, q);
+  const blocked = blockedBy(market, q, lost);
   const maxBuy = last > 0 ? Math.floor(account.cashMills / last) : 0;
   const full = last > 0 ? Math.max(1, Math.floor(account.totalMills / last)) : 1;
   const max = side === "BUY" ? maxBuy : held;
@@ -88,10 +88,10 @@ export function OrderPanel({ market, quote: q, account, initialSide = "BUY" }: P
 
   if (checked !== null) {
     const moved = checked !== last;
-    const submit = async () => {
-      const r = await invest.order({ symbol: q.symbol, side, quantity: qty, quoteId: q.id });
-      if (r === "done") finish();
-    };
+    const submit = () => invest.order({ symbol: q.symbol, side, quantity: qty, quoteId: q.id }, checked, (fill) => {
+      setChecked(null);
+      setReceipt(fill);
+    });
     return (
       <div className="animate-rise flex flex-1 flex-col">
         <button type="button" disabled={!!busy || !!pending} onClick={() => setChecked(null)} className="-ml-2 flex h-9 w-fit items-center gap-1.5 rounded-full px-2 text-sm font-bold hover:bg-field disabled:opacity-40"><ArrowLeft className="size-4" />返回修改</button>
@@ -114,7 +114,7 @@ export function OrderPanel({ market, quote: q, account, initialSide = "BUY" }: P
           {moved && !pending
             ? <Button variant="ink" size="lg" className="w-full" disabled={!!blocked || !!problem} onClick={() => setChecked(last)}>按新报价核对</Button>
             : pending
-              ? <Button variant="ink" size="lg" className="w-full" disabled={!!busy} onClick={async () => { if ((await invest.resolve()) === "done") finish(); }}>{busy && <LoaderCircle className="animate-spin" />}重新确认是否成交</Button>
+              ? <Button variant="ink" size="lg" className="w-full" disabled={!!busy} onClick={invest.resolve}>{busy && <LoaderCircle className="animate-spin" />}重新确认是否成交</Button>
               : <Button variant={side === "BUY" ? "sun" : "ink"} size="lg" className="w-full" disabled={!ready} onClick={submit}>{busy === "order" && <LoaderCircle className="animate-spin" />}{busy === "order" ? "正在成交" : `确认${verb}`}</Button>}
           <p className="mt-2 text-center text-xs text-ink-2">不计手续费</p>
         </div>
@@ -184,11 +184,6 @@ export function OrderPanel({ market, quote: q, account, initialSide = "BUY" }: P
     </form>
   );
 
-  function finish() {
-    setChecked(null);
-    // 回执只取服务端返回的最新一笔成交
-    setReceipt(invest.latestFill());
-  }
 }
 
 export function HoldingLine({ quote: q, account }: { quote: InvestQuote; account: InvestAccount | null }) {

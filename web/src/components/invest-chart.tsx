@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import type { InvestFill, InvestQuote, Market } from "@/lib/invest-types";
 import type { Fill } from "@/lib/types";
 import { fillMarks, theme, useChart } from "./chart-base";
-import { clock, price } from "./invest-parts";
+import { clock, isGap, price } from "./invest-parts";
 
 const beijing = (v: number) => new Date(v + 8 * 3600_000).toISOString().slice(11, 19);
 
@@ -13,10 +13,14 @@ export function InvestChart({ quote: q, range, fills, costMills, compact }: { qu
     if (!chart || !range) return;
     const t = theme(host.current!);
     const s = q.samples;
-    const from = Date.parse(range.from), to = Date.parse(range.to), pad = (to - from) * 0.03;
+    const from = Date.parse(range.from), to = Date.parse(range.to), pad = Math.max((to - from) * 0.03, 2000);
+    // 盘中采样点会越来越密，点太多时只画线，成交量柱同步变窄
+    const dense = s.length > 40;
     // 同一次报价的多笔成交合并成一个标记
     const marks = new Map<string, Fill>();
     for (const f of [...fills].reverse()) {
+      const at = Date.parse(f.quoteTime);
+      if (at < from || at > to) continue;
       const key = f.quoteTime + f.side, old = marks.get(key);
       marks.set(key, { id: f.id, symbol: f.symbol, side: f.side, quantity: f.quantity + (old?.quantity ?? 0), barEndAt: f.quoteTime, priceMills: f.priceMills, amountMills: 0, realizedMills: null, cashAfterMills: 0 });
     }
@@ -34,7 +38,7 @@ export function InvestChart({ quote: q, range, fills, costMills, compact }: { qu
       tooltip: {
         trigger: "axis", backgroundColor: t.ink, borderWidth: 0, padding: [8, 12], textStyle: { color: t.card, fontSize: 13, fontFamily: t.font },
         formatter: (ps: any) => {
-          const i = ps[0].seriesType === "bar" ? ps[0].dataIndex + 1 : ps[0].dataIndex, p = s[i];
+          const i = s.findIndex((x) => Date.parse(x.at) === ps[0].value[0]), p = s[i];
           return p ? `${clock(p.at)}<br/>价格 <b>${price(p.lastMills, q.digits)}</b>${i ? `<br/>新增成交 ${(p.volumeLots - s[i - 1].volumeLots).toLocaleString()} 手` : ""}` : "";
         },
       },
@@ -49,7 +53,7 @@ export function InvestChart({ quote: q, range, fills, costMills, compact }: { qu
       ],
       series: [
         {
-          type: "line", data: s.map((p) => [Date.parse(p.at), p.lastMills / 1000]), symbol: "circle", symbolSize: 8, silent: true, z: 3,
+          type: "line", data: s.flatMap((p, i) => [...(i && isGap(s[i - 1].at, p.at) ? [[Date.parse(p.at) - 1, null]] : []), [Date.parse(p.at), p.lastMills / 1000]]), symbol: dense ? "none" : "circle", symbolSize: 8, silent: true, z: 3,
           lineStyle: { color, width: 3, cap: "round", join: "round" }, itemStyle: { color, borderColor: t.card, borderWidth: 2 }, areaStyle: { color, opacity: 0.1, origin: "start" },
           markLine: {
             symbol: "none", silent: true, animation: false,
@@ -59,7 +63,7 @@ export function InvestChart({ quote: q, range, fills, costMills, compact }: { qu
             ],
           },
         },
-        { type: "bar", xAxisIndex: 1, yAxisIndex: 1, barWidth: compact ? 9 : 16, itemStyle: { color: t.ink, opacity: 0.35, borderRadius: [3, 3, 0, 0] }, data: s.slice(1).map((p, i) => [Date.parse(p.at), p.volumeLots - s[i].volumeLots]) },
+        { type: "bar", xAxisIndex: 1, yAxisIndex: 1, barWidth: dense ? (compact ? 1.5 : 3) : compact ? 9 : 16, itemStyle: { color: t.ink, opacity: 0.35, borderRadius: [3, 3, 0, 0] }, data: s.slice(1).map((p, i) => [Date.parse(p.at), p.volumeLots - s[i].volumeLots]) },
         fillMarks([...marks.values()], t),
       ],
     } as any, { replaceMerge: ["series"] });
