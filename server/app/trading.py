@@ -10,9 +10,9 @@ from .models import Account, Entry, Fill, Order, Position
 PRINCIPAL = 100_000_000
 
 
-def create_account(db, owner):
+def create_account(db, owner, mode="REPLAY"):
     account = Account(
-        id=str(uuid4()), user_id=owner, mode="REPLAY", cash=PRINCIPAL, initial=PRINCIPAL
+        id=str(uuid4()), user_id=owner, mode=mode, cash=PRINCIPAL, initial=PRINCIPAL
     )
     db.add(account)
     db.flush()
@@ -70,7 +70,7 @@ def valuation(account, positions, prices):
 def precheck(account, positions, intent, prices):
     s = intent.symbol
     if s not in SYMBOLS:
-        raise ApiError(422, "UNKNOWN_SYMBOL", "标的不在当前回放中")
+        raise ApiError(422, "UNKNOWN_SYMBOL", "暂不支持该标的")
     if intent.side == "BUY" and prices[s] * intent.quantity > account.cash:
         raise ApiError(422, "INSUFFICIENT_CASH", "当前可用资金不足")
     if intent.side == "SELL" and (s not in positions or positions[s].quantity < intent.quantity):
@@ -111,6 +111,29 @@ def settle(db, account, positions, intent, key, seq, decision, bar):
     db.flush()
     if rejected:
         return {"status": order.status, "reason": order.reason, "fill": None}
+    profit, fill_id = book(db, account, positions, intent, seq, amount)
+    fill = Fill(
+        id=fill_id,
+        order_id=order.id,
+        account_id=account.id,
+        symbol=s,
+        side=intent.side,
+        quantity=q,
+        price=bar.o,
+        amount=amount,
+        realized=profit,
+        cash_after=account.cash,
+        bar_end_at=bar.end_at,
+    )
+    db.add(fill)
+    return {"status": order.status, "reason": None, "fill": fill_view(fill)}
+
+
+def book(db, account, positions, intent, seq, amount):
+    """Post a validated fill. Price selection and execution time belong to the caller."""
+    s, q = intent.symbol, intent.quantity
+    buying = intent.side == "BUY"
+    fill_id = str(uuid4())
     p = positions.get(s)
     profit = None
     if buying:
@@ -129,31 +152,17 @@ def settle(db, account, positions, intent, key, seq, decision, bar):
             db.delete(p)
     delta = -amount if buying else amount
     account.cash += delta
-    fill = Fill(
-        id=str(uuid4()),
-        order_id=order.id,
-        account_id=account.id,
-        symbol=s,
-        side=intent.side,
-        quantity=q,
-        price=bar.o,
-        amount=amount,
-        realized=profit,
-        cash_after=account.cash,
-        bar_end_at=bar.end_at,
-    )
-    db.add(fill)
     db.add(
         Entry(
             account_id=account.id,
             seq=seq,
             kind=intent.side,
-            ref=fill.id,
+            ref=fill_id,
             delta=delta,
             cash_after=account.cash,
         )
     )
-    return {"status": order.status, "reason": None, "fill": fill_view(fill)}
+    return profit, fill_id
 
 
 def history(db, game):

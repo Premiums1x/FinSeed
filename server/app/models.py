@@ -138,3 +138,47 @@ class Entry(Base):
     delta: Mapped[int] = col(BigInteger)
     cash_after: Mapped[int] = col(BigInteger)
     __table_args__ = (UniqueConstraint("account_id", "kind", "ref"),)
+
+
+class Investment(Base):
+    """Stable client id. Reset switches the underlying ledger without deleting it."""
+
+    __tablename__ = "investments"
+    id: Mapped[str] = col(String(36), primary_key=True)
+    user_id: Mapped[str] = col(ForeignKey("users.id"))
+    account_id: Mapped[str] = col(ForeignKey("accounts.id"), unique=True)
+    feed: Mapped[str] = col(String(64))
+    start: Mapped[int]
+    version: Mapped[int]
+    cursor: Mapped[int]
+
+
+class InvestCommand(Base):
+    __tablename__ = "invest_commands"
+    user_id: Mapped[str] = col(ForeignKey("users.id"), primary_key=True)
+    key_hash: Mapped[str] = col(String(64), primary_key=True)
+    fingerprint: Mapped[str] = col(String(64))
+    investment_id: Mapped[str] = col(ForeignKey("investments.id"))
+    status: Mapped[int]
+    error: Mapped[dict | None] = col(JSON)
+
+
+class InvestFill(Base):
+    __tablename__ = "invest_fills"
+    id: Mapped[str] = col(String(36), primary_key=True)
+    order_id: Mapped[str] = col(ForeignKey("orders.id"), unique=True)
+    account_id: Mapped[str] = col(ForeignKey("accounts.id"))
+    seq: Mapped[int]
+    frame: Mapped[int]
+    quote_id: Mapped[str] = col(String(96))
+    quote_time: Mapped[datetime]
+    price: Mapped[int] = col(BigInteger)
+    realized: Mapped[int | None] = col(BigInteger)
+    __table_args__ = (UniqueConstraint("account_id", "seq"),)
+
+
+class QuoteFrame(Base):
+    __tablename__ = "quote_frames"
+    id: Mapped[int] = col(primary_key=True, autoincrement=True)
+    received_at: Mapped[str] = col(String(40), unique=True)
+    quotes: Mapped[dict] = col(JSON)

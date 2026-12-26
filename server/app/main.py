@@ -12,7 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from . import market, replay, trading
+from . import invest, market, replay, trading
 from . import schemas as dto
 from .db import connect
 from .market import ApiError
@@ -151,6 +151,8 @@ def create_app(engine=None):
             bars = market.window(db, game.dataset_id, game.start, game.current)
             return {"version": game.version, "items": trading.curve(db, game, bars)}
 
+    api.include_router(invest.router(engine, live=False))
+    api.include_router(invest.router(engine, live=True))
     return api
 
 
