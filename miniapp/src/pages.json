@@ -19,7 +19,8 @@
       "path": "pages/desk/index",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "交易台"
+        "navigationBarTitleText": "交易台",
+        "navigationBarTextStyle": "white"
       }
     },
     {

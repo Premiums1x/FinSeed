@@ -1,5 +1,5 @@
 <template>
-  <view class="nav" :style="{ paddingTop: statusBar + 'px' }">
+  <view class="nav" :class="{ dark }" :style="{ paddingTop: statusBar + 'px' }">
     <view class="bar">
       <view v-if="back" class="back" @click="goBack">
         <text class="back-mark">‹</text>
@@ -18,7 +18,11 @@
 <script setup lang="ts">
 import Sprout from "./sprout.vue";
 
-withDefaults(defineProps<{ title?: string; back?: boolean }>(), { title: "FinSeed", back: false });
+withDefaults(defineProps<{ title?: string; back?: boolean; dark?: boolean }>(), {
+  title: "FinSeed",
+  back: false,
+  dark: false,
+});
 
 const statusBar = uni.getSystemInfoSync().statusBarHeight || 0;
 
@@ -37,6 +41,11 @@ function goBack() {
   right: 0;
   z-index: 20;
   background: #edeff9;
+  color: #1c1833;
+}
+.nav.dark {
+  background: #16132a;
+  color: #f6f4ff;
 }
 .bar {
   display: flex;

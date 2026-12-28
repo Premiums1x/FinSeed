@@ -1,6 +1,6 @@
 <template>
   <view class="page inner night-page">
-    <NavBar title="交易台" back />
+    <NavBar title="交易台" back dark />
     <StatePage v-if="phase === 'loading'" title="正在翻回那一天…" busy />
     <StatePage v-else-if="phase === 'error'" title="暂时连不上回放服务" :detail="error">
       <button class="btn" @click="load">重新连接</button>

@@ -36,6 +36,7 @@ const day = computed(() => parts(props.at).d);
   padding: 8rpx 0 10rpx;
   font-size: 40rpx;
   font-weight: 900;
+  color: #1c1833;
   line-height: 1;
   letter-spacing: -0.04em;
 }
