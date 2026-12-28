@@ -65,15 +65,15 @@ uni-button::after {
   margin: 0 !important;
   padding: 10rpx 22rpx;
   border-radius: 999rpx;
-  background: #ffffff;
-  color: #4a4563;
+  background: #1c1833;
+  color: #ffffff;
   font-size: 24rpx;
   font-weight: 700;
 }
 
 .chip.on {
-  background: #1c1833;
-  color: #ffffff;
+  background: #ffffff;
+  color: #4a4563;
 }
 
 .chip.what.on {
