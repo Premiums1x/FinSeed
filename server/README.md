@@ -13,7 +13,7 @@ uv run python -m app.market
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-`GET /health` 只检查数据库连通性。导入后 `GET /api/v1/replay/options` 应提供 105 个日期。通过 [Swagger](http://127.0.0.1:8000/docs) 操作，或访问 [OpenAPI JSON](http://127.0.0.1:8000/openapi.json)。允许本机 localhost 和 127.0.0.1 的 5173、5174、5196 前端端口。仅本机演示使用固定 owner，不对公网开放。
+`GET /health` 只检查数据库连通性。导入后 `GET /api/v1/replay/options` 应提供 105 个日期。跨局档案用 `GET /api/v1/reports`、`GET /api/v1/replay/sessions` 和 `GET /api/v1/me`。通过 [Swagger](http://127.0.0.1:8000/docs) 操作，或访问 [OpenAPI JSON](http://127.0.0.1:8000/openapi.json)。允许本机 localhost 和 127.0.0.1 的 5173、5174、5175、5196 前端端口。仅本机演示使用固定 owner，不对公网开放。
 
 ## 启动回放报告
 

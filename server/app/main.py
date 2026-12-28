@@ -32,7 +32,7 @@ def create_app(engine=None):
     api.add_middleware(
         CORSMiddleware,
         allow_origins=[
-            f"http://{h}:{p}" for h in ("localhost", "127.0.0.1") for p in (5173, 5174, 5196)
+            f"http://{h}:{p}" for h in ("localhost", "127.0.0.1") for p in (5173, 5174, 5175, 5196)
         ],
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
@@ -80,6 +80,29 @@ def create_app(engine=None):
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
         return {"status": "ok", "database": engine.dialect.name}
+
+    @api.get("/api/v1/me", response_model=review.Profile)
+    def me():
+        with Session(engine) as db:
+            return reports.profile(db)
+
+    @api.get("/api/v1/reports", response_model=review.Archive)
+    def report_archive(
+        limit: int | None = Query(default=None),
+        cursor: str | None = Query(default=None),
+        symbol: str | None = Query(default=None),
+        status: str | None = Query(default=None),
+        sessionId: str | None = Query(default=None),
+    ):
+        with Session(engine) as db:
+            return reports.archive(
+                db, limit=limit, cursor=cursor, symbol=symbol, status=status, session_id=sessionId
+            )
+
+    @api.get(BASE + "/sessions", response_model=review.SessionList)
+    def session_archive(limit: int | None = Query(default=None), cursor: str | None = Query(default=None)):
+        with Session(engine) as db:
+            return reports.sessions(db, limit=limit, cursor=cursor)
 
     @api.get(BASE + "/options", response_model=dto.Options)
     def options():

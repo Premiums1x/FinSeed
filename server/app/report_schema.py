@@ -23,6 +23,39 @@ class Reports(Schema):
     items: list[Summary]
 
 
+class ArchiveItem(Summary):
+    session_id: str
+    start_at: str
+
+
+class Archive(Schema):
+    items: list[ArchiveItem]
+    next_cursor: str | None
+
+
+class SessionCard(Schema):
+    id: str
+    start_at: str
+    current_at: str
+    status: str
+    version: int
+    report_count: int
+    updated_at: str
+
+
+class SessionList(Schema):
+    items: list[SessionCard]
+    next_cursor: str | None
+
+
+class Profile(Schema):
+    id: str
+    kind: Literal["LOCAL_DEMO"]
+    session_count: int
+    report_count: int
+    latest_report: ArchiveItem | None
+
+
 class Context(Schema):
     session_id: str
     version: int

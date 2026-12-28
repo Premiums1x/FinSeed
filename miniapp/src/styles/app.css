@@ -1,0 +1,144 @@
+page {
+  background: #edeff9;
+  color: #1c1833;
+  font-family: "Archivo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+uni-button {
+  margin: 0 !important;
+  padding: 0;
+  background: transparent;
+  line-height: inherit;
+  border-radius: 0;
+  font-size: inherit;
+  color: inherit;
+  width: auto;
+}
+
+button::after,
+uni-button::after {
+  border: none;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 16rpx 28rpx calc(148rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.page.inner {
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+}
+
+.display {
+  display: block;
+  font-size: 64rpx;
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  display: block;
+  margin-top: 10rpx;
+  color: #4a4563;
+  font-size: 26rpx;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 12rpx;
+  margin: 28rpx 0 8rpx;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  color: #4a4563;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.chip.on {
+  background: #1c1833;
+  color: #ffffff;
+}
+
+.chip.what.on {
+  background: #3d50e6;
+  color: #ffffff;
+}
+
+.meta {
+  display: block;
+  color: #4a4563;
+  font-size: 24rpx;
+}
+
+.figure {
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+
+.up { color: #d42f2b; }
+.down { color: #067a55; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  margin-top: 28rpx !important;
+  padding: 18rpx 36rpx;
+  border-radius: 999rpx;
+  background: #ffc72c;
+  color: #1c1833;
+  font-weight: 800;
+}
+
+.btn.ink {
+  background: #1c1833;
+  color: #ffffff;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: 12rpx;
+}
+
+html,
+body {
+  background: #d5d9ea;
+}
+
+#app,
+uni-app {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #edeff9;
+  box-shadow: 0 0 0 1px rgb(28 24 51 / 0.08);
+}
+
+@media (min-width: 431px) {
+  .nav,
+  .tabbar {
+    left: calc(50vw - 215px) !important;
+    right: calc(50vw - 215px) !important;
+    width: 430px !important;
+  }
+}

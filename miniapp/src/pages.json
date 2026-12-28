@@ -1,0 +1,43 @@
+{
+  "pages": [
+    {
+      "path": "pages/reviews/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "投资复盘",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/detail/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "复盘详情"
+      }
+    },
+    {
+      "path": "pages/evidence/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "成交证据"
+      }
+    },
+    {
+      "path": "pages/me/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的",
+        "enablePullDownRefresh": true
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "FinSeed",
+    "navigationBarBackgroundColor": "#EDEFF9",
+    "backgroundColor": "#EDEFF9",
+    "rpxCalcMaxDeviceWidth": 430,
+    "rpxCalcBaseDeviceWidth": 375
+  }
+}
