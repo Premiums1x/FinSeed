@@ -1,7 +1,6 @@
 import { ArrowDown, ArrowLeft, ArrowRight, RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Sprout } from "@/components/brand";
 import { DayTile } from "@/components/calendar-page";
 import { EvidenceDialog } from "@/components/evidence-dialog";
 import { OverSwatch, PositionGauge } from "@/components/position-gauge";
@@ -68,7 +67,7 @@ function Verdict({ report, metrics, compact }: { report: ReportDetail; metrics: 
           </p>
         </div>
         <h1 className="display mt-5 text-[clamp(34px,4.6vw,72px)]">{headline}</h1>
-        <PositionGauge size="lg" className="mt-7 max-w-[720px] [--cell:#fff]" value={weight / 10000} plan={target === null ? null : target / 10000} />
+        <PositionGauge size="lg" className="mt-7 max-w-[720px] [--cell:var(--paper)]" value={weight / 10000} plan={target === null ? null : target / 10000} />
         <p className="mt-2 flex items-center gap-2 max-w-[46em]">
           {deviation !== null && deviation > 0 && <OverSwatch />}
           {gapText}
@@ -77,7 +76,7 @@ function Verdict({ report, metrics, compact }: { report: ReportDetail; metrics: 
           首次买入那根收盘时，该标的市值占账户总资产 {bpsText(weight, false, 2)}。
         </p>
       </div>
-      <div className="night rounded-[28px] bg-field p-6 lg:p-8">
+      <div className="rounded-[28px] border border-line bg-paper p-6 lg:p-8">
         <p className="font-bold">本轮收益 · {report.evidence.length} 笔成交</p>
         <p className={cn("figure mt-3 text-[clamp(48px,5vw,72px)]", tone(metrics.realizedMills))}>{yuan(metrics.realizedMills, true)}</p>
         <p className={cn("mt-1 text-lg font-bold", tone(metrics.realizedMills))}>
@@ -171,8 +170,7 @@ export function ReportView({ report, sessionId, source, stale, onRefresh, onRetr
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-what-soft">
-        <Sprout className="pointer-events-none absolute -bottom-[38%] -left-[14%] -z-10 w-[720px] max-w-none opacity-55 max-lg:-bottom-[12%] max-lg:w-[560px]" inkClass="text-[#c5ceff]" whatClass="text-[#e8ebff]" trial={0.8} />
+      <section className="relative isolate overflow-hidden bg-field">
         <div className="mx-auto max-w-[1440px] px-5 pb-12 pt-1 lg:px-10 lg:pb-16">
           <div className="flex items-center justify-between">
             <BackLink />
