@@ -12,7 +12,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from . import invest, market, replay, trading
+from . import invest, market, replay, reports, review_jobs, trading
+from . import report_schema as review
 from . import schemas as dto
 from .db import connect
 from .market import ApiError
@@ -139,9 +140,13 @@ def create_app(engine=None):
     def fills(sid: str):
         with Session(engine) as db:
             game = replay.owned(db, sid)
+            plans = trading.recorded_plans(db, game)
             return {
                 "version": game.version,
-                "items": [trading.fill_view(f) for f in reversed(trading.history(db, game))],
+                "items": [
+                    trading.fill_view(f, plans.get(f.order_id))
+                    for f in reversed(trading.history(db, game))
+                ],
             }
 
     @api.get(path + "/equity", response_model=dto.Equity)
@@ -150,6 +155,26 @@ def create_app(engine=None):
             game = replay.owned(db, sid)
             bars = market.window(db, game.dataset_id, game.start, game.current)
             return {"version": game.version, "items": trading.curve(db, game, bars)}
+
+    @api.get(path + "/reports", response_model=review.Reports)
+    def report_list(sid: str):
+        with Session(engine) as db:
+            return reports.listing(db, sid)
+
+    @api.get(path + "/fills/{fid}/context", response_model=review.Context)
+    def fill_context(sid: str, fid: str):
+        with Session(engine) as db:
+            return reports.context(db, sid, fid)
+
+    @api.get("/api/v1/reports/{rid}", response_model=review.Detail)
+    def read_report(rid: str):
+        with Session(engine) as db:
+            return reports.detail(db, reports.owned(db, rid))
+
+    @api.post("/api/v1/reports/{rid}/retry", response_model=review.Detail)
+    def retry_report(rid: str):
+        with Session(writer) as db, db.begin():
+            return review_jobs.retry(db, rid)
 
     api.include_router(invest.router(engine, live=False))
     api.include_router(invest.router(engine, live=True))

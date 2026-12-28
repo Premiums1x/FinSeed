@@ -5,15 +5,13 @@ from uuid import uuid4
 from sqlalchemy import select
 
 from .market import SYMBOLS, ApiError, iso
-from .models import Account, Entry, Fill, Order, Position
+from .models import Account, Entry, Fill, InvestmentPlan, Order, Position
 
 PRINCIPAL = 100_000_000
 
 
 def create_account(db, owner, mode="REPLAY"):
-    account = Account(
-        id=str(uuid4()), user_id=owner, mode=mode, cash=PRINCIPAL, initial=PRINCIPAL
-    )
+    account = Account(id=str(uuid4()), user_id=owner, mode=mode, cash=PRINCIPAL, initial=PRINCIPAL)
     db.add(account)
     db.flush()
     db.add(
@@ -77,8 +75,32 @@ def precheck(account, positions, intent, prices):
         raise ApiError(422, "INSUFFICIENT_POSITION", "可卖数量不足")
 
 
-def fill_view(f):
+def plan_view(plan, decided_at):
+    if plan is None:
+        return None
     return {
+        "reason": plan.reason,
+        "targetWeightBps": plan.target_weight_bps,
+        "holdingBars": plan.holding_bars,
+        "decisionVersion": plan.decision_version,
+        "decisionSeq": plan.decision_seq,
+        "decisionAt": iso(decided_at),
+        "decisionCloseMills": plan.decision_close,
+    }
+
+
+def recorded_plans(db, game):
+    rows = db.execute(
+        select(InvestmentPlan, Order.decided_at)
+        .join(Order, InvestmentPlan.order_id == Order.id)
+        .where(Order.account_id == game.account_id)
+    )
+    return {p.order_id: plan_view(p, at) for p, at in rows}
+
+
+def fill_view(f, plan=None):
+    return {
+        "plan": plan,
         "id": f.id,
         "symbol": f.symbol,
         "side": f.side,
@@ -103,14 +125,24 @@ def settle(db, account, positions, intent, key, seq, decision, bar):
         symbol=s,
         side=intent.side,
         quantity=q,
-        decided_at=decision,
+        decided_at=decision.end_at,
         status="REJECTED" if rejected else "FILLED",
         reason="GAP_INSUFFICIENT_CASH" if rejected else None,
     )
     db.add(order)
     db.flush()
+    plan = None
+    if intent.plan:
+        plan = InvestmentPlan(
+            order_id=order.id,
+            **intent.plan.model_dump(),
+            decision_version=seq - 1,
+            decision_seq=decision.seq,
+            decision_close=decision.c,
+        )
+        db.add(plan)
     if rejected:
-        return {"status": order.status, "reason": order.reason, "fill": None}
+        return {"status": order.status, "reason": order.reason, "fill": None}, None
     profit, fill_id = book(db, account, positions, intent, seq, amount)
     fill = Fill(
         id=fill_id,
@@ -126,7 +158,18 @@ def settle(db, account, positions, intent, key, seq, decision, bar):
         bar_end_at=bar.end_at,
     )
     db.add(fill)
-    return {"status": order.status, "reason": None, "fill": fill_view(fill)}
+    return {
+        "status": order.status,
+        "reason": None,
+        "fill": fill_view(fill, plan_view(plan, order.decided_at)),
+    }, fill
+
+
+def cost_basis(cost, quantity, sold):
+    """Allocate integer mills using half-up rounding, including the final sale."""
+    if not 0 < sold <= quantity:
+        raise ArithmeticError("invalid sale quantity")
+    return (2 * cost * sold + quantity) // (2 * quantity)
 
 
 def book(db, account, positions, intent, seq, amount):
@@ -143,7 +186,7 @@ def book(db, account, positions, intent, seq, amount):
         p.quantity += q
         p.cost += amount
     else:
-        basis = (2 * p.cost * q + p.quantity) // (2 * p.quantity)
+        basis = cost_basis(p.cost, p.quantity, q)
         profit = amount - basis
         account.realized += profit
         p.quantity -= q
@@ -171,8 +214,8 @@ def history(db, game):
     )
 
 
-def curve(db, game, bars):
-    fills = {f.bar_end_at: f for f in history(db, game)}
+def curve(db, game, bars, *, executions=None):
+    fills = {f.bar_end_at: f for f in (history(db, game) if executions is None else executions)}
     principal = db.get(Account, game.account_id).initial
     cash = principal
     quantities = dict.fromkeys(SYMBOLS, 0)

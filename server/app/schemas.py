@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
 
@@ -23,10 +23,37 @@ class Advance(Write):
     mode: Literal["BAR", "NEXT_DAY"]
 
 
+class Plan(Schema):
+    reason: str | None = Field(default=None, max_length=60)
+    target_weight_bps: StrictInt | None = Field(default=None, ge=0, le=10000)
+    holding_bars: StrictInt | None = Field(default=None, ge=1, le=5040)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def trim(cls, value):
+        return (value.strip() or None) if isinstance(value, str) else value
+
+
+class RecordedPlan(Plan):
+    decision_version: int
+    decision_seq: int
+    decision_at: str
+    decision_close_mills: int
+
+
 class Trade(Write):
     symbol: str
     side: Literal["BUY", "SELL"]
     quantity: StrictInt = Field(ge=1, le=9007199254740991)
+    plan: Plan | None = None
+
+    @model_validator(mode="after")
+    def buy_only(self):
+        if self.plan and not self.plan.model_dump(exclude_none=True):
+            self.plan = None
+        if self.plan and self.side != "BUY":
+            raise ValueError("Only buys support plans")
+        return self
 
 
 class Instrument(Schema):
@@ -92,6 +119,7 @@ class Snapshot(Preview):
 
 
 class Fill(Schema):
+    plan: RecordedPlan | None = None
     id: str
     symbol: str
     side: Literal["BUY", "SELL"]

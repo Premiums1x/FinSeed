@@ -4,11 +4,13 @@ from sqlalchemy import (
     JSON,
     BigInteger,
     CheckConstraint,
+    DateTime,
     ForeignKey,
     Index,
     String,
     UniqueConstraint,
 )
+from sqlalchemy.dialects import mysql
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column as col
 
@@ -113,6 +115,17 @@ class Order(Base):
     __table_args__ = (UniqueConstraint("account_id", "command_key"),)
 
 
+class InvestmentPlan(Base):
+    __tablename__ = "investment_plans"
+    order_id: Mapped[str] = col(ForeignKey("orders.id"), primary_key=True)
+    reason: Mapped[str | None] = col(String(60))
+    target_weight_bps: Mapped[int | None]
+    holding_bars: Mapped[int | None]
+    decision_version: Mapped[int]
+    decision_seq: Mapped[int]
+    decision_close: Mapped[int] = col(BigInteger)
+
+
 class Fill(Base):
     __tablename__ = "fills"
     id: Mapped[str] = col(String(36), primary_key=True)
@@ -138,6 +151,53 @@ class Entry(Base):
     delta: Mapped[int] = col(BigInteger)
     cash_after: Mapped[int] = col(BigInteger)
     __table_args__ = (UniqueConstraint("account_id", "kind", "ref"),)
+
+
+class Cycle(Base):
+    __tablename__ = "position_cycles"
+    opening_id: Mapped[str] = col(ForeignKey("fills.id"), primary_key=True)
+    account_id: Mapped[str] = col(ForeignKey("accounts.id"))
+    symbol: Mapped[str] = col(String(6))
+    # NULL on closed rows, allowing repeat entries on SQLite and MySQL.
+    active_symbol: Mapped[str | None] = col(String(6))
+    quantity: Mapped[int] = col(BigInteger)
+    closing_id: Mapped[str | None] = col(ForeignKey("fills.id"), unique=True)
+    __table_args__ = (
+        UniqueConstraint("account_id", "active_symbol"),
+        CheckConstraint(
+            "(quantity > 0 AND active_symbol IS NOT NULL AND active_symbol = symbol "
+            "AND closing_id IS NULL) OR (quantity = 0 AND active_symbol IS NULL "
+            "AND closing_id IS NOT NULL)"
+        ),
+    )
+
+
+class Report(Base):
+    __tablename__ = "position_reports"
+    id: Mapped[str] = col(String(36), primary_key=True)
+    session_id: Mapped[str] = col(ForeignKey("replay_sessions.id"))
+    opening_id: Mapped[str] = col(ForeignKey("position_cycles.opening_id"), unique=True)
+    dataset_id: Mapped[str] = col(ForeignKey("datasets.id"))
+    rules: Mapped[str] = col(String(24))
+    cutoff_version: Mapped[int | None]
+    cutoff_seq: Mapped[int]
+    cutoff_at: Mapped[datetime]
+    status: Mapped[str] = col(String(16))
+    packet: Mapped[dict | None] = col(JSON)
+    content: Mapped[dict | None] = col(JSON)
+    failure: Mapped[str | None] = col(String(48))
+    __table_args__ = (UniqueConstraint("session_id", "cutoff_seq"),)
+
+
+class ReviewJob(Base):
+    __tablename__ = "review_jobs"
+    report_id: Mapped[str] = col(ForeignKey("position_reports.id"), primary_key=True)
+    # MySQL DATETIME defaults to whole seconds, which can round an immediate job up.
+    due: Mapped[datetime | None] = col(DateTime().with_variant(mysql.DATETIME(fsp=6), "mysql"))
+    token: Mapped[str | None] = col(String(36))
+    attempts: Mapped[int]
+    offline: Mapped[bool]
+    __table_args__ = (Index("ix_review_due", "due", "report_id"),)
 
 
 class Investment(Base):

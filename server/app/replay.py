@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from sqlalchemy import select
 
-from . import market, trading
+from . import cycles, market, trading
 from .market import DAY, OWNER, ApiError, iso, now
 from .models import Command, Dataset, Replay, User
 
@@ -80,11 +80,17 @@ def advance(db, game, action, intent, key):
         account, positions = trading.holdings(db, game, lock=True)
         current = market.window(db, ds.id, game.current, game.current)
         trading.precheck(account, positions, intent, {s: v[0].c for s, v in current.items()})
-        decision = current[intent.symbol][0].end_at
+        decision = current[intent.symbol][0]
         bar = market.window(db, ds.id, target, target)[intent.symbol][0]
-        result = trading.settle(
+        before = positions[intent.symbol].quantity if intent.symbol in positions else 0
+        if before:
+            cycles.ensure_legacy_position(db, game, intent.symbol)
+        result, fill = trading.settle(
             db, account, positions, intent, key, game.version + 1, decision, bar
         )
+        if fill is not None:
+            db.flush()
+            cycles.record(db, game, fill, before, target, game.version + 1)
     game.current = target
     game.version += 1
     game.updated_at = now()
@@ -96,7 +102,8 @@ def advance(db, game, action, intent, key):
 
 def command(db, sid, action, intent):
     key = hashlib.sha256(intent.command_id.encode()).hexdigest()
-    payload = json.dumps([sid, action, intent.model_dump()], sort_keys=True)
+    # Absent plans must reproduce pre-M2 command fingerprints byte for byte.
+    payload = json.dumps([sid, action, intent.model_dump(exclude_none=True)], sort_keys=True)
     fingerprint = hashlib.sha256(payload.encode()).hexdigest()
     # Lock a session for updates. Creation has no session yet, so lock its owner.
     if sid is None:
