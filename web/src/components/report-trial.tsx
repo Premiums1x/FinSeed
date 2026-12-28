@@ -156,21 +156,21 @@ export function TrialLab({ metrics, symbol, entryPriceMills, compact }: { metric
   const fullQty = Math.max(qty, ratio > 0 ? Math.round(qty / ratio) : max);
 
   const columns: Column[] = [
-    { name: "实际", qty: trial.actualQty, pnl: metrics.realizedMills, low: metrics.lowUnrealizedMills, weightBps: metrics.entryWeightBps, className: "night bg-field" },
+    { name: "实际", qty: trial.actualQty, pnl: metrics.realizedMills, low: metrics.lowUnrealizedMills, weightBps: metrics.entryWeightBps, className: "border border-line border-l-4 border-l-ink bg-field" },
     ...(planned !== null && planned >= 1
-      ? [{ name: "按计划", qty: planned, pnl: trial.plannedRealizedMills ?? 0, low: trial.plannedLowMills ?? 0, weightBps: trial.plannedWeightBps ?? 0, className: "bg-what-soft" }]
+      ? [{ name: "按计划", qty: planned, pnl: trial.plannedRealizedMills ?? 0, low: trial.plannedLowMills ?? 0, weightBps: trial.plannedWeightBps ?? 0, className: "border border-what/20 bg-what-soft" }]
       : []),
-    { name: "试算", qty, pnl: trialFinal, low: trialLow, weightBps: trialWeight, className: "bg-field", trial: true },
+    { name: "试算", qty, pnl: trialFinal, low: trialLow, weightBps: trialWeight, className: "border border-dashed border-what/45 bg-what-soft", trial: true },
   ];
 
-  const round11 = "grid size-11 max-sm:size-10 shrink-0 place-items-center rounded-full bg-white/14 text-white transition-colors hover:bg-white/24 active:scale-95";
+  const round11 = "grid size-11 max-sm:size-10 shrink-0 place-items-center rounded-full border border-line bg-paper text-ink transition-colors hover:bg-what-soft active:scale-95";
   const chip = (on: boolean) => cn("h-10 rounded-full px-4 text-sm font-bold transition-colors", on ? "bg-ink text-paper" : "bg-field hover:bg-what-soft");
   const half = Math.floor(trial.actualQty / 2);
 
   return (
-    <section id="lab" className="scroll-mt-0 bg-[#3d50e6]">
+    <section id="lab" className="scroll-mt-0 border-t border-line bg-field">
       <div className="mx-auto max-w-[1440px] px-3 pb-10 pt-10 lg:px-10 lg:pb-14 lg:pt-9">
-        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3 px-2 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3 px-2 text-ink">
           <h2 className="display flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(26px,3.6vw,52px)] max-sm:gap-x-2">
             如果当时买
             <span className="flex items-center gap-2">
@@ -184,7 +184,7 @@ export function TrialLab({ metrics, symbol, entryPriceMills, compact }: { metric
                 aria-label="试算数量"
                 value={text}
                 style={{ width: Math.max(2.1, text.length * 0.65 + 0.5) + "em" }}
-                className="figure rounded-2xl bg-white/14 py-1 text-center text-white outline-none focus:bg-white/24"
+                className="figure rounded-2xl border-2 border-what/35 bg-paper py-1 text-center text-what outline-none focus:border-what"
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "").slice(0, 5);
                   setText(v);
@@ -198,12 +198,12 @@ export function TrialLab({ metrics, symbol, entryPriceMills, compact }: { metric
             </span>
             {unit(symbol)}
           </h2>
-          <p className="max-w-[27em] text-[17px] font-medium lg:min-h-[3.2em]" aria-live="polite">
+          <p className="max-w-[27em] text-[17px] font-medium text-ink-2 lg:min-h-[3.2em]" aria-live="polite">
             {compare(qty - trial.actualQty, metrics.realizedMills, trialFinal, metrics.lowUnrealizedMills, trialLow)}
           </p>
         </div>
 
-        <div className="mt-5 grid gap-5 rounded-[28px] bg-paper p-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 lg:p-7">
+        <div className="mt-5 grid gap-5 rounded-[28px] border border-line bg-paper p-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 lg:p-7">
           <div className="min-w-0">
             <div className="flex flex-wrap gap-5 text-sm font-bold">
               <span className="flex items-center gap-2">
@@ -267,7 +267,7 @@ export function TrialLab({ metrics, symbol, entryPriceMills, compact }: { metric
             ))}
           </div>
         </div>
-        <p className="mt-4 px-2 text-sm text-white/85">
+        <p className="mt-4 px-2 text-sm text-ink-2">
           只改数量，买卖时间和价格不变。实际与按计划两列是服务端核算结果，试算列按数量等比例推算，不会改动账户，也没有计手续费。
         </p>
       </div>

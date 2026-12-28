@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowLeft, ArrowRight, Minus, Plus, RotateCw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Sprout, StatePage } from "@/components/brand";
+import { StatePage } from "@/components/brand";
 import { DayTile } from "@/components/calendar-page";
 import { MomentChart, OutcomeChart, type Moment } from "@/components/review-charts";
 import { OverSwatch, PositionGauge } from "@/components/position-gauge";
@@ -39,8 +39,7 @@ function Verdict({ round, data, sessionId }: { round: Round; data: Analysis; ses
   const gap = target === null ? null : planGap(weight, target);
   const day = parts(buy.barEndAt);
   return (
-    <section className="relative isolate overflow-hidden bg-what-soft">
-      <Sprout className="pointer-events-none absolute -bottom-[38%] -left-[14%] -z-10 w-[720px] max-w-none opacity-55 max-lg:-bottom-[12%] max-lg:w-[560px]" inkClass="text-[#c5ceff]" whatClass="text-[#e8ebff]" trial={0.8} />
+    <section className="relative isolate overflow-hidden bg-field">
       <div className="mx-auto max-w-[1440px] px-5 pb-12 pt-1 lg:px-10 lg:pb-16">
         <div className="flex items-center justify-between">
           <BackLink />
@@ -87,7 +86,7 @@ function Verdict({ round, data, sessionId }: { round: Round; data: Analysis; ses
                 </>
               )}
             </h1>
-            <PositionGauge size="lg" className="mt-7 max-w-[720px] [--cell:#fff]" value={weight} plan={target === null ? null : target / 100} />
+            <PositionGauge size="lg" className="mt-7 max-w-[720px] [--cell:var(--paper)]" value={weight} plan={target === null ? null : target / 100} />
             <p className="mt-2 max-w-[46em] [&_i]:mx-1 [&_i]:align-[-2px]">
               {gap?.kind === "over" ? (
                 <>
@@ -101,7 +100,7 @@ function Verdict({ round, data, sessionId }: { round: Round; data: Analysis; ses
               )}
             </p>
           </div>
-          <div className="night rounded-[28px] bg-field p-6 lg:p-8">
+          <div className="rounded-[28px] border border-line bg-paper p-6 lg:p-8">
             <p className="font-bold">本轮收益 · {round.fills.length} 笔成交</p>
             <p className={cn("figure mt-3 text-[clamp(48px,5vw,72px)]", tone(pnl))}>{yuan(pnl, true)}</p>
             <p className={cn("mt-1 text-lg font-bold", tone(pnl))}>
@@ -200,16 +199,16 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
   };
   const final = round.realizedMills, trialFinal = (final / buy.quantity) * trial;
   const low = data.low.unrealizedMills, trialLow = (low / buy.quantity) * trial;
-  const round11 = "grid size-11 max-sm:size-10 shrink-0 place-items-center rounded-full bg-white/14 text-white transition-colors hover:bg-white/24 active:scale-95";
+  const round11 = "grid size-11 max-sm:size-10 shrink-0 place-items-center rounded-full border border-line bg-paper text-ink transition-colors hover:bg-what-soft active:scale-95";
   const chip = (on: boolean) => cn("h-10 rounded-full px-4 text-sm font-bold transition-colors", on ? "bg-ink text-paper" : "bg-field hover:bg-what-soft");
   const columns = [
-    { name: "实际", qty: buy.quantity, pnl: final, low, className: "night bg-field" },
-    { name: "试算", qty: trial, pnl: trialFinal, low: trialLow, className: "bg-what-soft" },
+    { name: "实际", qty: buy.quantity, pnl: final, low, className: "border border-line border-l-4 border-l-ink bg-field" },
+    { name: "试算", qty: trial, pnl: trialFinal, low: trialLow, className: "border border-dashed border-what/45 bg-what-soft" },
   ];
   return (
-    <section id="lab" className="scroll-mt-0 bg-[#3d50e6]">
+    <section id="lab" className="scroll-mt-0 border-t border-line bg-field">
       <div className="mx-auto max-w-[1440px] px-3 pb-10 pt-10 lg:px-10 lg:pb-14 lg:pt-9">
-        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3 px-2 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3 px-2 text-ink">
           <h2 className="display flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(26px,3.6vw,52px)] max-sm:gap-x-2">
             如果当时买
             <span className="flex items-center gap-2">
@@ -223,7 +222,7 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
                 aria-label="试算数量"
                 value={text}
                 style={{ width: Math.max(2.1, text.length * 0.65 + 0.5) + "em" }}
-                className="figure rounded-2xl bg-white/14 py-1 text-center text-white outline-none focus:bg-white/24"
+                className="figure rounded-2xl border-2 border-what/35 bg-paper py-1 text-center text-what outline-none focus:border-what"
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "").slice(0, 5);
                   setText(v);
@@ -237,12 +236,12 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
             </span>
             {unit(buy.symbol)}
           </h2>
-          <p className="max-w-[27em] text-[17px] font-medium lg:min-h-[3.2em]" aria-live="polite">
+          <p className="max-w-[27em] text-[17px] font-medium text-ink-2 lg:min-h-[3.2em]" aria-live="polite">
             {compare(trial - buy.quantity, final, trialFinal, low, trialLow)}
           </p>
         </div>
 
-        <div className="mt-5 grid gap-5 rounded-[28px] bg-paper p-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:p-7">
+        <div className="mt-5 grid gap-5 rounded-[28px] border border-line bg-paper p-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:p-7">
           <div className="min-w-0">
             <div className="flex gap-5 text-sm font-bold">
               <span className="flex items-center gap-2">
@@ -295,7 +294,7 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
             ))}
           </div>
         </div>
-        <p className="mt-4 px-2 text-sm text-white/85">只改数量，买卖时间和价格不变。不影响账户，未计手续费。</p>
+        <p className="mt-4 px-2 text-sm text-ink-2">只改数量，买卖时间和价格不变。不影响账户，未计手续费。</p>
       </div>
     </section>
   );

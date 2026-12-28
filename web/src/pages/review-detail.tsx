@@ -30,6 +30,7 @@ export default function ReviewDetail() {
   const apply = forced ? forcedDetail.apply : byClosing.apply;
   // 只有用户点击才会发起重试，进入页面、刷新、重新联网都不会自动调用
   const { retry, retrying, retryError } = useReportRetry(report?.id ?? null, apply);
+
   // 只有确认这一轮没有服务端报告时才退回本机计算；读取中或读取失败都不拿本机结果顶替。
   // 纯本机模式没有报告服务，直接按本机结果打开。
   const useLocal = REPORT_SOURCE === "local" || (REPORT_SOURCE === "sample" && !forced && phase === "missing");
@@ -41,7 +42,7 @@ export default function ReviewDetail() {
   );
 
   return (
-    <Page title="复盘详情" tabs={false} className="bg-what-soft">
+    <Page title="复盘详情" tabs={false} className="bg-field">
       {report ? (
         <ReportView
           report={report}

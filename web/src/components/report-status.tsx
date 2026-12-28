@@ -9,8 +9,8 @@ const TONE: Record<ReportStatus, string> = {
   PENDING: "bg-field text-ink-2",
   PROCESSING: "bg-what-soft text-what",
   READY: "bg-ink text-paper",
-  DEGRADED: "bg-sun text-[#1c1833]",
-  FAILED: "bg-up/15 text-up",
+  DEGRADED: "bg-warn-soft text-warn",
+  FAILED: "bg-danger-soft text-danger",
 };
 
 /** 报告状态标签：排队与生成中带转圈，三个终态一眼能分开。 */
@@ -73,7 +73,7 @@ export function ReportNotice({ status, failureCode, retryable, onRetry, retrying
         <p className="mt-3 text-sm text-ink-2">这种情况重试也不会生成 AI 分析，需要先在服务端启用模型。</p>
       )}
       {retryInfo && (
-        <p role="alert" className="mt-3 rounded-2xl bg-field px-4 py-2.5 text-sm font-bold">
+        <p role="alert" className="mt-3 rounded-2xl bg-danger-soft px-4 py-2.5 text-sm font-bold text-danger">
           {retryInfo.title}。{retryInfo.detail}
         </p>
       )}
