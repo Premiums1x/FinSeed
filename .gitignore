@@ -33,3 +33,8 @@ __pycache__/
 *.db
 *.db-*
 /server/.local/
+# Local project documents; keep README.md tracked
+*.md
+!README.md
+!**/README.md
+
