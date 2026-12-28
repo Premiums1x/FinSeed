@@ -88,7 +88,12 @@ export function SampleTrace({ quote, range, className }: { quote: InvestQuote; r
         <path d={line} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         <path d={`M${x(last.at)} ${y(last.lastMills)}H100`} stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 6" vectorEffect="non-scaling-stroke" opacity=".4" />
       </svg>
-      <i className="absolute size-3 -translate-1/2 rounded-full bg-current ring-4 ring-field transition-[left,top] duration-300" style={{ left: `${x(last.at)}%`, top: `${y(last.lastMills)}%` }} />
+      <i className="absolute size-3 -translate-1/2 rounded-full bg-current ring-4 ring-paper transition-[left,top] duration-300" style={{ left: `${x(last.at)}%`, top: `${y(last.lastMills)}%` }} />
+      {(s.length <= 2 || hi === lo) && (
+        <span className="pointer-events-none absolute bottom-0 right-0 text-[11px] font-medium text-ink-2">
+          {hi === lo ? `仅 ${s.length} 次采样 · 暂未波动` : `采样 ${s.length} 次`}
+        </span>
+      )}
     </div>
   );
 }
@@ -102,12 +107,15 @@ export function DayRange({ quote: q, className }: { quote: InvestQuote; classNam
       <div className="relative mx-1.5 h-7" aria-hidden>
         <i className="absolute inset-x-0 top-3 h-1.5 rounded-full bg-ink/16" />
         <i className="absolute top-1.5 h-[18px] w-0.5 -translate-x-1/2 rounded bg-ink-2" style={{ left: at(q.previousCloseMills) }} />
-        <i className="absolute top-[7px] size-4 -translate-x-1/2 rounded-full bg-ink ring-4 ring-field transition-[left] duration-300" style={{ left: at(q.lastMills) }} />
+        <i className="absolute top-[7px] size-4 -translate-x-1/2 rounded-full bg-ink ring-4 ring-paper transition-[left] duration-300" style={{ left: at(q.lastMills) }} />
       </div>
-      <dl className="flex justify-between text-xs text-ink-2">
-        {([["最低", q.lowMills], ["昨收", q.previousCloseMills], ["今开", q.openMills], ["最高", q.highMills]] as const).map(([k, v]) => (
-          <div key={k}><dt className="inline">{k} </dt><dd className="figure inline text-[13px] text-ink">{price(v, q.digits)}</dd></div>
-        ))}
+      <div className="flex justify-between text-xs text-ink-2">
+        <span>最低 <b className="figure text-[13px] font-bold text-ink">{price(q.lowMills, q.digits)}</b></span>
+        <span>最高 <b className="figure text-[13px] font-bold text-ink">{price(q.highMills, q.digits)}</b></span>
+      </div>
+      <dl className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-ink-2">
+        <div><dt className="inline">昨收 </dt><dd className="figure inline text-[13px] text-ink">{price(q.previousCloseMills, q.digits)}</dd></div>
+        <div><dt className="inline">今开 </dt><dd className="figure inline text-[13px] text-ink">{price(q.openMills, q.digits)}</dd></div>
       </dl>
     </div>
   );
@@ -161,22 +169,27 @@ export function MarketBar({ state, feeds = false }: { state: InvestState; feeds?
                 <Button size="sm" disabled={!!busy || !!pending} onClick={invest.next}>{busy === "next" ? <LoaderCircle className="animate-spin" /> : <RotateCw />}更新报价</Button>
               </>
             )}
-            {account && <Button size="sm" variant="ghost" disabled={!!busy || !!pending} onClick={() => setAsking(true)}>重置</Button>}
+            {account && (
+              <>
+                <i className="mx-1 h-4 w-px bg-line max-sm:hidden" aria-hidden />
+                <Button size="sm" variant="ghost" className="text-danger hover:bg-danger-soft" disabled={!!busy || !!pending} onClick={() => setAsking(true)}>重置</Button>
+              </>
+            )}
           </div>
         )}
       </div>
       <div aria-live="polite">
         {lost && !error && (
-          <div className="animate-rise mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[20px] bg-ink py-2 pl-4 pr-2 text-sm font-bold text-paper">
+          <div className="animate-rise mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-warn/25 bg-warn-soft py-2 pl-4 pr-2 text-sm font-bold text-warn">
             <span className="py-1.5">网络没有连上，显示的是上次读到的内容</span>
-            <button type="button" onClick={invest.reload} className="h-9 rounded-full bg-paper px-4 text-ink">重新连接</button>
+            <button type="button" onClick={invest.reload} className="h-9 rounded-full bg-ink px-4 text-paper">重新连接</button>
           </div>
         )}
         {error && (
-          <div className="animate-rise mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[20px] bg-ink py-2 pl-4 pr-2 text-sm font-bold text-paper">
+          <div className="animate-rise mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-danger/25 bg-danger-soft py-2 pl-4 pr-2 text-sm font-bold text-danger">
             <span className="py-1.5">{error}{pending && "，请先确认"}</span>
-            {pending ? <button type="button" disabled={!!busy} onClick={invest.resolve} className="h-9 rounded-full bg-paper px-4 text-ink disabled:opacity-60">{busy ? "正在确认…" : "重新确认"}</button>
-              : <button type="button" onClick={invest.clearError} className="h-9 rounded-full px-3 hover:bg-paper/15">知道了</button>}
+            {pending ? <button type="button" disabled={!!busy} onClick={invest.resolve} className="h-9 rounded-full bg-ink px-4 text-paper disabled:opacity-60">{busy ? "正在确认…" : "重新确认"}</button>
+              : <button type="button" onClick={invest.clearError} className="h-9 rounded-full px-3 hover:bg-danger/10">知道了</button>}
           </div>
         )}
       </div>

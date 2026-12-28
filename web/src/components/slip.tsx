@@ -28,7 +28,7 @@ function Stamp({ fill }: { fill: Fill }) {
 export function NoticeLine({ notice, className }: { notice: Notice | null; className?: string }) {
   return (
     <div aria-live="polite" className={className}>
-      {notice?.kind === "warn" && <p className="animate-rise mb-3 rounded-2xl bg-ink px-4 py-2.5 text-sm font-bold text-paper">{notice.text}</p>}
+      {notice?.kind === "warn" && <p className="animate-rise mb-3 rounded-2xl border border-warn/25 bg-warn-soft px-4 py-2.5 text-sm font-bold text-warn">{notice.text}</p>}
       {notice?.kind === "fill" && <span className="sr-only">{notice.fill.side === "BUY" ? "买入" : "卖出"}成交，{notice.fill.quantity} {unit(notice.fill.symbol)}，价格 {priceOf(notice.fill.symbol, notice.fill.priceMills)} 元</span>}
     </div>
   );
@@ -54,32 +54,52 @@ function BuyForm({ snapshot, quote, draft, setDraft, busy, onBuy }: BuyProps) {
   const gap = plan !== null && qty > 0 && !error ? planGap(weight, plan) : null;
   const setQty = (n: number) => setDraft({ ...draft, qty: String(Math.max(1, Math.min(max, n))) });
   const round = "grid size-11 shrink-0 place-items-center rounded-full bg-field transition-colors hover:bg-line active:scale-95";
+  const [planOpen, setPlanOpen] = useState(() => Boolean(draft.target || draft.reason || draft.bars));
 
   return (
     <form className="flex flex-1 flex-col" onSubmit={(e) => {
       e.preventDefault();
       if (ready) onBuy(qty, { targetPct: plan, reason: draft.reason.trim(), holdingBars: bars });
     }}>
-      <div className="grid grid-cols-[112px_1fr] gap-2 sm:grid-cols-[112px_1fr_128px]">
-        <label className="rounded-2xl bg-what-soft/70 px-3.5 py-2 focus-within:outline-3 focus-within:outline-what">
-          <span className="block text-xs font-bold text-what">计划买几成</span>
-          <span className="flex items-baseline">
-            <input inputMode="decimal" autoComplete="off" placeholder="选填" value={draft.target} aria-invalid={!targetOk} aria-label="计划仓位，几成"
-              onChange={(e) => /^\d{0,2}(\.\d?)?$/.test(e.target.value) && setDraft({ ...draft, target: e.target.value })} className="h-7 w-full min-w-0 bg-transparent text-base font-bold outline-none placeholder:font-normal" />成
-          </span>
-        </label>
-        <label className="rounded-2xl bg-what-soft/70 px-3.5 py-2 focus-within:outline-3 focus-within:outline-what">
-          <span className="block text-xs font-bold text-what">为什么想买</span>
-          <input maxLength={60} autoComplete="off" placeholder="选填" value={draft.reason} aria-label="买入理由" onChange={(e) => setDraft({ ...draft, reason: e.target.value })} className="h-7 w-full bg-transparent text-base outline-none lg:text-[15px]" />
-        </label>
-        <label className="rounded-2xl bg-what-soft/70 px-3.5 py-2 focus-within:outline-3 focus-within:outline-what">
-          <span className="block text-xs font-bold text-what">计划持有几根</span>
-          <span className="flex items-baseline">
-            <input inputMode="numeric" autoComplete="off" placeholder="选填" value={draft.bars} aria-invalid={!barsOk} aria-label="预期持有根数"
-              onChange={(e) => /^\d{0,4}$/.test(e.target.value) && setDraft({ ...draft, bars: e.target.value })} className="h-7 w-full min-w-0 bg-transparent text-base font-bold outline-none placeholder:font-normal" />根
-          </span>
-        </label>
-      </div>
+      {planOpen ? (
+        <div className="rounded-2xl border border-what/20 bg-field p-2.5">
+          <div className="mb-2 flex items-center justify-between px-1">
+            <span className="text-xs font-bold text-what">交易计划（选填）</span>
+            <button type="button" onClick={() => setPlanOpen(false)} className="text-xs font-bold text-ink-2 hover:text-ink">
+              收起
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="rounded-xl bg-what-soft/75 px-3 py-2 focus-within:outline-3 focus-within:outline-what">
+              <span className="block text-xs font-bold text-what">计划买几成</span>
+              <span className="flex items-baseline">
+                <input inputMode="decimal" autoComplete="off" placeholder="选填" value={draft.target} aria-invalid={!targetOk} aria-label="计划仓位，几成"
+                  onChange={(e) => /^\d{0,2}(\.\d?)?$/.test(e.target.value) && setDraft({ ...draft, target: e.target.value })} className="h-7 w-full min-w-0 bg-transparent text-base font-bold outline-none placeholder:font-normal" />成
+              </span>
+            </label>
+            <label className="rounded-xl bg-what-soft/75 px-3 py-2 focus-within:outline-3 focus-within:outline-what">
+              <span className="block text-xs font-bold text-what">计划持有几根</span>
+              <span className="flex items-baseline">
+                <input inputMode="numeric" autoComplete="off" placeholder="选填" value={draft.bars} aria-invalid={!barsOk} aria-label="预期持有根数"
+                  onChange={(e) => /^\d{0,4}$/.test(e.target.value) && setDraft({ ...draft, bars: e.target.value })} className="h-7 w-full min-w-0 bg-transparent text-base font-bold outline-none placeholder:font-normal" />根
+              </span>
+            </label>
+          </div>
+          <label className="mt-2 block rounded-xl bg-what-soft/75 px-3 py-2 focus-within:outline-3 focus-within:outline-what">
+            <span className="block text-xs font-bold text-what">为什么想买</span>
+            <input maxLength={60} autoComplete="off" placeholder="写下入场依据，复盘时对照" value={draft.reason} aria-label="买入理由" onChange={(e) => setDraft({ ...draft, reason: e.target.value })} className="h-7 w-full bg-transparent text-base outline-none lg:text-[15px]" />
+          </label>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setPlanOpen(true)}
+          className="flex items-center justify-between rounded-2xl border border-dashed border-what/35 bg-what-soft/45 px-3.5 py-2.5 text-left text-xs font-bold text-what transition-colors hover:bg-what-soft"
+        >
+          <span>+ 记录交易计划</span>
+          <span className="font-normal text-ink-2">仓位 / 理由 / 周期（选填）</span>
+        </button>
+      )}
 
       <div className="mt-4 flex items-center gap-2">
         <button type="button" aria-label={`减少 1 ${quote.unit}`} className={round} onClick={() => setQty(qty - 1)}><Minus className="size-5" /></button>
@@ -102,9 +122,9 @@ function BuyForm({ snapshot, quote, draft, setDraft, busy, onBuy }: BuyProps) {
           : plan !== null && max < Math.floor(totalMills * plan / 100 / price)
             ? <p className="text-sm font-bold">现金不足以达到计划仓位，最多可买 {max} {quote.unit}</p>
           : gap && gap.kind !== "same" ? (
-            <div className={cn("flex items-center justify-between gap-2 rounded-2xl py-1 pl-3.5 pr-1 text-sm font-bold", gap.kind === "over" ? "bg-ink text-paper" : "bg-what-soft")}>
+            <div className={cn("flex items-center justify-between gap-2 rounded-2xl py-1 pl-3.5 pr-1 text-sm font-bold", gap.kind === "over" ? "border border-warn/25 bg-warn-soft text-warn" : "bg-what-soft")}>
               {gap.text}
-              <button type="button" onClick={() => setQty(suggested!)} className={cn("h-8 rounded-full px-3", gap.kind === "over" ? "bg-paper text-ink" : "bg-ink text-paper")}>改为 {suggested} {quote.unit}</button>
+              <button type="button" onClick={() => setQty(suggested!)} className="h-8 rounded-full bg-ink px-3 text-paper">改为 {suggested} {quote.unit}</button>
             </div>
           ) : gap ? <p className="py-1 text-sm font-bold text-what">{gap.text}</p> : null}
       </div>
@@ -196,12 +216,12 @@ function Holding({ snapshot, quote, position, cycle, plan, busy, onOrder }: { sn
               : valid ? `预计${side === "BUY" ? "花费" : "收回"} ${yuan(qty * price)} 元，交易后持有 ${position.quantity + (side === "BUY" ? qty : -qty)} ${quote.unit}`
               : `请输入 1 至 ${max} ${quote.unit}${side === "SELL" ? "，清仓请用全部卖出" : ""}`}
           </p>
-          <Button type="submit" variant="sun" size="lg" className="mt-3 w-full" disabled={!valid || !armed || busy}>
+          <Button type="submit" variant="sun" size="lg" className="mt-3 w-full" disabled={!valid || busy}>
             {busy ? "正在成交" : side === "BUY" ? "确认加仓" : "确认减仓"}
           </Button>
         </form>
       ) : (
-        <Button variant="ink" size="lg" className="mt-3 w-full" disabled={!armed || busy || ended} onClick={() => onOrder("SELL", position.quantity)}>
+        <Button variant="ink" size="lg" className="mt-3 w-full" disabled={busy || ended} onClick={() => armed && onOrder("SELL", position.quantity)}>
           {busy && <LoaderCircle className="animate-spin" />}{busy ? "正在成交" : `全部卖出 ${position.quantity} ${quote.unit}`}
         </Button>
       )}

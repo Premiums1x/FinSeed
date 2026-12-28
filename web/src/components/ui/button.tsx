@@ -8,7 +8,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        sun: "bg-sun text-[#1c1833] hover:bg-[#ffd55c]",
+        sun: "bg-sun text-on-sun hover:bg-[#ffd55c] disabled:bg-line disabled:text-ink-2 disabled:opacity-100",
         ink: "bg-ink text-paper hover:opacity-88",
         paper: "bg-paper text-ink hover:bg-field",
         soft: "bg-ink/8 text-ink hover:bg-ink/14",

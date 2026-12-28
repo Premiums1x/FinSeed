@@ -122,22 +122,23 @@ function Desk({ id }: { id: string }) {
       )}
 
       {unresolved || retrying ? (
-        <div role="alert" className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 bg-ink px-5 py-2.5 text-field lg:px-10">
+        <div role="alert" className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 border-y border-warn/25 bg-warn-soft px-5 py-2.5 text-warn lg:px-10">
           <p className="text-sm font-bold">连接中断，不确定上一步是否成功，请先确认。</p>
-          <button type="button" disabled={retrying} onClick={unresolved?.retry} className="h-9 rounded-full bg-field px-4 text-sm font-bold text-ink disabled:opacity-60">{retrying ? "正在确认…" : "重新确认"}</button>
+          <button type="button" disabled={retrying} onClick={unresolved?.retry} className="h-9 rounded-full bg-ink px-4 text-sm font-bold text-paper disabled:opacity-60">{retrying ? "正在确认…" : "重新确认"}</button>
         </div>
       ) : null}
 
       <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 gap-6 px-3 pb-3 lg:grid-cols-[minmax(0,1fr)_356px] lg:px-10 lg:pb-5">
         <section className="flex min-h-0 min-w-0 flex-col gap-3" aria-label="历史行情">
-          <div role="group" aria-label="切换标的，共用现金和回放时间" className="grid shrink-0 grid-cols-2 gap-1 rounded-2xl bg-ink/10 p-1">
+          <div role="group" aria-label="切换标的，共用现金和回放时间" className="grid shrink-0 grid-cols-2 gap-1 rounded-2xl border border-line bg-paper/75 p-1">
             {snapshot.quotes.map((q) => {
               const held = snapshot.positions.find((p) => p.symbol === q.symbol);
               return (
                 <button key={q.symbol} type="button" aria-pressed={symbol === q.symbol}
                   disabled={ordering || !!unresolved || retrying}
                   onClick={() => { switchTo(q.symbol); setTab("order"); }}
-                  className="flex min-h-10 flex-wrap items-center justify-center gap-x-2 rounded-xl px-1 text-sm font-bold transition-colors hover:bg-ink/10 aria-pressed:bg-sun aria-pressed:text-field max-sm:text-xs">
+                  className="group flex min-h-10 flex-wrap items-center justify-center gap-x-2 rounded-xl px-2 text-sm font-bold text-ink-2 transition-colors hover:bg-paper/60 hover:text-ink aria-pressed:bg-paper aria-pressed:text-ink aria-pressed:shadow-[inset_0_-2.5px_0_var(--sun)] max-sm:text-xs">
+                  <i className="size-2 shrink-0 rounded-full bg-line group-aria-pressed:bg-sun" aria-hidden />
                   {nameOf(q.symbol)}<span className="max-sm:hidden">{q.symbol}</span>
                   <span className="font-normal">{held ? `${held.quantity} ${q.unit}` : "空仓"}</span>
                 </button>
@@ -165,7 +166,7 @@ function Desk({ id }: { id: string }) {
         </section>
 
         {!compact && (
-          <aside className="day relative min-h-0 overflow-hidden rounded-[26px] bg-paper" aria-label="交易">
+          <aside className="relative min-h-0 overflow-hidden rounded-[26px] border border-line bg-paper" aria-label="交易">
             <Tabs.Root value={tab} onValueChange={setTab} className="flex h-full flex-col">
               <Tabs.List className="mx-5 mt-4 flex shrink-0 rounded-full bg-field p-1">
                 <Tabs.Trigger value="order" className={tabStyle}>{position ? "持仓" : result ? "结果" : "下单"}</Tabs.Trigger>
@@ -181,7 +182,7 @@ function Desk({ id }: { id: string }) {
       {compact && (
         <footer className="shrink-0 px-3 pb-[calc(10px+env(safe-area-inset-bottom))]">
           {!sheet && <NoticeLine notice={notice} />}
-          <div className="day flex items-center gap-3 rounded-[24px] bg-paper py-2.5 pl-5 pr-2.5">
+          <div className="flex items-center gap-3 rounded-[24px] border border-line bg-paper py-2.5 pl-5 pr-2.5">
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs text-ink-2">{position ? `${position.quantity} ${quote.unit}，仓位 ${percent(position.marketValueMills / snapshot.account.totalMills, false, 1)}` : result ? "这次买卖的收益" : "可用现金"}</p>
               <p className={cn("figure mt-1 text-xl", position ? tone(position.unrealizedMills) : result && tone(result.realizedMills))}>{position ? yuan(position.unrealizedMills, true) : result ? yuan(result.realizedMills, true) : yuan(snapshot.account.cashMills)}</p>

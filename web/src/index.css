@@ -15,25 +15,35 @@
   --field: #edeff9;
   --paper: #ffffff;
   --ink: #1c1833;
-  --ink-2: #5b5774;
+  --ink-2: #4a4563;
   --line: #dee0ee;
   --sun: #ffc72c;
+  --on-sun: #1c1833;
   --what: #3d50e6;
-  --what-soft: #d9dfff;
+  --what-soft: #eef1ff;
   --up: #d42f2b;
   --down: #067a55;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --warn: #8a5300;
+  --warn-soft: #fff6db;
   --font-ui: "Archivo Variable", "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 .night {
   --field: #16132a;
   --paper: #221e3d;
   --ink: #f6f4ff;
-  --ink-2: #aeaaca;
+  --ink-2: #b7b3d1;
   --line: #38335a;
+  --on-sun: #1c1833;
   --what: #9aa7ff;
-  --what-soft: #2d2b62;
+  --what-soft: #282659;
   --up: #ff6a61;
   --down: #35c894;
+  --danger: #ff8a80;
+  --danger-soft: #3d1e27;
+  --warn: #ffd570;
+  --warn-soft: #3a2d15;
   color: var(--ink);
 }
 /* 夜色场景里的纸面，恢复日间配色 */
@@ -41,12 +51,17 @@
   --field: #edeff9;
   --paper: #ffffff;
   --ink: #1c1833;
-  --ink-2: #5b5774;
+  --ink-2: #4a4563;
   --line: #dee0ee;
+  --on-sun: #1c1833;
   --what: #3d50e6;
-  --what-soft: #d9dfff;
+  --what-soft: #eef1ff;
   --up: #d42f2b;
   --down: #067a55;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --warn: #8a5300;
+  --warn-soft: #fff6db;
   color: var(--ink);
 }
 
@@ -57,10 +72,15 @@
   --color-ink-2: var(--ink-2);
   --color-line: var(--line);
   --color-sun: var(--sun);
+  --color-on-sun: var(--on-sun);
   --color-what: var(--what);
   --color-what-soft: var(--what-soft);
   --color-up: var(--up);
   --color-down: var(--down);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
   --font-sans: var(--font-ui);
 }
 

@@ -10,14 +10,14 @@ import { cn, tone, yuan } from "@/lib/utils";
 
 function AssetPanel({ account, quotes }: { account: InvestAccount; quotes: InvestQuote[] }) {
   return (
-    <section className="rounded-[28px] bg-sun p-5 lg:rounded-[36px] lg:px-9 lg:py-6 [--cell:rgb(255_255_255/.62)]" aria-label="模拟账户">
+    <section className="rounded-[28px] border border-line border-t-4 border-t-sun bg-paper p-5 lg:rounded-[32px] lg:px-8 lg:py-6 [--cell:var(--field)]" aria-label="模拟账户">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
           <h1 className="font-bold">模拟总资产</h1>
           <p className="figure mt-1.5 text-[clamp(44px,6.6vw,88px)] font-black">{yuan(account.totalMills)}</p>
         </div>
         <div className="flex items-end gap-2.5 max-sm:w-full">
-          <div className="rounded-[20px] bg-paper px-5 py-3 max-sm:flex-1"><p className="text-xs text-ink-2">累计盈亏</p><Pnl value={account.pnlMills} className="mt-1 block text-xl" /></div>
+          <div className="rounded-[20px] bg-field px-5 py-3 max-sm:flex-1"><p className="text-xs text-ink-2">累计盈亏</p><Pnl value={account.pnlMills} className="mt-1 block text-xl" /></div>
           <Button asChild variant="ink" size="lg"><Link to="/invest/portfolio" viewTransition>我的资产<ArrowRight /></Link></Button>
         </div>
       </div>
@@ -28,13 +28,13 @@ function AssetPanel({ account, quotes }: { account: InvestAccount; quotes: Inves
 
 function EntryPanel({ market }: { market: Market }) {
   return (
-    <section className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 rounded-[28px] bg-sun p-6 lg:rounded-[36px] lg:px-9 lg:py-8">
+    <section className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[24px] border border-line border-l-[6px] border-l-sun bg-paper px-6 py-4 lg:rounded-[28px] lg:px-8 lg:py-5">
       <div>
-        <h1 className="display text-[clamp(36px,5vw,68px)]">10 万模拟金，<br />自己挑，自己买。</h1>
-        {market.mode === "LIVE" ? <p className="mt-3 font-medium">{market.status === "CLOSED" ? "现在休市，开市后可以买卖。也可以先用历史样本练习。" : "按盘中报价成交，资金是虚拟的。"}</p>
-          : market.range && <p className="mt-3 font-medium">用 {day(market.range.from)} {clock(market.range.from).slice(0, 5)} 起约一分钟的真实报价练习。</p>}
+        <h1 className="display text-[clamp(24px,2.8vw,36px)]">10 万模拟金，自己挑，自己买。</h1>
+        {market.mode === "LIVE" ? <p className="mt-2 font-medium text-ink-2">{market.status === "CLOSED" ? "现在休市，开市后可以买卖。也可以先用历史样本练习。" : "按盘中报价成交，资金是虚拟的。"}</p>
+          : market.range && <p className="mt-2 font-medium text-ink-2">用 {day(market.range.from)} {clock(market.range.from).slice(0, 5)} 起约一分钟的真实报价练习。</p>}
       </div>
-      <EnterButton className="bg-ink text-paper hover:bg-ink hover:opacity-88 max-sm:w-full" />
+      <EnterButton className="max-sm:w-full" />
     </section>
   );
 }
@@ -42,7 +42,7 @@ function EntryPanel({ market }: { market: Market }) {
 function StockCard({ quote: q, market, account }: { quote: InvestQuote; market: Market; account: InvestAccount | null }) {
   const held = account?.positions.find((p) => p.symbol === q.symbol);
   return (
-    <article className="night group relative flex flex-col rounded-[28px] bg-field p-5 transition-transform duration-300 hover:-translate-y-1 lg:p-7" style={{ viewTransitionName: `stock-${q.symbol}` }}>
+    <article className="group relative flex flex-col rounded-[28px] border border-line bg-paper p-5 transition-transform duration-300 hover:-translate-y-1 lg:p-7" style={{ viewTransitionName: `stock-${q.symbol}` }}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-xl font-extrabold leading-tight"><Link to={`/invest/quotes/${q.symbol}`} viewTransition className="after:absolute after:inset-0 after:rounded-[28px]">{q.name}</Link></h3>
@@ -52,7 +52,7 @@ function StockCard({ quote: q, market, account }: { quote: InvestQuote; market: 
       </div>
       <div className="mt-4 grid items-center gap-x-8 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)]">
         <div>
-          <Price quote={q} className="block text-[clamp(42px,4.4vw,60px)]" />
+          <Price quote={q} className="block text-[clamp(32px,3.2vw,44px)]" />
           <Change quote={q} className="mt-2 block text-base" />
         </div>
         <SampleTrace quote={q} range={market.range} className={cn("h-20", tone(q.lastMills - q.previousCloseMills))} />
@@ -76,7 +76,7 @@ function MarketList({ state }: { state: InvestState }) {
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-1">
         <div className="flex gap-5" role="group" aria-label="列表">
           {([["all", "市场"], ["watch", `自选${watch.length ? ` ${watch.length}` : ""}`]] as const).map(([k, label]) => (
-            <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={cn("display text-[28px] transition-colors", tab === k ? "text-ink" : "text-ink-2/60 hover:text-ink-2")}>{label}</button>
+            <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={cn("display text-[28px] transition-colors", tab === k ? "text-ink" : "text-ink-2 hover:text-ink")}>{label}</button>
           ))}
         </div>
         <div className="flex rounded-full bg-paper p-1" role="group" aria-label="类型">

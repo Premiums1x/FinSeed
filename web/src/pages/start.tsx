@@ -89,14 +89,14 @@ export default function Start() {
               {months.map((m) => <button key={m} type="button" aria-pressed={m === month} onClick={() => setMonth(m)} className={cn("h-11 shrink-0 rounded-full px-4 font-bold", m === month ? "bg-ink text-paper" : "bg-paper")}>{Number(m.slice(5))}月</button>)}
             </div>
           )}
-          <div className="mt-4 rounded-[28px] bg-paper p-4 lg:mt-6 lg:grid lg:grid-cols-3 lg:gap-x-9 lg:gap-y-7 lg:p-8">
+          <div className="mt-4 rounded-[28px] bg-paper p-4 lg:mt-4 lg:grid lg:grid-cols-3 lg:gap-x-8 lg:gap-y-5 lg:p-6">
             {(compact ? months.filter((m) => m === month) : months).map((m) => <Month key={m} y={Number(m.slice(0, 4))} m={Number(m.slice(5))} byDate={byDate} value={value} onPick={pick} />)}
           </div>
         </div>
 
         <aside className="lg:sticky lg:top-4 lg:self-start">
           <div className="mx-auto w-[210px] pt-3 max-lg:hidden"><CalendarPage at={value} className="vt-day" /></div>
-          <Button variant="sun" size="lg" className="w-full lg:mt-9" disabled={busy} onClick={go}>
+          <Button variant="sun" size="lg" className="w-full lg:mt-6" disabled={busy} onClick={go}>
             {busy && <LoaderCircle className="animate-spin" />}从 {day.short} {day.time} 开始
           </Button>
           <p className="mt-2 min-h-6 text-center text-sm" aria-live="polite">
