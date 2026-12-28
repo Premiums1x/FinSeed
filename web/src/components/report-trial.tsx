@@ -169,7 +169,7 @@ export function TrialLab({ metrics, symbol, entryPriceMills, compact }: { metric
 
   return (
     <section id="lab" className="scroll-mt-0 bg-[#3d50e6]">
-      <div className="mx-auto max-w-[1440px] px-3 pb-10 pt-10 lg:px-10 lg:pb-14 lg:pt-9">
+      <div className="mx-auto max-w-[1440px] px-5 pb-10 pt-10 lg:px-10 lg:pb-14 lg:pt-9">
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3 px-2 text-white">
           <h2 className="display flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(26px,3.6vw,52px)] max-sm:gap-x-2">
             如果当时买
@@ -203,7 +203,7 @@ export function TrialLab({ metrics, symbol, entryPriceMills, compact }: { metric
           </p>
         </div>
 
-        <div className="mt-5 grid gap-5 rounded-[28px] bg-paper p-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 lg:p-7">
+        <div className="mt-5 grid gap-5 rounded-[28px] bg-paper p-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 lg:p-8">
           <div className="min-w-0">
             <div className="flex flex-wrap gap-5 text-sm font-bold">
               <span className="flex items-center gap-2">
@@ -244,9 +244,9 @@ export function TrialLab({ metrics, symbol, entryPriceMills, compact }: { metric
             {planned === null && metrics.trialReason && <p className="mt-3 text-sm text-ink-2">{TRIAL_REASON[metrics.trialReason]}</p>}
             {planned === 0 && <p className="mt-3 text-sm text-ink-2">{TRIAL_REASON.ZERO_QUANTITY}</p>}
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="grid gap-3">
             {columns.map((c) => (
-              <dl key={c.name} className={cn("flex flex-col justify-center rounded-[22px] p-4 lg:p-6", c.className)}>
+              <dl key={c.name} className={cn("flex flex-col justify-center rounded-[22px] p-5 lg:p-6", c.className)}>
                 <div className="flex items-baseline justify-between gap-2">
                   <dt className={cn("font-extrabold", c.trial && "text-what")}>
                     {c.name}
@@ -278,9 +278,11 @@ export function TrialLab({ metrics, symbol, entryPriceMills, compact }: { metric
 /** 分批交易时没有数量试算，说明原因并保留逐笔记录。 */
 export function TrialClosed({ reason }: { reason: Metrics["trialReason"] }) {
   return (
-    <section id="lab" className="mx-auto max-w-[1100px] px-5 py-12 lg:px-10">
-      <h2 className="display text-3xl">这一轮不做数量试算</h2>
-      <p className="mt-3 max-w-[44em] text-ink-2">{reason ? TRIAL_REASON[reason] : "这一轮的成交记录不完整，无法按数量试算。"}</p>
+    <section id="lab" className="scroll-mt-6">
+      <div className="mx-auto w-full max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
+        <h2 className="display text-[clamp(30px,3.6vw,52px)]">这一轮不做数量试算</h2>
+        <p className="mt-2 max-w-[44em] text-ink-2">{reason ? TRIAL_REASON[reason] : "这一轮的成交记录不完整，无法按数量试算。"}</p>
+      </div>
     </section>
   );
 }

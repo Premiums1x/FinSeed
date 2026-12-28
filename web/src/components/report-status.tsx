@@ -53,7 +53,7 @@ export function ReportNotice({ status, failureCode, retryable, onRetry, retrying
   const canRetry = retryable && info.retry && !!onRetry;
   const retryInfo = retryError ? failureInfo(retryError.code) : null;
   return (
-    <div className={cn("rounded-[24px] bg-paper p-5 lg:p-6", className)}>
+    <div className={cn("rounded-[28px] bg-paper p-6 lg:p-8", className)}>
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill status={status} />
         <p className="font-extrabold">{info.title}</p>

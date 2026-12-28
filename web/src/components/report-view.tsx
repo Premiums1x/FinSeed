@@ -205,15 +205,18 @@ export function ReportView({ report, sessionId, source, stale, onRefresh, onRetr
         </div>
       </section>
 
-      <ReportNotice
-        status={report.status}
-        failureCode={report.failureCode}
-        retryable={report.retryable}
-        onRetry={onRetry}
-        retrying={retrying}
-        retryError={retryError}
-        className="mx-auto mt-8 w-full max-w-[1100px] px-5 lg:px-10"
-      />
+      {(report.status === "DEGRADED" || report.status === "FAILED") && (
+        <div className="mx-auto mt-8 w-full max-w-[1440px] px-5 lg:px-10">
+          <ReportNotice
+            status={report.status}
+            failureCode={report.failureCode}
+            retryable={report.retryable}
+            onRetry={onRetry}
+            retrying={retrying}
+            retryError={retryError}
+          />
+        </div>
+      )}
 
       {metrics && (
         <section className="bg-paper">
@@ -258,7 +261,7 @@ export function ReportView({ report, sessionId, source, stale, onRefresh, onRetr
 
       {report.status === "READY" ? <Findings report={report} onOpen={openEvidence} /> : null}
       {report.status === "PROCESSING" && metrics && (
-        <p className="mx-auto w-full max-w-[1100px] px-5 py-8 text-ink-2 lg:px-10">AI 分析还在生成，数值和成交证据已经可以看。</p>
+        <p className="mx-auto w-full max-w-[1440px] px-5 py-8 text-ink-2 lg:px-10">AI 分析还在生成，数值和成交证据已经可以看。</p>
       )}
 
       {metrics && (metrics.trial ? <TrialLab metrics={metrics} symbol={symbol} entryPriceMills={opening?.fill.priceMills ?? 0} compact={compact} /> : <TrialClosed reason={metrics.trialReason} />)}
@@ -266,7 +269,7 @@ export function ReportView({ report, sessionId, source, stale, onRefresh, onRetr
       <Trades report={report} onOpen={openEvidence} />
 
       {report.limitations.length > 0 && (
-        <section className="mx-auto max-w-[1100px] px-5 pb-16 lg:px-10">
+        <section className="mx-auto w-full max-w-[1440px] px-5 pb-16 lg:px-10">
           <h2 className="text-sm font-extrabold text-ink-2">这份报告的说明</h2>
           <ul className="mt-2 grid gap-1 text-sm text-ink-2">
             {report.limitations.map((line, i) => (

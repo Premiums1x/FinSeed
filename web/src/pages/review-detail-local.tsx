@@ -208,7 +208,7 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
   ];
   return (
     <section id="lab" className="scroll-mt-0 bg-[#3d50e6]">
-      <div className="mx-auto max-w-[1440px] px-3 pb-10 pt-10 lg:px-10 lg:pb-14 lg:pt-9">
+      <div className="mx-auto max-w-[1440px] px-5 pb-10 pt-10 lg:px-10 lg:pb-14 lg:pt-9">
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3 px-2 text-white">
           <h2 className="display flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(26px,3.6vw,52px)] max-sm:gap-x-2">
             如果当时买
@@ -242,7 +242,7 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
           </p>
         </div>
 
-        <div className="mt-5 grid gap-5 rounded-[28px] bg-paper p-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:p-7">
+        <div className="mt-5 grid gap-5 rounded-[28px] bg-paper p-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:p-8">
           <div className="min-w-0">
             <div className="flex gap-5 text-sm font-bold">
               <span className="flex items-center gap-2">
@@ -275,9 +275,9 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
               </span>
             </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="grid gap-3">
             {columns.map((c) => (
-              <dl key={c.name} className={cn("flex flex-col justify-center rounded-[22px] p-4 lg:p-6", c.className)}>
+              <dl key={c.name} className={cn("flex flex-col justify-center rounded-[22px] p-5 lg:p-6", c.className)}>
                 <div className="flex items-baseline justify-between gap-2">
                   <dt className={cn("font-extrabold", c.name === "试算" && "text-what")}>{c.name}</dt>
                   <dd className="figure text-[15px]">
@@ -304,35 +304,37 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
 function Transactions({ round }: { round: Round }) {
   const symbol = round.buy.symbol;
   return (
-    <section id="trades" className="mx-auto max-w-[1100px] px-5 py-12 lg:px-10">
-      <h2 className="display text-3xl">这 {round.fills.length} 笔成交怎么算？</h2>
-      <p className="mt-3 text-ink-2">本轮有分批交易，每次加减仓都会改变持仓数量。只改首次买入量可能导致后续无法成交，因此这里保留实际记录，暂不提供数量试算。</p>
-      <ol className="my-6 divide-y divide-line rounded-3xl bg-paper px-5">
-        {round.fills.map((f) => {
-          const at = parts(f.barEndAt);
-          return (
-            <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-              <div>
-                <p className="font-bold">
-                  {f.side === "BUY" ? "买入" : "卖出"} {f.quantity} {unit(symbol)} × {priceOf(symbol, f.priceMills)}
-                </p>
-                <p className="text-sm text-ink-2">
-                  {at.short} {at.time} · 成交额 {yuan(f.amountMills)} 元
-                </p>
-              </div>
-              {f.realizedMills !== null && (
+    <section id="trades">
+      <div className="mx-auto w-full max-w-[1440px] px-5 py-12 lg:px-10 lg:py-16">
+        <h2 className="display text-[clamp(30px,3.6vw,52px)]">这 {round.fills.length} 笔成交怎么算？</h2>
+        <p className="mt-2 text-ink-2">本轮有分批交易，每次加减仓都会改变持仓数量。只改首次买入量可能导致后续无法成交，因此这里保留实际记录，暂不提供数量试算。</p>
+        <ol className="my-7 divide-y divide-line rounded-[28px] bg-paper px-6 py-2 lg:px-8">
+          {round.fills.map((f) => {
+            const at = parts(f.barEndAt);
+            return (
+              <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div>
-                  <p className={cn("font-bold", tone(f.realizedMills))}>已实现 {yuan(f.realizedMills, true)} 元</p>
-                  <p className="text-sm text-ink-2">结转成本 {yuan(f.amountMills - f.realizedMills)} 元</p>
+                  <p className="font-bold">
+                    {f.side === "BUY" ? "买入" : "卖出"} {f.quantity} {unit(symbol)} × {priceOf(symbol, f.priceMills)}
+                  </p>
+                  <p className="text-sm text-ink-2">
+                    {at.short} {at.time} · 成交额 {yuan(f.amountMills)} 元
+                  </p>
                 </div>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      <p className="font-bold">
-        累计卖出 {yuan(round.spentMills + round.realizedMills)} 元 − 累计买入 {yuan(round.spentMills)} 元 = {yuan(round.realizedMills)} 元
-      </p>
+                {f.realizedMills !== null && (
+                  <div>
+                    <p className={cn("font-bold", tone(f.realizedMills))}>已实现 {yuan(f.realizedMills, true)} 元</p>
+                    <p className="text-sm text-ink-2">结转成本 {yuan(f.amountMills - f.realizedMills)} 元</p>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        <p className="font-bold">
+          累计卖出 {yuan(round.spentMills + round.realizedMills)} 元 − 累计买入 {yuan(round.spentMills)} 元 = {yuan(round.realizedMills)} 元
+        </p>
+      </div>
     </section>
   );
 }
