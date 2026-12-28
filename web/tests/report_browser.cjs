@@ -203,6 +203,8 @@ async function run() {
       await phone.locator("#trades").getByRole("button", { name: "看当时行情" }).first().click();
       const sheet = phone.getByRole("dialog");
       await sheet.waitFor();
+      // 窗口先打开，行情图要等证据接口返回后才出现
+      await sheet.getByRole("img").first().waitFor();
       assert.ok(await sheet.getByRole("img").first().isVisible());
       if (shots) {
         await phone.screenshot({ path: shots + "/report-detail-mobile.png", fullPage: true });

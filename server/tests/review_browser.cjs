@@ -49,6 +49,7 @@ async function run() {
       return receipt.json();
     };
     await page.goto(web.origin + "/replay/" + id);
+    await page.getByRole("button", { name: /记录交易计划/ }).click();
     await page.getByLabel("计划仓位，几成").fill("3");
     await page.getByLabel("买入理由").fill(reason);
     await page.getByLabel("预期持有根数").fill("11");

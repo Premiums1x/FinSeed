@@ -65,6 +65,14 @@ node --experimental-strip-types tests/replay.mjs
 node --experimental-strip-types tests/replay.mjs http://127.0.0.1:8000/api/v1
 ```
 
+联调 Vite、FastAPI 和任务进程都已启动，并准备好 Playwright 与 Chrome 后，可继续跑报告页面回归。开发样例用 5173，真实后端用 5174。
+
+```powershell
+node tests/report_states_browser.cjs http://127.0.0.1:5173
+node tests/report_browser.cjs http://127.0.0.1:5174 http://127.0.0.1:8000/api/v1 single
+node tests/report_browser.cjs http://127.0.0.1:5174 http://127.0.0.1:8000/api/v1 batch
+```
+
 ## 功能范围
 
 Web 回放支持贵州茅台和沪深300ETF 共用资金、分批买卖、记录计划和按标的清仓复盘。自由投资已接入 FastAPI 的历史样本与盘中模拟。清仓后可在复盘页查看服务端报告、成交证据和可降级的模型分析。
