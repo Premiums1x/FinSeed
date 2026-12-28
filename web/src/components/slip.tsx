@@ -4,7 +4,8 @@ import { Link } from "react-router";
 import type { Notice, Replay } from "@/hooks/use-replay";
 import { plannedQty } from "@/lib/review";
 import type { Draft } from "@/lib/store";
-import type { Fill, Plan, Position, Quote, Round, Snapshot } from "@/lib/types";
+import { plansFrom } from "@/lib/replay-client";
+import type { Fill, Plan, PlanIntent, Position, Quote, Round, Snapshot } from "@/lib/types";
 import { amount as yuan, priceOf, unit } from "@/lib/replay-format";
 import { cheng, cn, parts, percent, planGap, tone } from "@/lib/utils";
 import { OverSwatch, PositionGauge } from "./position-gauge";
@@ -33,20 +34,22 @@ export function NoticeLine({ notice, className }: { notice: Notice | null; class
   );
 }
 
-type BuyProps = { snapshot: Snapshot; quote: Quote; draft: Draft; setDraft: (d: Draft) => void; busy: boolean; onBuy: (qty: number, plan: { targetPct: number | null; reason: string }) => void };
+type BuyProps = { snapshot: Snapshot; quote: Quote; draft: Draft; setDraft: (d: Draft) => void; busy: boolean; onBuy: (qty: number, plan: PlanIntent) => void };
 
 function BuyForm({ snapshot, quote, draft, setDraft, busy, onBuy }: BuyProps) {
   const { cashMills, totalMills } = snapshot.account;
   const price = quote.bars.at(-1)!.closeMills;
   const max = Math.floor(cashMills / price);
   const qty = /^\d+$/.test(draft.qty) ? Number(draft.qty) : 0;
-  // 界面按“成”填写，换算成百分数保存
+  // 界面按“成”填写，换算成百分数保存；留空表示没有计划，不变成零
   const target = draft.target === "" ? null : Math.round(Number(draft.target) * 100) / 10;
-  const targetOk = target === null || (target > 0 && target <= 100);
+  const targetOk = target === null || (target >= 0 && target <= 100);
   const plan = target !== null && targetOk ? target : null;
+  const bars = draft.bars === "" ? null : Number(draft.bars);
+  const barsOk = bars === null || (Number.isInteger(bars) && bars >= 1 && bars <= 5040);
   const suggested = plan === null ? null : plannedQty(totalMills, plan, price, max);
   const error = draft.qty === "" ? null : qty < 1 ? `请输入至少 1 ${quote.unit}的整数` : qty > max ? `现金最多够买 ${max} ${quote.unit}` : null;
-  const ready = qty >= 1 && !error && targetOk && !busy && snapshot.status === "ACTIVE";
+  const ready = qty >= 1 && !error && targetOk && barsOk && !busy && snapshot.status === "ACTIVE";
   const weight = (price * qty) / totalMills;
   const gap = plan !== null && qty > 0 && !error ? planGap(weight, plan) : null;
   const setQty = (n: number) => setDraft({ ...draft, qty: String(Math.max(1, Math.min(max, n))) });
@@ -55,9 +58,9 @@ function BuyForm({ snapshot, quote, draft, setDraft, busy, onBuy }: BuyProps) {
   return (
     <form className="flex flex-1 flex-col" onSubmit={(e) => {
       e.preventDefault();
-      if (ready) onBuy(qty, { targetPct: plan, reason: draft.reason.trim() });
+      if (ready) onBuy(qty, { targetPct: plan, reason: draft.reason.trim(), holdingBars: bars });
     }}>
-      <div className="grid grid-cols-[112px_1fr] gap-2">
+      <div className="grid grid-cols-[112px_1fr] gap-2 sm:grid-cols-[112px_1fr_128px]">
         <label className="rounded-2xl bg-what-soft/70 px-3.5 py-2 focus-within:outline-3 focus-within:outline-what">
           <span className="block text-xs font-bold text-what">计划买几成</span>
           <span className="flex items-baseline">
@@ -68,6 +71,13 @@ function BuyForm({ snapshot, quote, draft, setDraft, busy, onBuy }: BuyProps) {
         <label className="rounded-2xl bg-what-soft/70 px-3.5 py-2 focus-within:outline-3 focus-within:outline-what">
           <span className="block text-xs font-bold text-what">为什么想买</span>
           <input maxLength={60} autoComplete="off" placeholder="选填" value={draft.reason} aria-label="买入理由" onChange={(e) => setDraft({ ...draft, reason: e.target.value })} className="h-7 w-full bg-transparent text-base outline-none lg:text-[15px]" />
+        </label>
+        <label className="rounded-2xl bg-what-soft/70 px-3.5 py-2 focus-within:outline-3 focus-within:outline-what">
+          <span className="block text-xs font-bold text-what">计划持有几根</span>
+          <span className="flex items-baseline">
+            <input inputMode="numeric" autoComplete="off" placeholder="选填" value={draft.bars} aria-invalid={!barsOk} aria-label="预期持有根数"
+              onChange={(e) => /^\d{0,4}$/.test(e.target.value) && setDraft({ ...draft, bars: e.target.value })} className="h-7 w-full min-w-0 bg-transparent text-base font-bold outline-none placeholder:font-normal" />根
+          </span>
         </label>
       </div>
 
@@ -87,6 +97,7 @@ function BuyForm({ snapshot, quote, draft, setDraft, busy, onBuy }: BuyProps) {
       <PositionGauge size="lg" className="mt-2.5" value={Math.min(1, weight)} plan={plan === null ? null : plan / 100} slider={{ value: Math.min(qty, max), max: Math.floor(totalMills / price), onChange: setQty, label: "买入数量", unit: quote.unit }} />
       <div className="mt-2 min-h-10">
         {!targetOk ? <p className="text-sm font-bold">计划仓位请填 0 到 10 成之间</p>
+          : !barsOk ? <p className="text-sm font-bold">预期持有根数请填 1 到 5040 之间</p>
           : suggested === 0 ? <p className="text-sm font-medium text-ink-2">计划金额或现金不足 1 {quote.unit}</p>
           : plan !== null && max < Math.floor(totalMills * plan / 100 / price)
             ? <p className="text-sm font-bold">现金不足以达到计划仓位，最多可买 {max} {quote.unit}</p>
@@ -144,7 +155,10 @@ function Holding({ snapshot, quote, position, cycle, plan, busy, onOrder }: { sn
           <div className="mt-4 flex items-baseline justify-between"><span className="font-bold">仓位</span><span className="figure text-2xl">{percent(weight, false, 1)}</span></div>
           <PositionGauge size="lg" className="mt-1" value={weight} plan={target === null ? null : target / 100} />
           {gap && <p className="mt-1.5 flex items-center gap-2 text-sm font-bold">{gap.kind === "over" && <OverSwatch />}{gap.kind === "under" && <i className="size-3.5 rounded bg-what/35" />}计划 {cheng(target!)} 成，{gap.kind === "same" ? "实际基本一致" : `实际${gap.text.slice(3)}`}</p>}
+          {plan?.holdingBars != null && <p className="mt-1.5 text-sm">计划持有 {plan.holdingBars} 根</p>}
           {plan?.reason && <p className="mt-3 line-clamp-2 text-sm text-ink-2">买入时你写道：<span className="font-medium text-ink">{plan.reason}</span></p>}
+          {plan?.source === "local" && <p className="text-sm text-ink-2">计划来自本机记录</p>}
+          {!plan && plansFrom === "server" && <p className="mt-3 text-sm text-ink-2">计划未记录</p>}
         </>
       )}
       <dl className="mt-auto grid grid-cols-2 gap-x-3 gap-y-2 border-t-2 border-dashed pt-2.5">

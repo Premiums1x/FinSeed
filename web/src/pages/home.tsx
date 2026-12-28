@@ -107,7 +107,7 @@ function FirstVisit({ note }: { note?: string }) {
               <b className={cn("figure mx-1 text-xl", tone(heldPnl))}>{yuan(Math.abs(heldPnl))}</b>元
             </p>
           )}
-          <Button variant="sun" size="lg" className="mt-3 w-full" disabled={!options || busy} onClick={() => start(at, { qty: String(qty || 10), target: String(n), reason: "" })}>
+          <Button variant="sun" size="lg" className="mt-3 w-full" disabled={!options || busy} onClick={() => start(at, { qty: String(qty || 10), target: String(n), reason: "", bars: "" })}>
             {busy && <LoaderCircle className="animate-spin" />}带着 {n} 成的计划进去{!busy && <ArrowRight />}
           </Button>
           <div className="order-2 mt-1.5 flex justify-between lg:order-none text-sm font-bold">

@@ -2,6 +2,7 @@ import { amount as yuan, nameOf, unit } from "@/lib/replay-format";
 import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router";
+import { plansFrom } from "@/lib/replay-client";
 import { analyse, type Analysis } from "@/lib/review";
 import type { EquityPoint, Round } from "@/lib/types";
 import { cheng, cn, parts, percent, planGap, tone } from "@/lib/utils";
@@ -52,13 +53,18 @@ export function RoundCard({ round, equity, sessionId, featured }: { round: Round
         <p className={cn("mt-1 font-bold", tone(pnl))}>{percent(pnl / round.spentMills, true)}<span className="ml-2 font-normal text-ink-2">本轮收益</span></p>
         <div className="mt-6">
           {weight !== null && <PositionGauge value={weight} plan={target === null ? null : target / 100} />}
-          <p className="mt-2 text-[15px]">{weight !== null && <>首次买到 <b>{percent(weight, false, 1)}</b> 仓位。</>}{gap ? <>计划 {cheng(target!)} 成，{gap.text}。</> : <span className="text-ink-2">没有写计划仓位。</span>}</p>
+          <p className="mt-2 text-[15px]">
+            {weight !== null && <>首次买到 <b>{percent(weight, false, 1)}</b> 仓位。</>}
+            {target !== null ? <>计划 {cheng(target)} 成{gap && `，${gap.text}`}。</> : <span className="text-ink-2">未记录计划仓位。</span>}
+            {plan?.holdingBars != null && <>计划持有 {plan.holdingBars} 根。</>}
+            {plan?.source === "local" && <span className="text-ink-2">（本机记录）</span>}
+          </p>
         </div>
       </div>
       <div className={cn("flex flex-col justify-between gap-6 bg-what-soft/55 p-6 lg:p-8", !featured && "pt-5")}>
         {data && <PnlTrace data={data} className={featured ? "h-40 lg:h-52" : "h-20"} />}
         <div className="flex items-end justify-between gap-4">
-          <p className="line-clamp-2 min-w-0 text-[15px]">{plan?.reason ? <>“{plan.reason}”</> : <span className="text-ink-2">没有写买入理由</span>}</p>
+          <p className="line-clamp-2 min-w-0 text-[15px]">{plan?.reason ? <>“{plan.reason}”</> : <span className="text-ink-2">{plansFrom === "server" ? "没有记录买入理由" : "没有写买入理由"}</span>}</p>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 font-bold text-paper">复盘<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
         </div>
       </div>

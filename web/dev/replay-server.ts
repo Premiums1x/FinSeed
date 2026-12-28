@@ -111,6 +111,7 @@ export function replayDevServer(): Plugin {
         id: `${s.id}-${n + 1}`, symbol: SYMBOLS[t.asset].symbol, side: t.side === "buy" ? "BUY" : "SELL",
         quantity: t.qty, barEndAt: rows[t.i][0], priceMills: t.price, amountMills: t.amount,
         realizedMills: t.profit, cashAfterMills: t.cash,
+        plan: null, // 开发服务不保存计划，界面用本机记录并标清来源
       });
 
       const placeOrder = (s: Session, body: { symbol: string; side: string; quantity: number }) => {

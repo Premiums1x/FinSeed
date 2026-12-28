@@ -22,7 +22,7 @@ export function InvestChart({ quote: q, range, fills, costMills, compact }: { qu
       const at = Date.parse(f.quoteTime);
       if (at < from || at > to) continue;
       const key = f.quoteTime + f.side, old = marks.get(key);
-      marks.set(key, { id: f.id, symbol: f.symbol, side: f.side, quantity: f.quantity + (old?.quantity ?? 0), barEndAt: f.quoteTime, priceMills: f.priceMills, amountMills: 0, realizedMills: null, cashAfterMills: 0 });
+      marks.set(key, { id: f.id, symbol: f.symbol, side: f.side, quantity: f.quantity + (old?.quantity ?? 0), barEndAt: f.quoteTime, priceMills: f.priceMills, amountMills: 0, realizedMills: null, cashAfterMills: 0, plan: null });
     }
     const values = s.map((p) => p.lastMills);
     const hi = Math.max(...values), lo = Math.min(...values), gap = Math.max((hi - lo) * 0.35, 10 ** (3 - q.digits) * 2);

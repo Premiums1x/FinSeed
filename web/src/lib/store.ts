@@ -18,9 +18,21 @@ const write = (s: Storage, key: string, v: unknown) => {
   } catch { /* 存储不可用时仍可练习，只是不能恢复 */ }
 };
 
-/** target 为计划几成仓，如 "3"、"2.5" */
-export type Draft = { qty: string; target: string; reason: string };
-export const emptyDraft: Draft = { qty: "10", target: "", reason: "" };
+/** target 为计划几成，如 "3"、"2.5"；bars 为预期持有根数 */
+export type Draft = { qty: string; target: string; reason: string; bars: string };
+export const emptyDraft: Draft = { qty: "10", target: "", reason: "", bars: "" };
+
+/** 旧版本存下的计划没有持有根数与来源，读出时补齐。 */
+const localPlans = (id: string): Record<string, Plan> => {
+  const saved = read<Record<string, Partial<Plan>>>(localStorage, planKey(id), {});
+  return Object.fromEntries(Object.entries(saved).map(([fillId, p]) => [fillId, {
+    targetPct: p.targetPct ?? null,
+    reason: p.reason ?? "",
+    holdingBars: p.holdingBars ?? null,
+    decisionCloseMills: p.decisionCloseMills ?? 0,
+    source: "local" as const,
+  }]));
+};
 
 export const store = {
   currentId: () => {
@@ -35,14 +47,16 @@ export const store = {
       localStorage.setItem(CURRENT, id);
     } catch { /* 同上 */ }
   },
-  plans: (id: string) => read<Record<string, Plan>>(localStorage, planKey(id), {}),
+  /** 只在开发服务里作为计划来源；联调时计划按成交回读。 */
+  plans: localPlans,
   savePlan(id: string, fillId: string, plan: Plan) {
-    const next = { ...store.plans(id), [fillId]: plan };
+    const next = { ...localPlans(id), [fillId]: { ...plan, source: "local" as const } };
     write(localStorage, planKey(id), next);
     return next;
   },
   selected: (id: string) => read<string>(sessionStorage, `finseed.symbol.${id}`, "600519"),
   select: (id: string, symbol: string) => write(sessionStorage, `finseed.symbol.${id}`, symbol),
-  draft: (id: string) => read<Draft>(sessionStorage, draftKey(id), emptyDraft),
+  /** 旧草稿没有持有根数，读出时补齐。 */
+  draft: (id: string): Draft => ({ ...emptyDraft, ...read<Partial<Draft>>(sessionStorage, draftKey(id), {}) }),
   saveDraft: (id: string, d: Draft) => write(sessionStorage, draftKey(id), d),
 };

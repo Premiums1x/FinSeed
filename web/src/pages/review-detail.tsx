@@ -9,6 +9,7 @@ import { Page } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { useCompact } from "@/hooks/use-compact";
 import { useSession } from "@/hooks/use-session";
+import { plansFrom } from "@/lib/replay-client";
 import type { SessionData } from "@/lib/replay-client";
 import { analyse, toRounds, type Analysis } from "@/lib/review";
 import type { Fill, Round } from "@/lib/types";
@@ -38,7 +39,7 @@ function Verdict({ round, data, sessionId }: { round: Round; data: Analysis; ses
           <div className="animate-rise min-w-0">
             <div className="flex items-center gap-3"><DayTile at={buy.barEndAt} /><p className="font-bold leading-snug">{nameOf(buy.symbol)} · 累买 {round.bought} {unit(buy.symbol)}<br /><span className="font-normal text-ink-2">{day.y}年 {day.weekday}，{day.time} 首次买入</span></p></div>
             <h1 className="display mt-5 text-[clamp(38px,5vw,76px)]">
-              {gap === null ? <>买了 {cheng(weight * 100)} 成仓，<br />没写计划仓位。</>
+              {gap === null ? <>买了 {cheng(weight * 100)} 成仓，<br />{plansFrom === "server" ? "未记录计划仓位。" : "没写计划仓位。"}</>
                 : gap.kind === "same" ? <>计划 {cheng(target!)} 成，<br />也确实买了 {cheng(weight * 100)} 成。</>
                 : <>计划 {cheng(target!)} 成，<br />首次买了 {cheng(weight * 100)} 成。</>}
             </h1>
@@ -54,8 +55,9 @@ function Verdict({ round, data, sessionId }: { round: Round; data: Analysis; ses
             <p className={cn("figure mt-3 text-[clamp(48px,5vw,72px)]", tone(pnl))}>{yuan(pnl, true)}</p>
             <p className={cn("mt-1 text-lg font-bold", tone(pnl))}>{percent(pnl / round.spentMills, true)}<span className="ml-2 text-sm font-normal text-ink-2">按累计买入金额</span></p>
             <blockquote className="mt-6 border-t border-line pt-5">
-              <p className="text-sm text-ink-2">首次买入时你写道</p>
-              <p className="mt-1 text-[17px] font-medium">{plan?.reason || <span className="text-ink-2">没有写</span>}</p>
+              {plan?.holdingBars != null && <p className="mb-2 text-sm">计划持有 {plan.holdingBars} 根</p>}
+              <p className="text-sm text-ink-2">首次买入理由{plan?.source === "local" && "（本机记录）"}</p>
+              <p className="mt-1 text-[17px] font-medium">{plan?.reason || <span className="text-ink-2">{plansFrom === "server" ? "没有记录" : "没有写"}</span>}</p>
             </blockquote>
             <Button asChild variant="sun" size="lg" className="mt-6 w-full"><a href={data.trial ? "#lab" : "#trades"}>{data.trial ? "换个数量试试" : "逐笔核对收益"}<ArrowDown /></a></Button>
           </div>

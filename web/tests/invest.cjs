@@ -12,6 +12,8 @@ async function run() {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   const button = name => page.getByRole("button", { name, exact: true });
+  // An empty live feed has a sample CTA instead of the regular feed switch.
+  const switchToSample = () => button("历史样本").or(button("用历史样本练习")).first().click();
   const go = path => page.goto(base.origin + path);
   const sample = "/api/v1/invest/accounts";
   const response = suffix => page.waitForResponse(r =>
@@ -20,7 +22,7 @@ async function run() {
 
   try {
     await go("/invest");
-    await button("历史样本").click();
+    await switchToSample();
     const opened = response(sample);
     await button("进入样本模拟").click();
     const first = await opened;
@@ -67,8 +69,7 @@ async function run() {
     await page.getByRole("tab", { name: "资金流水" }).click();
     await go("/invest");
     await button("盘中行情").click();
-    await button("历史样本").waitFor();
-    await button("历史样本").click();
+    await switchToSample();
     await page.getByRole("link", { name: "我的资产" }).waitFor();
     assert.deepEqual(errors, []);
     console.log("Invest UI passed: replayed receipt, two fills, ledger, reload, feed switch", sale.account.cashMills);

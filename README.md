@@ -32,11 +32,22 @@ Set-Location server
 uv run python -m app.quotes --watch
 ```
 
+### 开启清仓复盘任务
+
+从项目根目录另开终端。已在运行的旧版 API 需要先升级数据库并重启。任务进程与 API 使用同一个数据库。默认无需外网和模型密钥。
+
+```powershell
+Set-Location server
+uv run python -m app.review_jobs --watch
+```
+
+清仓后可在 Swagger 查询本局 reports 和每份报告的证据。未配置模型时 DEGRADED 表示可读数值，AI 解释不可用。启用 AI 时按[服务端指南](./server/README.md)为任务命令添加 `--deepseek` 使用 DeepSeek API，或添加 `--ollama 模型名:标签` 在本机推理。一次只选一种，付费 API 需显式开启。
+
 ## 如何验收
 
 ### 自由投资
 
-在历史样本中进入模拟，买 10 股贵州茅台，现金应为 84,752.50 元。更新一次报价，清仓后到账户核对两笔成交和三笔流水。刷新后记录保留。切换盘中行情和历史回放，三套账户各自记账。[接口、采集与故障验证](./docs/invest-api.md)包含自动化复测步骤。
+在历史样本中进入模拟，买 10 股贵州茅台，现金应为 84,752.50 元。更新一次报价，清仓后到账户核对两笔成交和三笔流水。刷新后记录保留。切换盘中行情和历史回放，三套账户各自记账。联调服务启动并配置 Playwright 后，在 `web` 下运行 `node tests/invest.cjs` 可复测下单、丢失回执后重试及资金流水。
 
 ### 历史回放
 
@@ -46,17 +57,19 @@ uv run python -m app.quotes --watch
 
 另开默认局，依次买茅台 11 股、买 ETF 123 份、加仓茅台 7 股、减仓茅台 5 股。此时两只仍在持仓，已实现 −40.992 元，没有完整复盘。先清 ETF 再清茅台，复盘列表应有两轮。ETF 收益 +1.23 元，茅台收益 −107.14 元。再买茅台 1 股并清仓，新增一轮收益 +2.56 元，账户余额 99,896.65 元。全程无需手动推进。
 
-在 `web` 下使用 Node 22.20 或兼容版本运行以下脚本。第一条启动临时内存服务，第二条连接已启动的本机 FastAPI，创建独立的模拟局，不改浏览器当前局。
+在 `web` 下使用 Node 22.20 或兼容版本运行以下脚本。前两条在未设置 `VITE_API_BASE` 的终端运行，验证[报告样例](./docs/samples/reports.json)和内存回放。最后一条连接已启动的本机 FastAPI，创建独立模拟局，不改浏览器当前局。测试会清仓，建议只启用纯数值任务进程。
 
 ```powershell
+node --experimental-strip-types tests/reports.mjs
 node --experimental-strip-types tests/replay.mjs
 node --experimental-strip-types tests/replay.mjs http://127.0.0.1:8000/api/v1
 ```
 
-## 分工与进度
+## 功能范围
 
-- 已保存 Web V2 设计基线，标签为 `v0.1.0-web-design`。Web 回放支持贵州茅台和沪深300ETF 切换、加仓、减仓、逐笔核算及按标的清仓复盘。FastAPI 回放已支持股票和 ETF 共用资金、分批交易、资金流水与断线后恢复查询。自由投资前端初版标签为 `v0.2.0-invest-ui`，后续已接入 FastAPI 的历史样本与盘中模拟。可追溯 AI 复盘尚待开发。
-- [产品地图](./docs/product-map.md) · [开发计划](./docs/plan.md) · [整体架构](./docs/architecture.md) · [接口契约](./docs/replay-api.md) · [行情验证](./market-lab/intraday/README.md)
-- [Web 交接](./web/HANDOFF.md) · [Opus 自由投资任务](./docs/opus-investing.md) · [离线引擎](./replay/README.md)
+Web 回放支持贵州茅台和沪深300ETF 共用资金、分批买卖、记录计划和按标的清仓复盘。自由投资已接入 FastAPI 的历史样本与盘中模拟。后端报告支持离线核算、成交证据和模型辅助分析，完整报告面板尚未接入。
+
+- Web 设计与自由投资界面的初始版本保存在标签 `v0.1.0-web-design` 和 `v0.2.0-invest-ui`。
+- [行情验证](./market-lab/intraday/README.md) · [离线引擎](./replay/README.md) · [报告接口类型](./server/app/report_schema.py)
 
 数据用于本地验证。公开发布仓库或部署前单独核对行情及样本的展示、转发权限。

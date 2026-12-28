@@ -1,5 +1,6 @@
+import { minuteKeyReviver } from "./minute-key";
 import { store } from "./store";
-import type { Bar, EquityPoint, Fill, Instrument, OrderResult, Plan, Quote, Snapshot } from "./types";
+import type { Bar, EquityPoint, Fill, Instrument, OrderResult, Plan, PlanIntent, PlanSource, Quote, RecordedPlan, Snapshot } from "./types";
 
 /** 页面唯一的数据入口。接正式后端时设置 VITE_API_BASE 即可。 */
 const BASE = `${import.meta.env.VITE_API_BASE ?? "/api"}/replay`;
@@ -30,16 +31,57 @@ async function request<T>(path: string, body?: object): Promise<T> {
     }
     // Keep start options unchanged for submission. Chart coordinates and fills
     // use the same Beijing minute keys for the Vite fixture and FastAPI.
-    const data = await res.text().then((text) => JSON.parse(text, (key, value) => {
-      if (["at", "currentAt", "startAt", "barEndAt"].includes(key)
-          && typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\+08:00$/.test(value)) {
-        return value.slice(0, 16).replace("T", " ");
-      }
-      return value;
-    })).catch(() => null);
+    const data = await res.text().then((text) => JSON.parse(text, minuteKeyReviver("at", "currentAt", "startAt", "barEndAt", "decisionAt"))).catch(() => null);
     if (!res.ok || !data) throw new ReplayError(data?.code ?? "UNKNOWN", data?.message ?? "回放服务没有正常响应", res.ok ? 0 : res.status);
     return data as T;
   }
+}
+
+/** 计划来源：联调时按成交回读；仅前端模式没有服务端记录，保留本机能力并标清来源。 */
+export const plansFrom: PlanSource = import.meta.env.VITE_API_BASE ? "server" : "local";
+
+/** 接口单位：仓位为整数基点，3 成即 3000。 */
+export type WirePlan = { reason: string | null; targetWeightBps: number | null; holdingBars: number | null };
+
+/**
+ * 只在请求边界换算。空计划不带 plan 键，空值不变成零，卖出不带计划。
+ * 越界的值直接拒绝，不提交给服务端。
+ */
+export function toWirePlan(plan: PlanIntent | undefined, side: "BUY" | "SELL"): WirePlan | undefined {
+  if (!plan || side !== "BUY") return undefined;
+  const reason = plan.reason.trim() || null;
+  const targetWeightBps = plan.targetPct === null ? null : Math.round(plan.targetPct * 100);
+  const holdingBars = plan.holdingBars;
+  if (reason !== null && reason.length > 60) throw new ReplayError("INVALID_INPUT", "买入理由最多 60 字", 422);
+  if (targetWeightBps !== null && (!Number.isInteger(targetWeightBps) || targetWeightBps < 0 || targetWeightBps > 10000)) {
+    throw new ReplayError("INVALID_INPUT", "计划仓位请填 0 到 10 成之间", 422);
+  }
+  if (holdingBars !== null && (!Number.isInteger(holdingBars) || holdingBars < 1 || holdingBars > 5040)) {
+    throw new ReplayError("INVALID_INPUT", "预期持有根数请填 1 到 5040 之间", 422);
+  }
+  if (reason === null && targetWeightBps === null && holdingBars === null) return undefined;
+  return { reason, targetWeightBps, holdingBars };
+}
+
+/** 服务端记录转成界面使用的计划，仓位换回百分数。 */
+function toPlan(recorded: RecordedPlan): Plan {
+  return {
+    targetPct: recorded.targetWeightBps === null ? null : recorded.targetWeightBps / 100,
+    reason: recorded.reason ?? "",
+    holdingBars: recorded.holdingBars,
+    decisionCloseMills: recorded.decisionCloseMills,
+    source: "server",
+  };
+}
+
+/** 成交可能来自没有计划字段的旧响应，统一成 null。 */
+const withPlan = (f: Fill): Fill => ({ ...f, plan: f.plan ?? null });
+
+/** 按成交 ID 关联计划。服务端回读优先；仅前端模式合并本机记录。 */
+export function plansOf(fills: Fill[], local: Record<string, Plan> = {}): Record<string, Plan> {
+  const server: Record<string, Plan> = {};
+  for (const f of fills) if (f.plan) server[f.id] = toPlan(f.plan);
+  return plansFrom === "local" ? { ...local, ...server } : server;
 }
 
 /* 快照每次最多带 164 根。这里按局累积已揭示的 K 线，让较长的持仓也能完整复盘。 */
@@ -114,15 +156,19 @@ export const replayClient = {
         request<{ version: number; items: EquityPoint[] }>(`${path}/equity`),
       ]);
       if (fills.version === snap.version && equity.version === snap.version) {
-        return { snapshot: accumulate(snap), fills: fills.items, equity: equity.items, plans: store.plans(id) };
+        const items = fills.items.map(withPlan);
+        // 联调时计划只按成交回读，不读本机；仅前端模式才合并本机记录
+        return { snapshot: accumulate(snap), fills: items, equity: equity.items, plans: plansOf(items, plansFrom === "local" ? store.plans(id) : {}) };
       }
       if (attempt >= 3) throw new ReplayError("VERSION_CONFLICT", "交易进度仍在变化，请稍后重新加载", 409);
     }
   },
   advance: async (s: Snapshot, mode: "BAR" | "NEXT_DAY", commandId: string) =>
     accumulate(await request<Snapshot>(`/sessions/${s.id}/advance`, { commandId, expectedVersion: s.version, mode })),
-  async order(s: Snapshot, symbol: string, side: "BUY" | "SELL", quantity: number, commandId: string) {
-    const r = await request<OrderResult>(`/sessions/${s.id}/orders`, { commandId, expectedVersion: s.version, symbol, side, quantity });
-    return { ...r, snapshot: accumulate(r.snapshot) };
+  /** 计划随订单一次提交；同一编号重试时请求体不变。 */
+  async order(s: Snapshot, symbol: string, side: "BUY" | "SELL", quantity: number, commandId: string, plan?: PlanIntent) {
+    const wire = toWirePlan(plan, side);
+    const r = await request<OrderResult>(`/sessions/${s.id}/orders`, { commandId, expectedVersion: s.version, symbol, side, quantity, ...(wire ? { plan: wire } : {}) });
+    return { ...r, fill: r.fill ? withPlan(r.fill) : null, snapshot: accumulate(r.snapshot) };
   },
 };

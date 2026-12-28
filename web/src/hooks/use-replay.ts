@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { newCommand, replayClient, ReplayError } from "@/lib/replay-client";
+import { newCommand, plansFrom, plansOf, replayClient, ReplayError } from "@/lib/replay-client";
 import { groupTrades } from "@/lib/review";
 import { store } from "@/lib/store";
-import type { Fill, OrderResult, Plan, Snapshot } from "@/lib/types";
+import type { Fill, OrderResult, Plan, PlanIntent, Snapshot } from "@/lib/types";
 import { parts } from "@/lib/utils";
 
 export const SPEEDS = [1, 2, 4] as const;
@@ -14,7 +14,9 @@ export function useReplay(id: string) {
   const [phase, setPhase] = useState<"loading" | "ready" | "missing" | "offline">("loading");
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [fills, setFills] = useState<Fill[]>([]);
-  const [plans, setPlans] = useState<Record<string, Plan>>({});
+  /** 仅前端模式的本机计划；联调时计划随成交回读。 */
+  const [localPlans, setLocalPlans] = useState<Record<string, Plan>>({});
+  const plans = useMemo(() => plansOf(fills, localPlans), [fills, localPlans]);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>(1);
   const [ordering, setOrdering] = useState(false);
@@ -44,7 +46,7 @@ export function useReplay(id: string) {
       if (!live.current) return;
       accept(r.snapshot);
       setFills(r.fills);
-      setPlans(r.plans);
+      setLocalPlans(plansFrom === "local" ? store.plans(id) : {});
       setPhase("ready");
     } catch (e) {
       if (live.current) setPhase(e instanceof ReplayError && e.status === 404 ? "missing" : "offline");
@@ -124,7 +126,7 @@ export function useReplay(id: string) {
    * 先暂停并等待在途推进。若等待期间行情更新，用户点击时看到的报价已经过期，
    * 此时不下单，提示核对新报价后再确认。
    */
-  const order = useCallback(async (symbol: string, side: "BUY" | "SELL", quantity: number, plan?: Omit<Plan, "decisionCloseMills">) => {
+  const order = useCallback(async (symbol: string, side: "BUY" | "SELL", quantity: number, plan?: PlanIntent) => {
     if (ordering || locked.current) return false;
     const seen = latest.current!.version;
     setPlaying(false);
@@ -139,16 +141,19 @@ export function useReplay(id: string) {
       }
       const decisionCloseMills = s.quotes.find((q) => q.symbol === symbol)!.bars.at(-1)!.closeMills;
       const cmd = newCommand();
-      return commit(() => replayClient.order(s, symbol, side, quantity, cmd), (r: OrderResult) => {
+      // 同一编号重试时请求体不变，计划不会移到另一笔成交上
+      return commit(() => replayClient.order(s, symbol, side, quantity, cmd, plan), (r: OrderResult) => {
         const fill = r.fill;
-        // 计划先落本机，即使此时已离开页面也能在复盘中找到
-        const next = fill && side === "BUY" && plan ? store.savePlan(s.id, fill.id, { ...plan, decisionCloseMills }) : null;
         accept(r.snapshot);
         if (!fill) {
           setNotice({ kind: "warn", text: "下一根开盘价跳涨，资金不足，这笔没有成交。" });
           return false;
         }
-        if (next) setPlans(next);
+        // 计划按成交回读；仅前端模式没有服务端记录，留在本机并标清来源
+        if (!fill.plan && plansFrom === "local" && side === "BUY" && plan &&
+            (plan.targetPct !== null || plan.holdingBars !== null || plan.reason.trim())) {
+          setLocalPlans(store.savePlan(s.id, fill.id, { targetPct: plan.targetPct, reason: plan.reason.trim(), holdingBars: plan.holdingBars, decisionCloseMills, source: "local" }));
+        }
         setFills((f) => (f.some((x) => x.id === fill.id) ? f : [fill, ...f]));
         setNotice({ kind: "fill", fill });
         return true;
