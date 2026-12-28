@@ -1,0 +1,5582 @@
+{
+  "_note": "真实五分钟历史行情，模拟委托。标识已脱敏。READY 使用测试替身，FAILED 和缺行情为人工故障示例。",
+  "sessions": {
+    "sample-session": {
+      "version": 12,
+      "items": [
+        {
+          "id": "sample-report-1",
+          "symbol": "600519",
+          "status": "READY",
+          "openingFillId": "sample-report-1-E1",
+          "closingFillId": "sample-report-1-E2",
+          "cutoffAt": "2026-07-22T13:30:00+08:00",
+          "cutoffVersion": 12,
+          "realizedMills": 330600
+        }
+      ]
+    },
+    "batch-session": {
+      "version": 6,
+      "items": [
+        {
+          "id": "batch-report-1",
+          "symbol": "600519",
+          "status": "DEGRADED",
+          "openingFillId": "batch-report-1-E1",
+          "closingFillId": "batch-report-1-E4",
+          "cutoffAt": "2026-07-22T11:30:00+08:00",
+          "cutoffVersion": 6,
+          "realizedMills": -107140
+        },
+        {
+          "id": "batch-report-2",
+          "symbol": "510300",
+          "status": "DEGRADED",
+          "openingFillId": "batch-report-2-E1",
+          "closingFillId": "batch-report-2-E2",
+          "cutoffAt": "2026-07-22T11:25:00+08:00",
+          "cutoffVersion": 5,
+          "realizedMills": 1230
+        }
+      ]
+    }
+  },
+  "reports": {
+    "sample-report-1": {
+      "id": "sample-report-1",
+      "symbol": "600519",
+      "status": "READY",
+      "openingFillId": "sample-report-1-E1",
+      "closingFillId": "sample-report-1-E2",
+      "cutoffAt": "2026-07-22T13:30:00+08:00",
+      "cutoffVersion": 12,
+      "realizedMills": 330600,
+      "sessionId": "sample-session",
+      "datasetId": "a29683a1fa82b5a6e6d1f334ba4eda34a25ed2d85251de08aaa34d010c9d2183",
+      "rulesVersion": "replay-1",
+      "cutoffSeq": 77,
+      "plan": {
+        "reason": "观察开盘后的波动",
+        "targetWeightBps": 3000,
+        "holdingBars": 11,
+        "decisionVersion": 0,
+        "decisionSeq": 65,
+        "decisionAt": "2026-07-22T11:00:00+08:00",
+        "decisionCloseMills": 1293990
+      },
+      "metrics": {
+        "holdingBars": 11,
+        "spentMills": 77639400,
+        "realizedMills": 330600,
+        "returnBps": 43,
+        "entryWeightBps": 7761,
+        "deviationBps": 4761,
+        "lowAt": "2026-07-22T11:15:00+08:00",
+        "lowCloseMills": 1286360,
+        "lowUnrealizedMills": -457800,
+        "path": [
+          {
+            "at": "2026-07-22T11:00:00+08:00",
+            "pnlMills": 0
+          },
+          {
+            "at": "2026-07-22T11:05:00+08:00",
+            "pnlMills": -131400
+          },
+          {
+            "at": "2026-07-22T11:10:00+08:00",
+            "pnlMills": -166200
+          },
+          {
+            "at": "2026-07-22T11:15:00+08:00",
+            "pnlMills": -457800
+          },
+          {
+            "at": "2026-07-22T11:20:00+08:00",
+            "pnlMills": -444600
+          },
+          {
+            "at": "2026-07-22T11:25:00+08:00",
+            "pnlMills": -299400
+          },
+          {
+            "at": "2026-07-22T11:30:00+08:00",
+            "pnlMills": -411600
+          },
+          {
+            "at": "2026-07-22T13:05:00+08:00",
+            "pnlMills": -359400
+          },
+          {
+            "at": "2026-07-22T13:10:00+08:00",
+            "pnlMills": -372000
+          },
+          {
+            "at": "2026-07-22T13:15:00+08:00",
+            "pnlMills": -265800
+          },
+          {
+            "at": "2026-07-22T13:20:00+08:00",
+            "pnlMills": -148200
+          },
+          {
+            "at": "2026-07-22T13:25:00+08:00",
+            "pnlMills": 330000
+          },
+          {
+            "at": "2026-07-22T13:30:00+08:00",
+            "pnlMills": 330600
+          }
+        ],
+        "trial": {
+          "maxQty": 77,
+          "actualQty": 60,
+          "plannedQty": 23,
+          "plannedRealizedMills": 126730,
+          "plannedLowMills": -175490,
+          "plannedWeightBps": 2973,
+          "decisionTotalMills": 100000000,
+          "entryTotalMills": 99868600,
+          "entryCloseMills": 1291800,
+          "decisionCloseMills": 1293990
+        },
+        "trialReason": null
+      },
+      "evidence": [
+        {
+          "id": "E1",
+          "fill": {
+            "plan": {
+              "reason": "观察开盘后的波动",
+              "targetWeightBps": 3000,
+              "holdingBars": 11,
+              "decisionVersion": 0,
+              "decisionSeq": 65,
+              "decisionAt": "2026-07-22T11:00:00+08:00",
+              "decisionCloseMills": 1293990
+            },
+            "id": "sample-report-1-E1",
+            "symbol": "600519",
+            "side": "BUY",
+            "quantity": 60,
+            "barEndAt": "2026-07-22T11:05:00+08:00",
+            "priceMills": 1293990,
+            "amountMills": 77639400,
+            "realizedMills": null,
+            "cashAfterMills": 22360600
+          },
+          "decisionAt": "2026-07-22T11:00:00+08:00",
+          "remainingQuantity": 60,
+          "remainingCostMills": 77639400
+        },
+        {
+          "id": "E2",
+          "fill": {
+            "plan": null,
+            "id": "sample-report-1-E2",
+            "symbol": "600519",
+            "side": "SELL",
+            "quantity": 60,
+            "barEndAt": "2026-07-22T13:30:00+08:00",
+            "priceMills": 1299500,
+            "amountMills": 77970000,
+            "realizedMills": 330600,
+            "cashAfterMills": 100330600
+          },
+          "decisionAt": "2026-07-22T13:25:00+08:00",
+          "remainingQuantity": 0,
+          "remainingCostMills": 0
+        }
+      ],
+      "content": {
+        "model": "offline-test",
+        "promptVersion": "replay-observations-v1",
+        "findings": [
+          {
+            "code": "OVER_TARGET",
+            "evidenceIds": [
+              "E1"
+            ],
+            "text": "计划仓位 30.00%，建仓当根收盘仓位 77.61%，高出计划 47.61 个百分点。可核对首次买入数量与计划预算。",
+            "topic": "仓位偏差"
+          }
+        ]
+      },
+      "limitations": [
+        "仅按五分钟收盘估值，成交费用按零计算。"
+      ],
+      "failureCode": null,
+      "retryable": false
+    },
+    "batch-report-1": {
+      "id": "batch-report-1",
+      "symbol": "600519",
+      "status": "DEGRADED",
+      "openingFillId": "batch-report-1-E1",
+      "closingFillId": "batch-report-1-E4",
+      "cutoffAt": "2026-07-22T11:30:00+08:00",
+      "cutoffVersion": 6,
+      "realizedMills": -107140,
+      "sessionId": "batch-session",
+      "datasetId": "a29683a1fa82b5a6e6d1f334ba4eda34a25ed2d85251de08aaa34d010c9d2183",
+      "rulesVersion": "replay-1",
+      "cutoffSeq": 71,
+      "plan": null,
+      "metrics": {
+        "holdingBars": 5,
+        "spentMills": 23277750,
+        "realizedMills": -107140,
+        "returnBps": -46,
+        "entryWeightBps": 1421,
+        "deviationBps": null,
+        "lowAt": "2026-07-22T11:15:00+08:00",
+        "lowCloseMills": 1286360,
+        "lowUnrealizedMills": -123270,
+        "path": [
+          {
+            "at": "2026-07-22T11:00:00+08:00",
+            "pnlMills": 0
+          },
+          {
+            "at": "2026-07-22T11:05:00+08:00",
+            "pnlMills": -24090
+          },
+          {
+            "at": "2026-07-22T11:10:00+08:00",
+            "pnlMills": -30470
+          },
+          {
+            "at": "2026-07-22T11:15:00+08:00",
+            "pnlMills": -123270
+          },
+          {
+            "at": "2026-07-22T11:20:00+08:00",
+            "pnlMills": -127160
+          },
+          {
+            "at": "2026-07-22T11:25:00+08:00",
+            "pnlMills": -95700
+          },
+          {
+            "at": "2026-07-22T11:30:00+08:00",
+            "pnlMills": -107140
+          }
+        ],
+        "trial": null,
+        "trialReason": "MULTIPLE_FILLS"
+      },
+      "evidence": [
+        {
+          "id": "E1",
+          "fill": {
+            "plan": null,
+            "id": "batch-report-1-E1",
+            "symbol": "600519",
+            "side": "BUY",
+            "quantity": 11,
+            "barEndAt": "2026-07-22T11:05:00+08:00",
+            "priceMills": 1293990,
+            "amountMills": 14233890,
+            "realizedMills": null,
+            "cashAfterMills": 85766110
+          },
+          "decisionAt": "2026-07-22T11:00:00+08:00",
+          "remainingQuantity": 11,
+          "remainingCostMills": 14233890
+        },
+        {
+          "id": "E2",
+          "fill": {
+            "plan": null,
+            "id": "batch-report-1-E2",
+            "symbol": "600519",
+            "side": "BUY",
+            "quantity": 7,
+            "barEndAt": "2026-07-22T11:15:00+08:00",
+            "priceMills": 1291980,
+            "amountMills": 9043860,
+            "realizedMills": null,
+            "cashAfterMills": 76132219
+          },
+          "decisionAt": "2026-07-22T11:10:00+08:00",
+          "remainingQuantity": 18,
+          "remainingCostMills": 23277750
+        },
+        {
+          "id": "E3",
+          "fill": {
+            "plan": null,
+            "id": "batch-report-1-E3",
+            "symbol": "600519",
+            "side": "SELL",
+            "quantity": 5,
+            "barEndAt": "2026-07-22T11:20:00+08:00",
+            "priceMills": 1285010,
+            "amountMills": 6425050,
+            "realizedMills": -40992,
+            "cashAfterMills": 82557269
+          },
+          "decisionAt": "2026-07-22T11:15:00+08:00",
+          "remainingQuantity": 13,
+          "remainingCostMills": 16811708
+        },
+        {
+          "id": "E4",
+          "fill": {
+            "plan": null,
+            "id": "batch-report-1-E4",
+            "symbol": "600519",
+            "side": "SELL",
+            "quantity": 13,
+            "barEndAt": "2026-07-22T11:30:00+08:00",
+            "priceMills": 1288120,
+            "amountMills": 16745560,
+            "realizedMills": -66148,
+            "cashAfterMills": 99894090
+          },
+          "decisionAt": "2026-07-22T11:25:00+08:00",
+          "remainingQuantity": 0,
+          "remainingCostMills": 0
+        }
+      ],
+      "content": null,
+      "limitations": [
+        "仅按五分钟收盘估值，成交费用按零计算。",
+        "首次买入未记录计划。",
+        "解释不可用，仅展示已核算的结果。"
+      ],
+      "failureCode": "MODEL_DISABLED",
+      "retryable": true
+    },
+    "batch-report-2": {
+      "id": "batch-report-2",
+      "symbol": "510300",
+      "status": "DEGRADED",
+      "openingFillId": "batch-report-2-E1",
+      "closingFillId": "batch-report-2-E2",
+      "cutoffAt": "2026-07-22T11:25:00+08:00",
+      "cutoffVersion": 5,
+      "realizedMills": 1230,
+      "sessionId": "batch-session",
+      "datasetId": "a29683a1fa82b5a6e6d1f334ba4eda34a25ed2d85251de08aaa34d010c9d2183",
+      "rulesVersion": "replay-1",
+      "cutoffSeq": 70,
+      "plan": null,
+      "metrics": {
+        "holdingBars": 3,
+        "spentMills": 590031,
+        "realizedMills": 1230,
+        "returnBps": 21,
+        "entryWeightBps": 59,
+        "deviationBps": null,
+        "lowAt": "2026-07-22T11:10:00+08:00",
+        "lowCloseMills": 4799,
+        "lowUnrealizedMills": 246,
+        "path": [
+          {
+            "at": "2026-07-22T11:05:00+08:00",
+            "pnlMills": 0
+          },
+          {
+            "at": "2026-07-22T11:10:00+08:00",
+            "pnlMills": 246
+          },
+          {
+            "at": "2026-07-22T11:15:00+08:00",
+            "pnlMills": 615
+          },
+          {
+            "at": "2026-07-22T11:20:00+08:00",
+            "pnlMills": 1107
+          },
+          {
+            "at": "2026-07-22T11:25:00+08:00",
+            "pnlMills": 1230
+          }
+        ],
+        "trial": {
+          "maxQty": 15993,
+          "actualQty": 123,
+          "plannedQty": null,
+          "plannedRealizedMills": null,
+          "plannedLowMills": null,
+          "plannedWeightBps": null,
+          "decisionTotalMills": 99975910,
+          "entryTotalMills": 99969776,
+          "entryCloseMills": 4799,
+          "decisionCloseMills": 4798
+        },
+        "trialReason": "NO_TARGET"
+      },
+      "evidence": [
+        {
+          "id": "E1",
+          "fill": {
+            "plan": null,
+            "id": "batch-report-2-E1",
+            "symbol": "510300",
+            "side": "BUY",
+            "quantity": 123,
+            "barEndAt": "2026-07-22T11:10:00+08:00",
+            "priceMills": 4797,
+            "amountMills": 590031,
+            "realizedMills": null,
+            "cashAfterMills": 85176079
+          },
+          "decisionAt": "2026-07-22T11:05:00+08:00",
+          "remainingQuantity": 123,
+          "remainingCostMills": 590031
+        },
+        {
+          "id": "E2",
+          "fill": {
+            "plan": null,
+            "id": "batch-report-2-E2",
+            "symbol": "510300",
+            "side": "SELL",
+            "quantity": 123,
+            "barEndAt": "2026-07-22T11:25:00+08:00",
+            "priceMills": 4807,
+            "amountMills": 591261,
+            "realizedMills": 1230,
+            "cashAfterMills": 83148530
+          },
+          "decisionAt": "2026-07-22T11:20:00+08:00",
+          "remainingQuantity": 0,
+          "remainingCostMills": 0
+        }
+      ],
+      "content": null,
+      "limitations": [
+        "仅按五分钟收盘估值，成交费用按零计算。",
+        "首次买入未记录计划。",
+        "解释不可用，仅展示已核算的结果。"
+      ],
+      "failureCode": "MODEL_DISABLED",
+      "retryable": true
+    }
+  },
+  "contexts": {
+    "sample-session/sample-report-1-E1": {
+      "sessionId": "sample-session",
+      "version": 12,
+      "symbol": "600519",
+      "fillId": "sample-report-1-E1",
+      "decisionAt": "2026-07-22T11:00:00+08:00",
+      "anchorAt": "2026-07-22T11:05:00+08:00",
+      "bars": [
+        {
+          "at": "2026-07-21T09:35:00+08:00",
+          "openMills": 1338980,
+          "highMills": 1338980,
+          "lowMills": 1315310,
+          "closeMills": 1320000,
+          "volume": 709962
+        },
+        {
+          "at": "2026-07-21T09:40:00+08:00",
+          "openMills": 1320010,
+          "highMills": 1325000,
+          "lowMills": 1316100,
+          "closeMills": 1319250,
+          "volume": 284310
+        },
+        {
+          "at": "2026-07-21T09:45:00+08:00",
+          "openMills": 1319250,
+          "highMills": 1330680,
+          "lowMills": 1317890,
+          "closeMills": 1329990,
+          "volume": 301775
+        },
+        {
+          "at": "2026-07-21T09:50:00+08:00",
+          "openMills": 1330010,
+          "highMills": 1331950,
+          "lowMills": 1323280,
+          "closeMills": 1327470,
+          "volume": 182300
+        },
+        {
+          "at": "2026-07-21T09:55:00+08:00",
+          "openMills": 1328040,
+          "highMills": 1334980,
+          "lowMills": 1327540,
+          "closeMills": 1334810,
+          "volume": 225345
+        },
+        {
+          "at": "2026-07-21T10:00:00+08:00",
+          "openMills": 1334020,
+          "highMills": 1338800,
+          "lowMills": 1333020,
+          "closeMills": 1337600,
+          "volume": 254043
+        },
+        {
+          "at": "2026-07-21T10:05:00+08:00",
+          "openMills": 1337590,
+          "highMills": 1344440,
+          "lowMills": 1336870,
+          "closeMills": 1344040,
+          "volume": 432583
+        },
+        {
+          "at": "2026-07-21T10:10:00+08:00",
+          "openMills": 1344040,
+          "highMills": 1344110,
+          "lowMills": 1338010,
+          "closeMills": 1342420,
+          "volume": 200505
+        },
+        {
+          "at": "2026-07-21T10:15:00+08:00",
+          "openMills": 1342420,
+          "highMills": 1344700,
+          "lowMills": 1334950,
+          "closeMills": 1337620,
+          "volume": 213313
+        },
+        {
+          "at": "2026-07-21T10:20:00+08:00",
+          "openMills": 1337600,
+          "highMills": 1338490,
+          "lowMills": 1334010,
+          "closeMills": 1335690,
+          "volume": 143550
+        },
+        {
+          "at": "2026-07-21T10:25:00+08:00",
+          "openMills": 1335700,
+          "highMills": 1336880,
+          "lowMills": 1330900,
+          "closeMills": 1333850,
+          "volume": 132100
+        },
+        {
+          "at": "2026-07-21T10:30:00+08:00",
+          "openMills": 1333960,
+          "highMills": 1334750,
+          "lowMills": 1331030,
+          "closeMills": 1333880,
+          "volume": 87900
+        },
+        {
+          "at": "2026-07-21T10:35:00+08:00",
+          "openMills": 1333890,
+          "highMills": 1333950,
+          "lowMills": 1329290,
+          "closeMills": 1330800,
+          "volume": 155419
+        },
+        {
+          "at": "2026-07-21T10:40:00+08:00",
+          "openMills": 1331240,
+          "highMills": 1332980,
+          "lowMills": 1324950,
+          "closeMills": 1325040,
+          "volume": 170592
+        },
+        {
+          "at": "2026-07-21T10:45:00+08:00",
+          "openMills": 1325040,
+          "highMills": 1330940,
+          "lowMills": 1324800,
+          "closeMills": 1326980,
+          "volume": 118150
+        },
+        {
+          "at": "2026-07-21T10:50:00+08:00",
+          "openMills": 1326500,
+          "highMills": 1327440,
+          "lowMills": 1318500,
+          "closeMills": 1319310,
+          "volume": 168900
+        },
+        {
+          "at": "2026-07-21T10:55:00+08:00",
+          "openMills": 1319310,
+          "highMills": 1322600,
+          "lowMills": 1316240,
+          "closeMills": 1317050,
+          "volume": 213900
+        },
+        {
+          "at": "2026-07-21T11:00:00+08:00",
+          "openMills": 1317900,
+          "highMills": 1317960,
+          "lowMills": 1314110,
+          "closeMills": 1315870,
+          "volume": 220400
+        },
+        {
+          "at": "2026-07-21T11:05:00+08:00",
+          "openMills": 1315980,
+          "highMills": 1317800,
+          "lowMills": 1308130,
+          "closeMills": 1309100,
+          "volume": 222800
+        },
+        {
+          "at": "2026-07-21T11:10:00+08:00",
+          "openMills": 1309100,
+          "highMills": 1310610,
+          "lowMills": 1303600,
+          "closeMills": 1305320,
+          "volume": 281678
+        },
+        {
+          "at": "2026-07-21T11:15:00+08:00",
+          "openMills": 1305330,
+          "highMills": 1311790,
+          "lowMills": 1304530,
+          "closeMills": 1306610,
+          "volume": 239605
+        },
+        {
+          "at": "2026-07-21T11:20:00+08:00",
+          "openMills": 1306100,
+          "highMills": 1307790,
+          "lowMills": 1304200,
+          "closeMills": 1306330,
+          "volume": 156859
+        },
+        {
+          "at": "2026-07-21T11:25:00+08:00",
+          "openMills": 1306330,
+          "highMills": 1307580,
+          "lowMills": 1301980,
+          "closeMills": 1301980,
+          "volume": 250440
+        },
+        {
+          "at": "2026-07-21T11:30:00+08:00",
+          "openMills": 1302000,
+          "highMills": 1305000,
+          "lowMills": 1301680,
+          "closeMills": 1301690,
+          "volume": 151500
+        },
+        {
+          "at": "2026-07-21T13:05:00+08:00",
+          "openMills": 1301660,
+          "highMills": 1303650,
+          "lowMills": 1296870,
+          "closeMills": 1299800,
+          "volume": 315720
+        },
+        {
+          "at": "2026-07-21T13:10:00+08:00",
+          "openMills": 1299990,
+          "highMills": 1305000,
+          "lowMills": 1299500,
+          "closeMills": 1299690,
+          "volume": 148100
+        },
+        {
+          "at": "2026-07-21T13:15:00+08:00",
+          "openMills": 1299690,
+          "highMills": 1303250,
+          "lowMills": 1299000,
+          "closeMills": 1303250,
+          "volume": 110600
+        },
+        {
+          "at": "2026-07-21T13:20:00+08:00",
+          "openMills": 1303000,
+          "highMills": 1309500,
+          "lowMills": 1303000,
+          "closeMills": 1308000,
+          "volume": 117800
+        },
+        {
+          "at": "2026-07-21T13:25:00+08:00",
+          "openMills": 1308010,
+          "highMills": 1313000,
+          "lowMills": 1307560,
+          "closeMills": 1310000,
+          "volume": 111346
+        },
+        {
+          "at": "2026-07-21T13:30:00+08:00",
+          "openMills": 1310530,
+          "highMills": 1311970,
+          "lowMills": 1307500,
+          "closeMills": 1307930,
+          "volume": 51000
+        },
+        {
+          "at": "2026-07-21T13:35:00+08:00",
+          "openMills": 1307500,
+          "highMills": 1309090,
+          "lowMills": 1305030,
+          "closeMills": 1308800,
+          "volume": 54310
+        },
+        {
+          "at": "2026-07-21T13:40:00+08:00",
+          "openMills": 1308290,
+          "highMills": 1310700,
+          "lowMills": 1307510,
+          "closeMills": 1308820,
+          "volume": 52200
+        },
+        {
+          "at": "2026-07-21T13:45:00+08:00",
+          "openMills": 1308790,
+          "highMills": 1310370,
+          "lowMills": 1306080,
+          "closeMills": 1306750,
+          "volume": 54700
+        },
+        {
+          "at": "2026-07-21T13:50:00+08:00",
+          "openMills": 1306800,
+          "highMills": 1309670,
+          "lowMills": 1306110,
+          "closeMills": 1307290,
+          "volume": 37300
+        },
+        {
+          "at": "2026-07-21T13:55:00+08:00",
+          "openMills": 1307200,
+          "highMills": 1307200,
+          "lowMills": 1303330,
+          "closeMills": 1303990,
+          "volume": 62700
+        },
+        {
+          "at": "2026-07-21T14:00:00+08:00",
+          "openMills": 1303990,
+          "highMills": 1305850,
+          "lowMills": 1303000,
+          "closeMills": 1305850,
+          "volume": 58500
+        },
+        {
+          "at": "2026-07-21T14:05:00+08:00",
+          "openMills": 1305830,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305250,
+          "volume": 47000
+        },
+        {
+          "at": "2026-07-21T14:10:00+08:00",
+          "openMills": 1305990,
+          "highMills": 1307020,
+          "lowMills": 1304980,
+          "closeMills": 1305060,
+          "volume": 43424
+        },
+        {
+          "at": "2026-07-21T14:15:00+08:00",
+          "openMills": 1305040,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305150,
+          "volume": 60200
+        },
+        {
+          "at": "2026-07-21T14:20:00+08:00",
+          "openMills": 1304750,
+          "highMills": 1305600,
+          "lowMills": 1302350,
+          "closeMills": 1302860,
+          "volume": 79100
+        },
+        {
+          "at": "2026-07-21T14:25:00+08:00",
+          "openMills": 1302590,
+          "highMills": 1305990,
+          "lowMills": 1302590,
+          "closeMills": 1304900,
+          "volume": 53500
+        },
+        {
+          "at": "2026-07-21T14:30:00+08:00",
+          "openMills": 1305240,
+          "highMills": 1308000,
+          "lowMills": 1304020,
+          "closeMills": 1306000,
+          "volume": 81900
+        },
+        {
+          "at": "2026-07-21T14:35:00+08:00",
+          "openMills": 1306010,
+          "highMills": 1306990,
+          "lowMills": 1304010,
+          "closeMills": 1305000,
+          "volume": 109222
+        },
+        {
+          "at": "2026-07-21T14:40:00+08:00",
+          "openMills": 1305000,
+          "highMills": 1307500,
+          "lowMills": 1304580,
+          "closeMills": 1307490,
+          "volume": 106589
+        },
+        {
+          "at": "2026-07-21T14:45:00+08:00",
+          "openMills": 1306860,
+          "highMills": 1307490,
+          "lowMills": 1305390,
+          "closeMills": 1306200,
+          "volume": 96450
+        },
+        {
+          "at": "2026-07-21T14:50:00+08:00",
+          "openMills": 1306130,
+          "highMills": 1307500,
+          "lowMills": 1305020,
+          "closeMills": 1307000,
+          "volume": 126080
+        },
+        {
+          "at": "2026-07-21T14:55:00+08:00",
+          "openMills": 1307000,
+          "highMills": 1307800,
+          "lowMills": 1306050,
+          "closeMills": 1306760,
+          "volume": 114500
+        },
+        {
+          "at": "2026-07-21T15:00:00+08:00",
+          "openMills": 1306760,
+          "highMills": 1308000,
+          "lowMills": 1306750,
+          "closeMills": 1308000,
+          "volume": 104600
+        },
+        {
+          "at": "2026-07-22T09:35:00+08:00",
+          "openMills": 1300000,
+          "highMills": 1308000,
+          "lowMills": 1292000,
+          "closeMills": 1292500,
+          "volume": 542433
+        },
+        {
+          "at": "2026-07-22T09:40:00+08:00",
+          "openMills": 1292380,
+          "highMills": 1294920,
+          "lowMills": 1285010,
+          "closeMills": 1289430,
+          "volume": 556300
+        },
+        {
+          "at": "2026-07-22T09:45:00+08:00",
+          "openMills": 1289860,
+          "highMills": 1296000,
+          "lowMills": 1285050,
+          "closeMills": 1285480,
+          "volume": 474029
+        },
+        {
+          "at": "2026-07-22T09:50:00+08:00",
+          "openMills": 1285490,
+          "highMills": 1287240,
+          "lowMills": 1283240,
+          "closeMills": 1285230,
+          "volume": 398200
+        },
+        {
+          "at": "2026-07-22T09:55:00+08:00",
+          "openMills": 1285620,
+          "highMills": 1298000,
+          "lowMills": 1285240,
+          "closeMills": 1296100,
+          "volume": 210300
+        },
+        {
+          "at": "2026-07-22T10:00:00+08:00",
+          "openMills": 1296100,
+          "highMills": 1301000,
+          "lowMills": 1290210,
+          "closeMills": 1291560,
+          "volume": 238294
+        },
+        {
+          "at": "2026-07-22T10:05:00+08:00",
+          "openMills": 1292330,
+          "highMills": 1297000,
+          "lowMills": 1291000,
+          "closeMills": 1293770,
+          "volume": 160350
+        },
+        {
+          "at": "2026-07-22T10:10:00+08:00",
+          "openMills": 1293020,
+          "highMills": 1294660,
+          "lowMills": 1291000,
+          "closeMills": 1291110,
+          "volume": 106100
+        },
+        {
+          "at": "2026-07-22T10:15:00+08:00",
+          "openMills": 1291120,
+          "highMills": 1292550,
+          "lowMills": 1288000,
+          "closeMills": 1289280,
+          "volume": 136200
+        },
+        {
+          "at": "2026-07-22T10:20:00+08:00",
+          "openMills": 1288990,
+          "highMills": 1289370,
+          "lowMills": 1283660,
+          "closeMills": 1283660,
+          "volume": 256100
+        },
+        {
+          "at": "2026-07-22T10:25:00+08:00",
+          "openMills": 1283660,
+          "highMills": 1285000,
+          "lowMills": 1283500,
+          "closeMills": 1284000,
+          "volume": 164550
+        },
+        {
+          "at": "2026-07-22T10:30:00+08:00",
+          "openMills": 1283990,
+          "highMills": 1288070,
+          "lowMills": 1283720,
+          "closeMills": 1286050,
+          "volume": 110928
+        },
+        {
+          "at": "2026-07-22T10:35:00+08:00",
+          "openMills": 1286010,
+          "highMills": 1295000,
+          "lowMills": 1285910,
+          "closeMills": 1294000,
+          "volume": 107630
+        },
+        {
+          "at": "2026-07-22T10:40:00+08:00",
+          "openMills": 1293980,
+          "highMills": 1294890,
+          "lowMills": 1291000,
+          "closeMills": 1292430,
+          "volume": 95900
+        },
+        {
+          "at": "2026-07-22T10:45:00+08:00",
+          "openMills": 1292440,
+          "highMills": 1296660,
+          "lowMills": 1292330,
+          "closeMills": 1296040,
+          "volume": 102300
+        },
+        {
+          "at": "2026-07-22T10:50:00+08:00",
+          "openMills": 1296500,
+          "highMills": 1299900,
+          "lowMills": 1293180,
+          "closeMills": 1298000,
+          "volume": 139900
+        },
+        {
+          "at": "2026-07-22T10:55:00+08:00",
+          "openMills": 1297030,
+          "highMills": 1298090,
+          "lowMills": 1292460,
+          "closeMills": 1293660,
+          "volume": 69900
+        },
+        {
+          "at": "2026-07-22T11:00:00+08:00",
+          "openMills": 1294350,
+          "highMills": 1296100,
+          "lowMills": 1293990,
+          "closeMills": 1293990,
+          "volume": 53900
+        },
+        {
+          "at": "2026-07-22T11:05:00+08:00",
+          "openMills": 1293990,
+          "highMills": 1295090,
+          "lowMills": 1291000,
+          "closeMills": 1291800,
+          "volume": 49900
+        }
+      ]
+    },
+    "sample-session/sample-report-1-E2": {
+      "sessionId": "sample-session",
+      "version": 12,
+      "symbol": "600519",
+      "fillId": "sample-report-1-E2",
+      "decisionAt": "2026-07-22T13:25:00+08:00",
+      "anchorAt": "2026-07-22T13:30:00+08:00",
+      "bars": [
+        {
+          "at": "2026-07-21T09:35:00+08:00",
+          "openMills": 1338980,
+          "highMills": 1338980,
+          "lowMills": 1315310,
+          "closeMills": 1320000,
+          "volume": 709962
+        },
+        {
+          "at": "2026-07-21T09:40:00+08:00",
+          "openMills": 1320010,
+          "highMills": 1325000,
+          "lowMills": 1316100,
+          "closeMills": 1319250,
+          "volume": 284310
+        },
+        {
+          "at": "2026-07-21T09:45:00+08:00",
+          "openMills": 1319250,
+          "highMills": 1330680,
+          "lowMills": 1317890,
+          "closeMills": 1329990,
+          "volume": 301775
+        },
+        {
+          "at": "2026-07-21T09:50:00+08:00",
+          "openMills": 1330010,
+          "highMills": 1331950,
+          "lowMills": 1323280,
+          "closeMills": 1327470,
+          "volume": 182300
+        },
+        {
+          "at": "2026-07-21T09:55:00+08:00",
+          "openMills": 1328040,
+          "highMills": 1334980,
+          "lowMills": 1327540,
+          "closeMills": 1334810,
+          "volume": 225345
+        },
+        {
+          "at": "2026-07-21T10:00:00+08:00",
+          "openMills": 1334020,
+          "highMills": 1338800,
+          "lowMills": 1333020,
+          "closeMills": 1337600,
+          "volume": 254043
+        },
+        {
+          "at": "2026-07-21T10:05:00+08:00",
+          "openMills": 1337590,
+          "highMills": 1344440,
+          "lowMills": 1336870,
+          "closeMills": 1344040,
+          "volume": 432583
+        },
+        {
+          "at": "2026-07-21T10:10:00+08:00",
+          "openMills": 1344040,
+          "highMills": 1344110,
+          "lowMills": 1338010,
+          "closeMills": 1342420,
+          "volume": 200505
+        },
+        {
+          "at": "2026-07-21T10:15:00+08:00",
+          "openMills": 1342420,
+          "highMills": 1344700,
+          "lowMills": 1334950,
+          "closeMills": 1337620,
+          "volume": 213313
+        },
+        {
+          "at": "2026-07-21T10:20:00+08:00",
+          "openMills": 1337600,
+          "highMills": 1338490,
+          "lowMills": 1334010,
+          "closeMills": 1335690,
+          "volume": 143550
+        },
+        {
+          "at": "2026-07-21T10:25:00+08:00",
+          "openMills": 1335700,
+          "highMills": 1336880,
+          "lowMills": 1330900,
+          "closeMills": 1333850,
+          "volume": 132100
+        },
+        {
+          "at": "2026-07-21T10:30:00+08:00",
+          "openMills": 1333960,
+          "highMills": 1334750,
+          "lowMills": 1331030,
+          "closeMills": 1333880,
+          "volume": 87900
+        },
+        {
+          "at": "2026-07-21T10:35:00+08:00",
+          "openMills": 1333890,
+          "highMills": 1333950,
+          "lowMills": 1329290,
+          "closeMills": 1330800,
+          "volume": 155419
+        },
+        {
+          "at": "2026-07-21T10:40:00+08:00",
+          "openMills": 1331240,
+          "highMills": 1332980,
+          "lowMills": 1324950,
+          "closeMills": 1325040,
+          "volume": 170592
+        },
+        {
+          "at": "2026-07-21T10:45:00+08:00",
+          "openMills": 1325040,
+          "highMills": 1330940,
+          "lowMills": 1324800,
+          "closeMills": 1326980,
+          "volume": 118150
+        },
+        {
+          "at": "2026-07-21T10:50:00+08:00",
+          "openMills": 1326500,
+          "highMills": 1327440,
+          "lowMills": 1318500,
+          "closeMills": 1319310,
+          "volume": 168900
+        },
+        {
+          "at": "2026-07-21T10:55:00+08:00",
+          "openMills": 1319310,
+          "highMills": 1322600,
+          "lowMills": 1316240,
+          "closeMills": 1317050,
+          "volume": 213900
+        },
+        {
+          "at": "2026-07-21T11:00:00+08:00",
+          "openMills": 1317900,
+          "highMills": 1317960,
+          "lowMills": 1314110,
+          "closeMills": 1315870,
+          "volume": 220400
+        },
+        {
+          "at": "2026-07-21T11:05:00+08:00",
+          "openMills": 1315980,
+          "highMills": 1317800,
+          "lowMills": 1308130,
+          "closeMills": 1309100,
+          "volume": 222800
+        },
+        {
+          "at": "2026-07-21T11:10:00+08:00",
+          "openMills": 1309100,
+          "highMills": 1310610,
+          "lowMills": 1303600,
+          "closeMills": 1305320,
+          "volume": 281678
+        },
+        {
+          "at": "2026-07-21T11:15:00+08:00",
+          "openMills": 1305330,
+          "highMills": 1311790,
+          "lowMills": 1304530,
+          "closeMills": 1306610,
+          "volume": 239605
+        },
+        {
+          "at": "2026-07-21T11:20:00+08:00",
+          "openMills": 1306100,
+          "highMills": 1307790,
+          "lowMills": 1304200,
+          "closeMills": 1306330,
+          "volume": 156859
+        },
+        {
+          "at": "2026-07-21T11:25:00+08:00",
+          "openMills": 1306330,
+          "highMills": 1307580,
+          "lowMills": 1301980,
+          "closeMills": 1301980,
+          "volume": 250440
+        },
+        {
+          "at": "2026-07-21T11:30:00+08:00",
+          "openMills": 1302000,
+          "highMills": 1305000,
+          "lowMills": 1301680,
+          "closeMills": 1301690,
+          "volume": 151500
+        },
+        {
+          "at": "2026-07-21T13:05:00+08:00",
+          "openMills": 1301660,
+          "highMills": 1303650,
+          "lowMills": 1296870,
+          "closeMills": 1299800,
+          "volume": 315720
+        },
+        {
+          "at": "2026-07-21T13:10:00+08:00",
+          "openMills": 1299990,
+          "highMills": 1305000,
+          "lowMills": 1299500,
+          "closeMills": 1299690,
+          "volume": 148100
+        },
+        {
+          "at": "2026-07-21T13:15:00+08:00",
+          "openMills": 1299690,
+          "highMills": 1303250,
+          "lowMills": 1299000,
+          "closeMills": 1303250,
+          "volume": 110600
+        },
+        {
+          "at": "2026-07-21T13:20:00+08:00",
+          "openMills": 1303000,
+          "highMills": 1309500,
+          "lowMills": 1303000,
+          "closeMills": 1308000,
+          "volume": 117800
+        },
+        {
+          "at": "2026-07-21T13:25:00+08:00",
+          "openMills": 1308010,
+          "highMills": 1313000,
+          "lowMills": 1307560,
+          "closeMills": 1310000,
+          "volume": 111346
+        },
+        {
+          "at": "2026-07-21T13:30:00+08:00",
+          "openMills": 1310530,
+          "highMills": 1311970,
+          "lowMills": 1307500,
+          "closeMills": 1307930,
+          "volume": 51000
+        },
+        {
+          "at": "2026-07-21T13:35:00+08:00",
+          "openMills": 1307500,
+          "highMills": 1309090,
+          "lowMills": 1305030,
+          "closeMills": 1308800,
+          "volume": 54310
+        },
+        {
+          "at": "2026-07-21T13:40:00+08:00",
+          "openMills": 1308290,
+          "highMills": 1310700,
+          "lowMills": 1307510,
+          "closeMills": 1308820,
+          "volume": 52200
+        },
+        {
+          "at": "2026-07-21T13:45:00+08:00",
+          "openMills": 1308790,
+          "highMills": 1310370,
+          "lowMills": 1306080,
+          "closeMills": 1306750,
+          "volume": 54700
+        },
+        {
+          "at": "2026-07-21T13:50:00+08:00",
+          "openMills": 1306800,
+          "highMills": 1309670,
+          "lowMills": 1306110,
+          "closeMills": 1307290,
+          "volume": 37300
+        },
+        {
+          "at": "2026-07-21T13:55:00+08:00",
+          "openMills": 1307200,
+          "highMills": 1307200,
+          "lowMills": 1303330,
+          "closeMills": 1303990,
+          "volume": 62700
+        },
+        {
+          "at": "2026-07-21T14:00:00+08:00",
+          "openMills": 1303990,
+          "highMills": 1305850,
+          "lowMills": 1303000,
+          "closeMills": 1305850,
+          "volume": 58500
+        },
+        {
+          "at": "2026-07-21T14:05:00+08:00",
+          "openMills": 1305830,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305250,
+          "volume": 47000
+        },
+        {
+          "at": "2026-07-21T14:10:00+08:00",
+          "openMills": 1305990,
+          "highMills": 1307020,
+          "lowMills": 1304980,
+          "closeMills": 1305060,
+          "volume": 43424
+        },
+        {
+          "at": "2026-07-21T14:15:00+08:00",
+          "openMills": 1305040,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305150,
+          "volume": 60200
+        },
+        {
+          "at": "2026-07-21T14:20:00+08:00",
+          "openMills": 1304750,
+          "highMills": 1305600,
+          "lowMills": 1302350,
+          "closeMills": 1302860,
+          "volume": 79100
+        },
+        {
+          "at": "2026-07-21T14:25:00+08:00",
+          "openMills": 1302590,
+          "highMills": 1305990,
+          "lowMills": 1302590,
+          "closeMills": 1304900,
+          "volume": 53500
+        },
+        {
+          "at": "2026-07-21T14:30:00+08:00",
+          "openMills": 1305240,
+          "highMills": 1308000,
+          "lowMills": 1304020,
+          "closeMills": 1306000,
+          "volume": 81900
+        },
+        {
+          "at": "2026-07-21T14:35:00+08:00",
+          "openMills": 1306010,
+          "highMills": 1306990,
+          "lowMills": 1304010,
+          "closeMills": 1305000,
+          "volume": 109222
+        },
+        {
+          "at": "2026-07-21T14:40:00+08:00",
+          "openMills": 1305000,
+          "highMills": 1307500,
+          "lowMills": 1304580,
+          "closeMills": 1307490,
+          "volume": 106589
+        },
+        {
+          "at": "2026-07-21T14:45:00+08:00",
+          "openMills": 1306860,
+          "highMills": 1307490,
+          "lowMills": 1305390,
+          "closeMills": 1306200,
+          "volume": 96450
+        },
+        {
+          "at": "2026-07-21T14:50:00+08:00",
+          "openMills": 1306130,
+          "highMills": 1307500,
+          "lowMills": 1305020,
+          "closeMills": 1307000,
+          "volume": 126080
+        },
+        {
+          "at": "2026-07-21T14:55:00+08:00",
+          "openMills": 1307000,
+          "highMills": 1307800,
+          "lowMills": 1306050,
+          "closeMills": 1306760,
+          "volume": 114500
+        },
+        {
+          "at": "2026-07-21T15:00:00+08:00",
+          "openMills": 1306760,
+          "highMills": 1308000,
+          "lowMills": 1306750,
+          "closeMills": 1308000,
+          "volume": 104600
+        },
+        {
+          "at": "2026-07-22T09:35:00+08:00",
+          "openMills": 1300000,
+          "highMills": 1308000,
+          "lowMills": 1292000,
+          "closeMills": 1292500,
+          "volume": 542433
+        },
+        {
+          "at": "2026-07-22T09:40:00+08:00",
+          "openMills": 1292380,
+          "highMills": 1294920,
+          "lowMills": 1285010,
+          "closeMills": 1289430,
+          "volume": 556300
+        },
+        {
+          "at": "2026-07-22T09:45:00+08:00",
+          "openMills": 1289860,
+          "highMills": 1296000,
+          "lowMills": 1285050,
+          "closeMills": 1285480,
+          "volume": 474029
+        },
+        {
+          "at": "2026-07-22T09:50:00+08:00",
+          "openMills": 1285490,
+          "highMills": 1287240,
+          "lowMills": 1283240,
+          "closeMills": 1285230,
+          "volume": 398200
+        },
+        {
+          "at": "2026-07-22T09:55:00+08:00",
+          "openMills": 1285620,
+          "highMills": 1298000,
+          "lowMills": 1285240,
+          "closeMills": 1296100,
+          "volume": 210300
+        },
+        {
+          "at": "2026-07-22T10:00:00+08:00",
+          "openMills": 1296100,
+          "highMills": 1301000,
+          "lowMills": 1290210,
+          "closeMills": 1291560,
+          "volume": 238294
+        },
+        {
+          "at": "2026-07-22T10:05:00+08:00",
+          "openMills": 1292330,
+          "highMills": 1297000,
+          "lowMills": 1291000,
+          "closeMills": 1293770,
+          "volume": 160350
+        },
+        {
+          "at": "2026-07-22T10:10:00+08:00",
+          "openMills": 1293020,
+          "highMills": 1294660,
+          "lowMills": 1291000,
+          "closeMills": 1291110,
+          "volume": 106100
+        },
+        {
+          "at": "2026-07-22T10:15:00+08:00",
+          "openMills": 1291120,
+          "highMills": 1292550,
+          "lowMills": 1288000,
+          "closeMills": 1289280,
+          "volume": 136200
+        },
+        {
+          "at": "2026-07-22T10:20:00+08:00",
+          "openMills": 1288990,
+          "highMills": 1289370,
+          "lowMills": 1283660,
+          "closeMills": 1283660,
+          "volume": 256100
+        },
+        {
+          "at": "2026-07-22T10:25:00+08:00",
+          "openMills": 1283660,
+          "highMills": 1285000,
+          "lowMills": 1283500,
+          "closeMills": 1284000,
+          "volume": 164550
+        },
+        {
+          "at": "2026-07-22T10:30:00+08:00",
+          "openMills": 1283990,
+          "highMills": 1288070,
+          "lowMills": 1283720,
+          "closeMills": 1286050,
+          "volume": 110928
+        },
+        {
+          "at": "2026-07-22T10:35:00+08:00",
+          "openMills": 1286010,
+          "highMills": 1295000,
+          "lowMills": 1285910,
+          "closeMills": 1294000,
+          "volume": 107630
+        },
+        {
+          "at": "2026-07-22T10:40:00+08:00",
+          "openMills": 1293980,
+          "highMills": 1294890,
+          "lowMills": 1291000,
+          "closeMills": 1292430,
+          "volume": 95900
+        },
+        {
+          "at": "2026-07-22T10:45:00+08:00",
+          "openMills": 1292440,
+          "highMills": 1296660,
+          "lowMills": 1292330,
+          "closeMills": 1296040,
+          "volume": 102300
+        },
+        {
+          "at": "2026-07-22T10:50:00+08:00",
+          "openMills": 1296500,
+          "highMills": 1299900,
+          "lowMills": 1293180,
+          "closeMills": 1298000,
+          "volume": 139900
+        },
+        {
+          "at": "2026-07-22T10:55:00+08:00",
+          "openMills": 1297030,
+          "highMills": 1298090,
+          "lowMills": 1292460,
+          "closeMills": 1293660,
+          "volume": 69900
+        },
+        {
+          "at": "2026-07-22T11:00:00+08:00",
+          "openMills": 1294350,
+          "highMills": 1296100,
+          "lowMills": 1293990,
+          "closeMills": 1293990,
+          "volume": 53900
+        },
+        {
+          "at": "2026-07-22T11:05:00+08:00",
+          "openMills": 1293990,
+          "highMills": 1295090,
+          "lowMills": 1291000,
+          "closeMills": 1291800,
+          "volume": 49900
+        },
+        {
+          "at": "2026-07-22T11:10:00+08:00",
+          "openMills": 1292750,
+          "highMills": 1294080,
+          "lowMills": 1291000,
+          "closeMills": 1291220,
+          "volume": 61700
+        },
+        {
+          "at": "2026-07-22T11:15:00+08:00",
+          "openMills": 1291980,
+          "highMills": 1292090,
+          "lowMills": 1284110,
+          "closeMills": 1286360,
+          "volume": 108600
+        },
+        {
+          "at": "2026-07-22T11:20:00+08:00",
+          "openMills": 1285010,
+          "highMills": 1288010,
+          "lowMills": 1284230,
+          "closeMills": 1286580,
+          "volume": 71500
+        },
+        {
+          "at": "2026-07-22T11:25:00+08:00",
+          "openMills": 1286580,
+          "highMills": 1289980,
+          "lowMills": 1285610,
+          "closeMills": 1289000,
+          "volume": 51000
+        },
+        {
+          "at": "2026-07-22T11:30:00+08:00",
+          "openMills": 1288120,
+          "highMills": 1290100,
+          "lowMills": 1286660,
+          "closeMills": 1287130,
+          "volume": 74700
+        },
+        {
+          "at": "2026-07-22T13:05:00+08:00",
+          "openMills": 1287060,
+          "highMills": 1289800,
+          "lowMills": 1285030,
+          "closeMills": 1288000,
+          "volume": 98417
+        },
+        {
+          "at": "2026-07-22T13:10:00+08:00",
+          "openMills": 1289620,
+          "highMills": 1289620,
+          "lowMills": 1286530,
+          "closeMills": 1287790,
+          "volume": 40346
+        },
+        {
+          "at": "2026-07-22T13:15:00+08:00",
+          "openMills": 1287790,
+          "highMills": 1290880,
+          "lowMills": 1286830,
+          "closeMills": 1289560,
+          "volume": 38800
+        },
+        {
+          "at": "2026-07-22T13:20:00+08:00",
+          "openMills": 1290070,
+          "highMills": 1293870,
+          "lowMills": 1289140,
+          "closeMills": 1291520,
+          "volume": 60600
+        },
+        {
+          "at": "2026-07-22T13:25:00+08:00",
+          "openMills": 1291560,
+          "highMills": 1299500,
+          "lowMills": 1291560,
+          "closeMills": 1299490,
+          "volume": 110143
+        },
+        {
+          "at": "2026-07-22T13:30:00+08:00",
+          "openMills": 1299500,
+          "highMills": 1303000,
+          "lowMills": 1298140,
+          "closeMills": 1298970,
+          "volume": 151330
+        }
+      ]
+    },
+    "batch-session/batch-report-1-E1": {
+      "sessionId": "batch-session",
+      "version": 6,
+      "symbol": "600519",
+      "fillId": "batch-report-1-E1",
+      "decisionAt": "2026-07-22T11:00:00+08:00",
+      "anchorAt": "2026-07-22T11:05:00+08:00",
+      "bars": [
+        {
+          "at": "2026-07-21T09:35:00+08:00",
+          "openMills": 1338980,
+          "highMills": 1338980,
+          "lowMills": 1315310,
+          "closeMills": 1320000,
+          "volume": 709962
+        },
+        {
+          "at": "2026-07-21T09:40:00+08:00",
+          "openMills": 1320010,
+          "highMills": 1325000,
+          "lowMills": 1316100,
+          "closeMills": 1319250,
+          "volume": 284310
+        },
+        {
+          "at": "2026-07-21T09:45:00+08:00",
+          "openMills": 1319250,
+          "highMills": 1330680,
+          "lowMills": 1317890,
+          "closeMills": 1329990,
+          "volume": 301775
+        },
+        {
+          "at": "2026-07-21T09:50:00+08:00",
+          "openMills": 1330010,
+          "highMills": 1331950,
+          "lowMills": 1323280,
+          "closeMills": 1327470,
+          "volume": 182300
+        },
+        {
+          "at": "2026-07-21T09:55:00+08:00",
+          "openMills": 1328040,
+          "highMills": 1334980,
+          "lowMills": 1327540,
+          "closeMills": 1334810,
+          "volume": 225345
+        },
+        {
+          "at": "2026-07-21T10:00:00+08:00",
+          "openMills": 1334020,
+          "highMills": 1338800,
+          "lowMills": 1333020,
+          "closeMills": 1337600,
+          "volume": 254043
+        },
+        {
+          "at": "2026-07-21T10:05:00+08:00",
+          "openMills": 1337590,
+          "highMills": 1344440,
+          "lowMills": 1336870,
+          "closeMills": 1344040,
+          "volume": 432583
+        },
+        {
+          "at": "2026-07-21T10:10:00+08:00",
+          "openMills": 1344040,
+          "highMills": 1344110,
+          "lowMills": 1338010,
+          "closeMills": 1342420,
+          "volume": 200505
+        },
+        {
+          "at": "2026-07-21T10:15:00+08:00",
+          "openMills": 1342420,
+          "highMills": 1344700,
+          "lowMills": 1334950,
+          "closeMills": 1337620,
+          "volume": 213313
+        },
+        {
+          "at": "2026-07-21T10:20:00+08:00",
+          "openMills": 1337600,
+          "highMills": 1338490,
+          "lowMills": 1334010,
+          "closeMills": 1335690,
+          "volume": 143550
+        },
+        {
+          "at": "2026-07-21T10:25:00+08:00",
+          "openMills": 1335700,
+          "highMills": 1336880,
+          "lowMills": 1330900,
+          "closeMills": 1333850,
+          "volume": 132100
+        },
+        {
+          "at": "2026-07-21T10:30:00+08:00",
+          "openMills": 1333960,
+          "highMills": 1334750,
+          "lowMills": 1331030,
+          "closeMills": 1333880,
+          "volume": 87900
+        },
+        {
+          "at": "2026-07-21T10:35:00+08:00",
+          "openMills": 1333890,
+          "highMills": 1333950,
+          "lowMills": 1329290,
+          "closeMills": 1330800,
+          "volume": 155419
+        },
+        {
+          "at": "2026-07-21T10:40:00+08:00",
+          "openMills": 1331240,
+          "highMills": 1332980,
+          "lowMills": 1324950,
+          "closeMills": 1325040,
+          "volume": 170592
+        },
+        {
+          "at": "2026-07-21T10:45:00+08:00",
+          "openMills": 1325040,
+          "highMills": 1330940,
+          "lowMills": 1324800,
+          "closeMills": 1326980,
+          "volume": 118150
+        },
+        {
+          "at": "2026-07-21T10:50:00+08:00",
+          "openMills": 1326500,
+          "highMills": 1327440,
+          "lowMills": 1318500,
+          "closeMills": 1319310,
+          "volume": 168900
+        },
+        {
+          "at": "2026-07-21T10:55:00+08:00",
+          "openMills": 1319310,
+          "highMills": 1322600,
+          "lowMills": 1316240,
+          "closeMills": 1317050,
+          "volume": 213900
+        },
+        {
+          "at": "2026-07-21T11:00:00+08:00",
+          "openMills": 1317900,
+          "highMills": 1317960,
+          "lowMills": 1314110,
+          "closeMills": 1315870,
+          "volume": 220400
+        },
+        {
+          "at": "2026-07-21T11:05:00+08:00",
+          "openMills": 1315980,
+          "highMills": 1317800,
+          "lowMills": 1308130,
+          "closeMills": 1309100,
+          "volume": 222800
+        },
+        {
+          "at": "2026-07-21T11:10:00+08:00",
+          "openMills": 1309100,
+          "highMills": 1310610,
+          "lowMills": 1303600,
+          "closeMills": 1305320,
+          "volume": 281678
+        },
+        {
+          "at": "2026-07-21T11:15:00+08:00",
+          "openMills": 1305330,
+          "highMills": 1311790,
+          "lowMills": 1304530,
+          "closeMills": 1306610,
+          "volume": 239605
+        },
+        {
+          "at": "2026-07-21T11:20:00+08:00",
+          "openMills": 1306100,
+          "highMills": 1307790,
+          "lowMills": 1304200,
+          "closeMills": 1306330,
+          "volume": 156859
+        },
+        {
+          "at": "2026-07-21T11:25:00+08:00",
+          "openMills": 1306330,
+          "highMills": 1307580,
+          "lowMills": 1301980,
+          "closeMills": 1301980,
+          "volume": 250440
+        },
+        {
+          "at": "2026-07-21T11:30:00+08:00",
+          "openMills": 1302000,
+          "highMills": 1305000,
+          "lowMills": 1301680,
+          "closeMills": 1301690,
+          "volume": 151500
+        },
+        {
+          "at": "2026-07-21T13:05:00+08:00",
+          "openMills": 1301660,
+          "highMills": 1303650,
+          "lowMills": 1296870,
+          "closeMills": 1299800,
+          "volume": 315720
+        },
+        {
+          "at": "2026-07-21T13:10:00+08:00",
+          "openMills": 1299990,
+          "highMills": 1305000,
+          "lowMills": 1299500,
+          "closeMills": 1299690,
+          "volume": 148100
+        },
+        {
+          "at": "2026-07-21T13:15:00+08:00",
+          "openMills": 1299690,
+          "highMills": 1303250,
+          "lowMills": 1299000,
+          "closeMills": 1303250,
+          "volume": 110600
+        },
+        {
+          "at": "2026-07-21T13:20:00+08:00",
+          "openMills": 1303000,
+          "highMills": 1309500,
+          "lowMills": 1303000,
+          "closeMills": 1308000,
+          "volume": 117800
+        },
+        {
+          "at": "2026-07-21T13:25:00+08:00",
+          "openMills": 1308010,
+          "highMills": 1313000,
+          "lowMills": 1307560,
+          "closeMills": 1310000,
+          "volume": 111346
+        },
+        {
+          "at": "2026-07-21T13:30:00+08:00",
+          "openMills": 1310530,
+          "highMills": 1311970,
+          "lowMills": 1307500,
+          "closeMills": 1307930,
+          "volume": 51000
+        },
+        {
+          "at": "2026-07-21T13:35:00+08:00",
+          "openMills": 1307500,
+          "highMills": 1309090,
+          "lowMills": 1305030,
+          "closeMills": 1308800,
+          "volume": 54310
+        },
+        {
+          "at": "2026-07-21T13:40:00+08:00",
+          "openMills": 1308290,
+          "highMills": 1310700,
+          "lowMills": 1307510,
+          "closeMills": 1308820,
+          "volume": 52200
+        },
+        {
+          "at": "2026-07-21T13:45:00+08:00",
+          "openMills": 1308790,
+          "highMills": 1310370,
+          "lowMills": 1306080,
+          "closeMills": 1306750,
+          "volume": 54700
+        },
+        {
+          "at": "2026-07-21T13:50:00+08:00",
+          "openMills": 1306800,
+          "highMills": 1309670,
+          "lowMills": 1306110,
+          "closeMills": 1307290,
+          "volume": 37300
+        },
+        {
+          "at": "2026-07-21T13:55:00+08:00",
+          "openMills": 1307200,
+          "highMills": 1307200,
+          "lowMills": 1303330,
+          "closeMills": 1303990,
+          "volume": 62700
+        },
+        {
+          "at": "2026-07-21T14:00:00+08:00",
+          "openMills": 1303990,
+          "highMills": 1305850,
+          "lowMills": 1303000,
+          "closeMills": 1305850,
+          "volume": 58500
+        },
+        {
+          "at": "2026-07-21T14:05:00+08:00",
+          "openMills": 1305830,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305250,
+          "volume": 47000
+        },
+        {
+          "at": "2026-07-21T14:10:00+08:00",
+          "openMills": 1305990,
+          "highMills": 1307020,
+          "lowMills": 1304980,
+          "closeMills": 1305060,
+          "volume": 43424
+        },
+        {
+          "at": "2026-07-21T14:15:00+08:00",
+          "openMills": 1305040,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305150,
+          "volume": 60200
+        },
+        {
+          "at": "2026-07-21T14:20:00+08:00",
+          "openMills": 1304750,
+          "highMills": 1305600,
+          "lowMills": 1302350,
+          "closeMills": 1302860,
+          "volume": 79100
+        },
+        {
+          "at": "2026-07-21T14:25:00+08:00",
+          "openMills": 1302590,
+          "highMills": 1305990,
+          "lowMills": 1302590,
+          "closeMills": 1304900,
+          "volume": 53500
+        },
+        {
+          "at": "2026-07-21T14:30:00+08:00",
+          "openMills": 1305240,
+          "highMills": 1308000,
+          "lowMills": 1304020,
+          "closeMills": 1306000,
+          "volume": 81900
+        },
+        {
+          "at": "2026-07-21T14:35:00+08:00",
+          "openMills": 1306010,
+          "highMills": 1306990,
+          "lowMills": 1304010,
+          "closeMills": 1305000,
+          "volume": 109222
+        },
+        {
+          "at": "2026-07-21T14:40:00+08:00",
+          "openMills": 1305000,
+          "highMills": 1307500,
+          "lowMills": 1304580,
+          "closeMills": 1307490,
+          "volume": 106589
+        },
+        {
+          "at": "2026-07-21T14:45:00+08:00",
+          "openMills": 1306860,
+          "highMills": 1307490,
+          "lowMills": 1305390,
+          "closeMills": 1306200,
+          "volume": 96450
+        },
+        {
+          "at": "2026-07-21T14:50:00+08:00",
+          "openMills": 1306130,
+          "highMills": 1307500,
+          "lowMills": 1305020,
+          "closeMills": 1307000,
+          "volume": 126080
+        },
+        {
+          "at": "2026-07-21T14:55:00+08:00",
+          "openMills": 1307000,
+          "highMills": 1307800,
+          "lowMills": 1306050,
+          "closeMills": 1306760,
+          "volume": 114500
+        },
+        {
+          "at": "2026-07-21T15:00:00+08:00",
+          "openMills": 1306760,
+          "highMills": 1308000,
+          "lowMills": 1306750,
+          "closeMills": 1308000,
+          "volume": 104600
+        },
+        {
+          "at": "2026-07-22T09:35:00+08:00",
+          "openMills": 1300000,
+          "highMills": 1308000,
+          "lowMills": 1292000,
+          "closeMills": 1292500,
+          "volume": 542433
+        },
+        {
+          "at": "2026-07-22T09:40:00+08:00",
+          "openMills": 1292380,
+          "highMills": 1294920,
+          "lowMills": 1285010,
+          "closeMills": 1289430,
+          "volume": 556300
+        },
+        {
+          "at": "2026-07-22T09:45:00+08:00",
+          "openMills": 1289860,
+          "highMills": 1296000,
+          "lowMills": 1285050,
+          "closeMills": 1285480,
+          "volume": 474029
+        },
+        {
+          "at": "2026-07-22T09:50:00+08:00",
+          "openMills": 1285490,
+          "highMills": 1287240,
+          "lowMills": 1283240,
+          "closeMills": 1285230,
+          "volume": 398200
+        },
+        {
+          "at": "2026-07-22T09:55:00+08:00",
+          "openMills": 1285620,
+          "highMills": 1298000,
+          "lowMills": 1285240,
+          "closeMills": 1296100,
+          "volume": 210300
+        },
+        {
+          "at": "2026-07-22T10:00:00+08:00",
+          "openMills": 1296100,
+          "highMills": 1301000,
+          "lowMills": 1290210,
+          "closeMills": 1291560,
+          "volume": 238294
+        },
+        {
+          "at": "2026-07-22T10:05:00+08:00",
+          "openMills": 1292330,
+          "highMills": 1297000,
+          "lowMills": 1291000,
+          "closeMills": 1293770,
+          "volume": 160350
+        },
+        {
+          "at": "2026-07-22T10:10:00+08:00",
+          "openMills": 1293020,
+          "highMills": 1294660,
+          "lowMills": 1291000,
+          "closeMills": 1291110,
+          "volume": 106100
+        },
+        {
+          "at": "2026-07-22T10:15:00+08:00",
+          "openMills": 1291120,
+          "highMills": 1292550,
+          "lowMills": 1288000,
+          "closeMills": 1289280,
+          "volume": 136200
+        },
+        {
+          "at": "2026-07-22T10:20:00+08:00",
+          "openMills": 1288990,
+          "highMills": 1289370,
+          "lowMills": 1283660,
+          "closeMills": 1283660,
+          "volume": 256100
+        },
+        {
+          "at": "2026-07-22T10:25:00+08:00",
+          "openMills": 1283660,
+          "highMills": 1285000,
+          "lowMills": 1283500,
+          "closeMills": 1284000,
+          "volume": 164550
+        },
+        {
+          "at": "2026-07-22T10:30:00+08:00",
+          "openMills": 1283990,
+          "highMills": 1288070,
+          "lowMills": 1283720,
+          "closeMills": 1286050,
+          "volume": 110928
+        },
+        {
+          "at": "2026-07-22T10:35:00+08:00",
+          "openMills": 1286010,
+          "highMills": 1295000,
+          "lowMills": 1285910,
+          "closeMills": 1294000,
+          "volume": 107630
+        },
+        {
+          "at": "2026-07-22T10:40:00+08:00",
+          "openMills": 1293980,
+          "highMills": 1294890,
+          "lowMills": 1291000,
+          "closeMills": 1292430,
+          "volume": 95900
+        },
+        {
+          "at": "2026-07-22T10:45:00+08:00",
+          "openMills": 1292440,
+          "highMills": 1296660,
+          "lowMills": 1292330,
+          "closeMills": 1296040,
+          "volume": 102300
+        },
+        {
+          "at": "2026-07-22T10:50:00+08:00",
+          "openMills": 1296500,
+          "highMills": 1299900,
+          "lowMills": 1293180,
+          "closeMills": 1298000,
+          "volume": 139900
+        },
+        {
+          "at": "2026-07-22T10:55:00+08:00",
+          "openMills": 1297030,
+          "highMills": 1298090,
+          "lowMills": 1292460,
+          "closeMills": 1293660,
+          "volume": 69900
+        },
+        {
+          "at": "2026-07-22T11:00:00+08:00",
+          "openMills": 1294350,
+          "highMills": 1296100,
+          "lowMills": 1293990,
+          "closeMills": 1293990,
+          "volume": 53900
+        },
+        {
+          "at": "2026-07-22T11:05:00+08:00",
+          "openMills": 1293990,
+          "highMills": 1295090,
+          "lowMills": 1291000,
+          "closeMills": 1291800,
+          "volume": 49900
+        }
+      ]
+    },
+    "batch-session/batch-report-1-E2": {
+      "sessionId": "batch-session",
+      "version": 6,
+      "symbol": "600519",
+      "fillId": "batch-report-1-E2",
+      "decisionAt": "2026-07-22T11:10:00+08:00",
+      "anchorAt": "2026-07-22T11:15:00+08:00",
+      "bars": [
+        {
+          "at": "2026-07-21T09:35:00+08:00",
+          "openMills": 1338980,
+          "highMills": 1338980,
+          "lowMills": 1315310,
+          "closeMills": 1320000,
+          "volume": 709962
+        },
+        {
+          "at": "2026-07-21T09:40:00+08:00",
+          "openMills": 1320010,
+          "highMills": 1325000,
+          "lowMills": 1316100,
+          "closeMills": 1319250,
+          "volume": 284310
+        },
+        {
+          "at": "2026-07-21T09:45:00+08:00",
+          "openMills": 1319250,
+          "highMills": 1330680,
+          "lowMills": 1317890,
+          "closeMills": 1329990,
+          "volume": 301775
+        },
+        {
+          "at": "2026-07-21T09:50:00+08:00",
+          "openMills": 1330010,
+          "highMills": 1331950,
+          "lowMills": 1323280,
+          "closeMills": 1327470,
+          "volume": 182300
+        },
+        {
+          "at": "2026-07-21T09:55:00+08:00",
+          "openMills": 1328040,
+          "highMills": 1334980,
+          "lowMills": 1327540,
+          "closeMills": 1334810,
+          "volume": 225345
+        },
+        {
+          "at": "2026-07-21T10:00:00+08:00",
+          "openMills": 1334020,
+          "highMills": 1338800,
+          "lowMills": 1333020,
+          "closeMills": 1337600,
+          "volume": 254043
+        },
+        {
+          "at": "2026-07-21T10:05:00+08:00",
+          "openMills": 1337590,
+          "highMills": 1344440,
+          "lowMills": 1336870,
+          "closeMills": 1344040,
+          "volume": 432583
+        },
+        {
+          "at": "2026-07-21T10:10:00+08:00",
+          "openMills": 1344040,
+          "highMills": 1344110,
+          "lowMills": 1338010,
+          "closeMills": 1342420,
+          "volume": 200505
+        },
+        {
+          "at": "2026-07-21T10:15:00+08:00",
+          "openMills": 1342420,
+          "highMills": 1344700,
+          "lowMills": 1334950,
+          "closeMills": 1337620,
+          "volume": 213313
+        },
+        {
+          "at": "2026-07-21T10:20:00+08:00",
+          "openMills": 1337600,
+          "highMills": 1338490,
+          "lowMills": 1334010,
+          "closeMills": 1335690,
+          "volume": 143550
+        },
+        {
+          "at": "2026-07-21T10:25:00+08:00",
+          "openMills": 1335700,
+          "highMills": 1336880,
+          "lowMills": 1330900,
+          "closeMills": 1333850,
+          "volume": 132100
+        },
+        {
+          "at": "2026-07-21T10:30:00+08:00",
+          "openMills": 1333960,
+          "highMills": 1334750,
+          "lowMills": 1331030,
+          "closeMills": 1333880,
+          "volume": 87900
+        },
+        {
+          "at": "2026-07-21T10:35:00+08:00",
+          "openMills": 1333890,
+          "highMills": 1333950,
+          "lowMills": 1329290,
+          "closeMills": 1330800,
+          "volume": 155419
+        },
+        {
+          "at": "2026-07-21T10:40:00+08:00",
+          "openMills": 1331240,
+          "highMills": 1332980,
+          "lowMills": 1324950,
+          "closeMills": 1325040,
+          "volume": 170592
+        },
+        {
+          "at": "2026-07-21T10:45:00+08:00",
+          "openMills": 1325040,
+          "highMills": 1330940,
+          "lowMills": 1324800,
+          "closeMills": 1326980,
+          "volume": 118150
+        },
+        {
+          "at": "2026-07-21T10:50:00+08:00",
+          "openMills": 1326500,
+          "highMills": 1327440,
+          "lowMills": 1318500,
+          "closeMills": 1319310,
+          "volume": 168900
+        },
+        {
+          "at": "2026-07-21T10:55:00+08:00",
+          "openMills": 1319310,
+          "highMills": 1322600,
+          "lowMills": 1316240,
+          "closeMills": 1317050,
+          "volume": 213900
+        },
+        {
+          "at": "2026-07-21T11:00:00+08:00",
+          "openMills": 1317900,
+          "highMills": 1317960,
+          "lowMills": 1314110,
+          "closeMills": 1315870,
+          "volume": 220400
+        },
+        {
+          "at": "2026-07-21T11:05:00+08:00",
+          "openMills": 1315980,
+          "highMills": 1317800,
+          "lowMills": 1308130,
+          "closeMills": 1309100,
+          "volume": 222800
+        },
+        {
+          "at": "2026-07-21T11:10:00+08:00",
+          "openMills": 1309100,
+          "highMills": 1310610,
+          "lowMills": 1303600,
+          "closeMills": 1305320,
+          "volume": 281678
+        },
+        {
+          "at": "2026-07-21T11:15:00+08:00",
+          "openMills": 1305330,
+          "highMills": 1311790,
+          "lowMills": 1304530,
+          "closeMills": 1306610,
+          "volume": 239605
+        },
+        {
+          "at": "2026-07-21T11:20:00+08:00",
+          "openMills": 1306100,
+          "highMills": 1307790,
+          "lowMills": 1304200,
+          "closeMills": 1306330,
+          "volume": 156859
+        },
+        {
+          "at": "2026-07-21T11:25:00+08:00",
+          "openMills": 1306330,
+          "highMills": 1307580,
+          "lowMills": 1301980,
+          "closeMills": 1301980,
+          "volume": 250440
+        },
+        {
+          "at": "2026-07-21T11:30:00+08:00",
+          "openMills": 1302000,
+          "highMills": 1305000,
+          "lowMills": 1301680,
+          "closeMills": 1301690,
+          "volume": 151500
+        },
+        {
+          "at": "2026-07-21T13:05:00+08:00",
+          "openMills": 1301660,
+          "highMills": 1303650,
+          "lowMills": 1296870,
+          "closeMills": 1299800,
+          "volume": 315720
+        },
+        {
+          "at": "2026-07-21T13:10:00+08:00",
+          "openMills": 1299990,
+          "highMills": 1305000,
+          "lowMills": 1299500,
+          "closeMills": 1299690,
+          "volume": 148100
+        },
+        {
+          "at": "2026-07-21T13:15:00+08:00",
+          "openMills": 1299690,
+          "highMills": 1303250,
+          "lowMills": 1299000,
+          "closeMills": 1303250,
+          "volume": 110600
+        },
+        {
+          "at": "2026-07-21T13:20:00+08:00",
+          "openMills": 1303000,
+          "highMills": 1309500,
+          "lowMills": 1303000,
+          "closeMills": 1308000,
+          "volume": 117800
+        },
+        {
+          "at": "2026-07-21T13:25:00+08:00",
+          "openMills": 1308010,
+          "highMills": 1313000,
+          "lowMills": 1307560,
+          "closeMills": 1310000,
+          "volume": 111346
+        },
+        {
+          "at": "2026-07-21T13:30:00+08:00",
+          "openMills": 1310530,
+          "highMills": 1311970,
+          "lowMills": 1307500,
+          "closeMills": 1307930,
+          "volume": 51000
+        },
+        {
+          "at": "2026-07-21T13:35:00+08:00",
+          "openMills": 1307500,
+          "highMills": 1309090,
+          "lowMills": 1305030,
+          "closeMills": 1308800,
+          "volume": 54310
+        },
+        {
+          "at": "2026-07-21T13:40:00+08:00",
+          "openMills": 1308290,
+          "highMills": 1310700,
+          "lowMills": 1307510,
+          "closeMills": 1308820,
+          "volume": 52200
+        },
+        {
+          "at": "2026-07-21T13:45:00+08:00",
+          "openMills": 1308790,
+          "highMills": 1310370,
+          "lowMills": 1306080,
+          "closeMills": 1306750,
+          "volume": 54700
+        },
+        {
+          "at": "2026-07-21T13:50:00+08:00",
+          "openMills": 1306800,
+          "highMills": 1309670,
+          "lowMills": 1306110,
+          "closeMills": 1307290,
+          "volume": 37300
+        },
+        {
+          "at": "2026-07-21T13:55:00+08:00",
+          "openMills": 1307200,
+          "highMills": 1307200,
+          "lowMills": 1303330,
+          "closeMills": 1303990,
+          "volume": 62700
+        },
+        {
+          "at": "2026-07-21T14:00:00+08:00",
+          "openMills": 1303990,
+          "highMills": 1305850,
+          "lowMills": 1303000,
+          "closeMills": 1305850,
+          "volume": 58500
+        },
+        {
+          "at": "2026-07-21T14:05:00+08:00",
+          "openMills": 1305830,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305250,
+          "volume": 47000
+        },
+        {
+          "at": "2026-07-21T14:10:00+08:00",
+          "openMills": 1305990,
+          "highMills": 1307020,
+          "lowMills": 1304980,
+          "closeMills": 1305060,
+          "volume": 43424
+        },
+        {
+          "at": "2026-07-21T14:15:00+08:00",
+          "openMills": 1305040,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305150,
+          "volume": 60200
+        },
+        {
+          "at": "2026-07-21T14:20:00+08:00",
+          "openMills": 1304750,
+          "highMills": 1305600,
+          "lowMills": 1302350,
+          "closeMills": 1302860,
+          "volume": 79100
+        },
+        {
+          "at": "2026-07-21T14:25:00+08:00",
+          "openMills": 1302590,
+          "highMills": 1305990,
+          "lowMills": 1302590,
+          "closeMills": 1304900,
+          "volume": 53500
+        },
+        {
+          "at": "2026-07-21T14:30:00+08:00",
+          "openMills": 1305240,
+          "highMills": 1308000,
+          "lowMills": 1304020,
+          "closeMills": 1306000,
+          "volume": 81900
+        },
+        {
+          "at": "2026-07-21T14:35:00+08:00",
+          "openMills": 1306010,
+          "highMills": 1306990,
+          "lowMills": 1304010,
+          "closeMills": 1305000,
+          "volume": 109222
+        },
+        {
+          "at": "2026-07-21T14:40:00+08:00",
+          "openMills": 1305000,
+          "highMills": 1307500,
+          "lowMills": 1304580,
+          "closeMills": 1307490,
+          "volume": 106589
+        },
+        {
+          "at": "2026-07-21T14:45:00+08:00",
+          "openMills": 1306860,
+          "highMills": 1307490,
+          "lowMills": 1305390,
+          "closeMills": 1306200,
+          "volume": 96450
+        },
+        {
+          "at": "2026-07-21T14:50:00+08:00",
+          "openMills": 1306130,
+          "highMills": 1307500,
+          "lowMills": 1305020,
+          "closeMills": 1307000,
+          "volume": 126080
+        },
+        {
+          "at": "2026-07-21T14:55:00+08:00",
+          "openMills": 1307000,
+          "highMills": 1307800,
+          "lowMills": 1306050,
+          "closeMills": 1306760,
+          "volume": 114500
+        },
+        {
+          "at": "2026-07-21T15:00:00+08:00",
+          "openMills": 1306760,
+          "highMills": 1308000,
+          "lowMills": 1306750,
+          "closeMills": 1308000,
+          "volume": 104600
+        },
+        {
+          "at": "2026-07-22T09:35:00+08:00",
+          "openMills": 1300000,
+          "highMills": 1308000,
+          "lowMills": 1292000,
+          "closeMills": 1292500,
+          "volume": 542433
+        },
+        {
+          "at": "2026-07-22T09:40:00+08:00",
+          "openMills": 1292380,
+          "highMills": 1294920,
+          "lowMills": 1285010,
+          "closeMills": 1289430,
+          "volume": 556300
+        },
+        {
+          "at": "2026-07-22T09:45:00+08:00",
+          "openMills": 1289860,
+          "highMills": 1296000,
+          "lowMills": 1285050,
+          "closeMills": 1285480,
+          "volume": 474029
+        },
+        {
+          "at": "2026-07-22T09:50:00+08:00",
+          "openMills": 1285490,
+          "highMills": 1287240,
+          "lowMills": 1283240,
+          "closeMills": 1285230,
+          "volume": 398200
+        },
+        {
+          "at": "2026-07-22T09:55:00+08:00",
+          "openMills": 1285620,
+          "highMills": 1298000,
+          "lowMills": 1285240,
+          "closeMills": 1296100,
+          "volume": 210300
+        },
+        {
+          "at": "2026-07-22T10:00:00+08:00",
+          "openMills": 1296100,
+          "highMills": 1301000,
+          "lowMills": 1290210,
+          "closeMills": 1291560,
+          "volume": 238294
+        },
+        {
+          "at": "2026-07-22T10:05:00+08:00",
+          "openMills": 1292330,
+          "highMills": 1297000,
+          "lowMills": 1291000,
+          "closeMills": 1293770,
+          "volume": 160350
+        },
+        {
+          "at": "2026-07-22T10:10:00+08:00",
+          "openMills": 1293020,
+          "highMills": 1294660,
+          "lowMills": 1291000,
+          "closeMills": 1291110,
+          "volume": 106100
+        },
+        {
+          "at": "2026-07-22T10:15:00+08:00",
+          "openMills": 1291120,
+          "highMills": 1292550,
+          "lowMills": 1288000,
+          "closeMills": 1289280,
+          "volume": 136200
+        },
+        {
+          "at": "2026-07-22T10:20:00+08:00",
+          "openMills": 1288990,
+          "highMills": 1289370,
+          "lowMills": 1283660,
+          "closeMills": 1283660,
+          "volume": 256100
+        },
+        {
+          "at": "2026-07-22T10:25:00+08:00",
+          "openMills": 1283660,
+          "highMills": 1285000,
+          "lowMills": 1283500,
+          "closeMills": 1284000,
+          "volume": 164550
+        },
+        {
+          "at": "2026-07-22T10:30:00+08:00",
+          "openMills": 1283990,
+          "highMills": 1288070,
+          "lowMills": 1283720,
+          "closeMills": 1286050,
+          "volume": 110928
+        },
+        {
+          "at": "2026-07-22T10:35:00+08:00",
+          "openMills": 1286010,
+          "highMills": 1295000,
+          "lowMills": 1285910,
+          "closeMills": 1294000,
+          "volume": 107630
+        },
+        {
+          "at": "2026-07-22T10:40:00+08:00",
+          "openMills": 1293980,
+          "highMills": 1294890,
+          "lowMills": 1291000,
+          "closeMills": 1292430,
+          "volume": 95900
+        },
+        {
+          "at": "2026-07-22T10:45:00+08:00",
+          "openMills": 1292440,
+          "highMills": 1296660,
+          "lowMills": 1292330,
+          "closeMills": 1296040,
+          "volume": 102300
+        },
+        {
+          "at": "2026-07-22T10:50:00+08:00",
+          "openMills": 1296500,
+          "highMills": 1299900,
+          "lowMills": 1293180,
+          "closeMills": 1298000,
+          "volume": 139900
+        },
+        {
+          "at": "2026-07-22T10:55:00+08:00",
+          "openMills": 1297030,
+          "highMills": 1298090,
+          "lowMills": 1292460,
+          "closeMills": 1293660,
+          "volume": 69900
+        },
+        {
+          "at": "2026-07-22T11:00:00+08:00",
+          "openMills": 1294350,
+          "highMills": 1296100,
+          "lowMills": 1293990,
+          "closeMills": 1293990,
+          "volume": 53900
+        },
+        {
+          "at": "2026-07-22T11:05:00+08:00",
+          "openMills": 1293990,
+          "highMills": 1295090,
+          "lowMills": 1291000,
+          "closeMills": 1291800,
+          "volume": 49900
+        },
+        {
+          "at": "2026-07-22T11:10:00+08:00",
+          "openMills": 1292750,
+          "highMills": 1294080,
+          "lowMills": 1291000,
+          "closeMills": 1291220,
+          "volume": 61700
+        },
+        {
+          "at": "2026-07-22T11:15:00+08:00",
+          "openMills": 1291980,
+          "highMills": 1292090,
+          "lowMills": 1284110,
+          "closeMills": 1286360,
+          "volume": 108600
+        }
+      ]
+    },
+    "batch-session/batch-report-1-E3": {
+      "sessionId": "batch-session",
+      "version": 6,
+      "symbol": "600519",
+      "fillId": "batch-report-1-E3",
+      "decisionAt": "2026-07-22T11:15:00+08:00",
+      "anchorAt": "2026-07-22T11:20:00+08:00",
+      "bars": [
+        {
+          "at": "2026-07-21T09:35:00+08:00",
+          "openMills": 1338980,
+          "highMills": 1338980,
+          "lowMills": 1315310,
+          "closeMills": 1320000,
+          "volume": 709962
+        },
+        {
+          "at": "2026-07-21T09:40:00+08:00",
+          "openMills": 1320010,
+          "highMills": 1325000,
+          "lowMills": 1316100,
+          "closeMills": 1319250,
+          "volume": 284310
+        },
+        {
+          "at": "2026-07-21T09:45:00+08:00",
+          "openMills": 1319250,
+          "highMills": 1330680,
+          "lowMills": 1317890,
+          "closeMills": 1329990,
+          "volume": 301775
+        },
+        {
+          "at": "2026-07-21T09:50:00+08:00",
+          "openMills": 1330010,
+          "highMills": 1331950,
+          "lowMills": 1323280,
+          "closeMills": 1327470,
+          "volume": 182300
+        },
+        {
+          "at": "2026-07-21T09:55:00+08:00",
+          "openMills": 1328040,
+          "highMills": 1334980,
+          "lowMills": 1327540,
+          "closeMills": 1334810,
+          "volume": 225345
+        },
+        {
+          "at": "2026-07-21T10:00:00+08:00",
+          "openMills": 1334020,
+          "highMills": 1338800,
+          "lowMills": 1333020,
+          "closeMills": 1337600,
+          "volume": 254043
+        },
+        {
+          "at": "2026-07-21T10:05:00+08:00",
+          "openMills": 1337590,
+          "highMills": 1344440,
+          "lowMills": 1336870,
+          "closeMills": 1344040,
+          "volume": 432583
+        },
+        {
+          "at": "2026-07-21T10:10:00+08:00",
+          "openMills": 1344040,
+          "highMills": 1344110,
+          "lowMills": 1338010,
+          "closeMills": 1342420,
+          "volume": 200505
+        },
+        {
+          "at": "2026-07-21T10:15:00+08:00",
+          "openMills": 1342420,
+          "highMills": 1344700,
+          "lowMills": 1334950,
+          "closeMills": 1337620,
+          "volume": 213313
+        },
+        {
+          "at": "2026-07-21T10:20:00+08:00",
+          "openMills": 1337600,
+          "highMills": 1338490,
+          "lowMills": 1334010,
+          "closeMills": 1335690,
+          "volume": 143550
+        },
+        {
+          "at": "2026-07-21T10:25:00+08:00",
+          "openMills": 1335700,
+          "highMills": 1336880,
+          "lowMills": 1330900,
+          "closeMills": 1333850,
+          "volume": 132100
+        },
+        {
+          "at": "2026-07-21T10:30:00+08:00",
+          "openMills": 1333960,
+          "highMills": 1334750,
+          "lowMills": 1331030,
+          "closeMills": 1333880,
+          "volume": 87900
+        },
+        {
+          "at": "2026-07-21T10:35:00+08:00",
+          "openMills": 1333890,
+          "highMills": 1333950,
+          "lowMills": 1329290,
+          "closeMills": 1330800,
+          "volume": 155419
+        },
+        {
+          "at": "2026-07-21T10:40:00+08:00",
+          "openMills": 1331240,
+          "highMills": 1332980,
+          "lowMills": 1324950,
+          "closeMills": 1325040,
+          "volume": 170592
+        },
+        {
+          "at": "2026-07-21T10:45:00+08:00",
+          "openMills": 1325040,
+          "highMills": 1330940,
+          "lowMills": 1324800,
+          "closeMills": 1326980,
+          "volume": 118150
+        },
+        {
+          "at": "2026-07-21T10:50:00+08:00",
+          "openMills": 1326500,
+          "highMills": 1327440,
+          "lowMills": 1318500,
+          "closeMills": 1319310,
+          "volume": 168900
+        },
+        {
+          "at": "2026-07-21T10:55:00+08:00",
+          "openMills": 1319310,
+          "highMills": 1322600,
+          "lowMills": 1316240,
+          "closeMills": 1317050,
+          "volume": 213900
+        },
+        {
+          "at": "2026-07-21T11:00:00+08:00",
+          "openMills": 1317900,
+          "highMills": 1317960,
+          "lowMills": 1314110,
+          "closeMills": 1315870,
+          "volume": 220400
+        },
+        {
+          "at": "2026-07-21T11:05:00+08:00",
+          "openMills": 1315980,
+          "highMills": 1317800,
+          "lowMills": 1308130,
+          "closeMills": 1309100,
+          "volume": 222800
+        },
+        {
+          "at": "2026-07-21T11:10:00+08:00",
+          "openMills": 1309100,
+          "highMills": 1310610,
+          "lowMills": 1303600,
+          "closeMills": 1305320,
+          "volume": 281678
+        },
+        {
+          "at": "2026-07-21T11:15:00+08:00",
+          "openMills": 1305330,
+          "highMills": 1311790,
+          "lowMills": 1304530,
+          "closeMills": 1306610,
+          "volume": 239605
+        },
+        {
+          "at": "2026-07-21T11:20:00+08:00",
+          "openMills": 1306100,
+          "highMills": 1307790,
+          "lowMills": 1304200,
+          "closeMills": 1306330,
+          "volume": 156859
+        },
+        {
+          "at": "2026-07-21T11:25:00+08:00",
+          "openMills": 1306330,
+          "highMills": 1307580,
+          "lowMills": 1301980,
+          "closeMills": 1301980,
+          "volume": 250440
+        },
+        {
+          "at": "2026-07-21T11:30:00+08:00",
+          "openMills": 1302000,
+          "highMills": 1305000,
+          "lowMills": 1301680,
+          "closeMills": 1301690,
+          "volume": 151500
+        },
+        {
+          "at": "2026-07-21T13:05:00+08:00",
+          "openMills": 1301660,
+          "highMills": 1303650,
+          "lowMills": 1296870,
+          "closeMills": 1299800,
+          "volume": 315720
+        },
+        {
+          "at": "2026-07-21T13:10:00+08:00",
+          "openMills": 1299990,
+          "highMills": 1305000,
+          "lowMills": 1299500,
+          "closeMills": 1299690,
+          "volume": 148100
+        },
+        {
+          "at": "2026-07-21T13:15:00+08:00",
+          "openMills": 1299690,
+          "highMills": 1303250,
+          "lowMills": 1299000,
+          "closeMills": 1303250,
+          "volume": 110600
+        },
+        {
+          "at": "2026-07-21T13:20:00+08:00",
+          "openMills": 1303000,
+          "highMills": 1309500,
+          "lowMills": 1303000,
+          "closeMills": 1308000,
+          "volume": 117800
+        },
+        {
+          "at": "2026-07-21T13:25:00+08:00",
+          "openMills": 1308010,
+          "highMills": 1313000,
+          "lowMills": 1307560,
+          "closeMills": 1310000,
+          "volume": 111346
+        },
+        {
+          "at": "2026-07-21T13:30:00+08:00",
+          "openMills": 1310530,
+          "highMills": 1311970,
+          "lowMills": 1307500,
+          "closeMills": 1307930,
+          "volume": 51000
+        },
+        {
+          "at": "2026-07-21T13:35:00+08:00",
+          "openMills": 1307500,
+          "highMills": 1309090,
+          "lowMills": 1305030,
+          "closeMills": 1308800,
+          "volume": 54310
+        },
+        {
+          "at": "2026-07-21T13:40:00+08:00",
+          "openMills": 1308290,
+          "highMills": 1310700,
+          "lowMills": 1307510,
+          "closeMills": 1308820,
+          "volume": 52200
+        },
+        {
+          "at": "2026-07-21T13:45:00+08:00",
+          "openMills": 1308790,
+          "highMills": 1310370,
+          "lowMills": 1306080,
+          "closeMills": 1306750,
+          "volume": 54700
+        },
+        {
+          "at": "2026-07-21T13:50:00+08:00",
+          "openMills": 1306800,
+          "highMills": 1309670,
+          "lowMills": 1306110,
+          "closeMills": 1307290,
+          "volume": 37300
+        },
+        {
+          "at": "2026-07-21T13:55:00+08:00",
+          "openMills": 1307200,
+          "highMills": 1307200,
+          "lowMills": 1303330,
+          "closeMills": 1303990,
+          "volume": 62700
+        },
+        {
+          "at": "2026-07-21T14:00:00+08:00",
+          "openMills": 1303990,
+          "highMills": 1305850,
+          "lowMills": 1303000,
+          "closeMills": 1305850,
+          "volume": 58500
+        },
+        {
+          "at": "2026-07-21T14:05:00+08:00",
+          "openMills": 1305830,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305250,
+          "volume": 47000
+        },
+        {
+          "at": "2026-07-21T14:10:00+08:00",
+          "openMills": 1305990,
+          "highMills": 1307020,
+          "lowMills": 1304980,
+          "closeMills": 1305060,
+          "volume": 43424
+        },
+        {
+          "at": "2026-07-21T14:15:00+08:00",
+          "openMills": 1305040,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305150,
+          "volume": 60200
+        },
+        {
+          "at": "2026-07-21T14:20:00+08:00",
+          "openMills": 1304750,
+          "highMills": 1305600,
+          "lowMills": 1302350,
+          "closeMills": 1302860,
+          "volume": 79100
+        },
+        {
+          "at": "2026-07-21T14:25:00+08:00",
+          "openMills": 1302590,
+          "highMills": 1305990,
+          "lowMills": 1302590,
+          "closeMills": 1304900,
+          "volume": 53500
+        },
+        {
+          "at": "2026-07-21T14:30:00+08:00",
+          "openMills": 1305240,
+          "highMills": 1308000,
+          "lowMills": 1304020,
+          "closeMills": 1306000,
+          "volume": 81900
+        },
+        {
+          "at": "2026-07-21T14:35:00+08:00",
+          "openMills": 1306010,
+          "highMills": 1306990,
+          "lowMills": 1304010,
+          "closeMills": 1305000,
+          "volume": 109222
+        },
+        {
+          "at": "2026-07-21T14:40:00+08:00",
+          "openMills": 1305000,
+          "highMills": 1307500,
+          "lowMills": 1304580,
+          "closeMills": 1307490,
+          "volume": 106589
+        },
+        {
+          "at": "2026-07-21T14:45:00+08:00",
+          "openMills": 1306860,
+          "highMills": 1307490,
+          "lowMills": 1305390,
+          "closeMills": 1306200,
+          "volume": 96450
+        },
+        {
+          "at": "2026-07-21T14:50:00+08:00",
+          "openMills": 1306130,
+          "highMills": 1307500,
+          "lowMills": 1305020,
+          "closeMills": 1307000,
+          "volume": 126080
+        },
+        {
+          "at": "2026-07-21T14:55:00+08:00",
+          "openMills": 1307000,
+          "highMills": 1307800,
+          "lowMills": 1306050,
+          "closeMills": 1306760,
+          "volume": 114500
+        },
+        {
+          "at": "2026-07-21T15:00:00+08:00",
+          "openMills": 1306760,
+          "highMills": 1308000,
+          "lowMills": 1306750,
+          "closeMills": 1308000,
+          "volume": 104600
+        },
+        {
+          "at": "2026-07-22T09:35:00+08:00",
+          "openMills": 1300000,
+          "highMills": 1308000,
+          "lowMills": 1292000,
+          "closeMills": 1292500,
+          "volume": 542433
+        },
+        {
+          "at": "2026-07-22T09:40:00+08:00",
+          "openMills": 1292380,
+          "highMills": 1294920,
+          "lowMills": 1285010,
+          "closeMills": 1289430,
+          "volume": 556300
+        },
+        {
+          "at": "2026-07-22T09:45:00+08:00",
+          "openMills": 1289860,
+          "highMills": 1296000,
+          "lowMills": 1285050,
+          "closeMills": 1285480,
+          "volume": 474029
+        },
+        {
+          "at": "2026-07-22T09:50:00+08:00",
+          "openMills": 1285490,
+          "highMills": 1287240,
+          "lowMills": 1283240,
+          "closeMills": 1285230,
+          "volume": 398200
+        },
+        {
+          "at": "2026-07-22T09:55:00+08:00",
+          "openMills": 1285620,
+          "highMills": 1298000,
+          "lowMills": 1285240,
+          "closeMills": 1296100,
+          "volume": 210300
+        },
+        {
+          "at": "2026-07-22T10:00:00+08:00",
+          "openMills": 1296100,
+          "highMills": 1301000,
+          "lowMills": 1290210,
+          "closeMills": 1291560,
+          "volume": 238294
+        },
+        {
+          "at": "2026-07-22T10:05:00+08:00",
+          "openMills": 1292330,
+          "highMills": 1297000,
+          "lowMills": 1291000,
+          "closeMills": 1293770,
+          "volume": 160350
+        },
+        {
+          "at": "2026-07-22T10:10:00+08:00",
+          "openMills": 1293020,
+          "highMills": 1294660,
+          "lowMills": 1291000,
+          "closeMills": 1291110,
+          "volume": 106100
+        },
+        {
+          "at": "2026-07-22T10:15:00+08:00",
+          "openMills": 1291120,
+          "highMills": 1292550,
+          "lowMills": 1288000,
+          "closeMills": 1289280,
+          "volume": 136200
+        },
+        {
+          "at": "2026-07-22T10:20:00+08:00",
+          "openMills": 1288990,
+          "highMills": 1289370,
+          "lowMills": 1283660,
+          "closeMills": 1283660,
+          "volume": 256100
+        },
+        {
+          "at": "2026-07-22T10:25:00+08:00",
+          "openMills": 1283660,
+          "highMills": 1285000,
+          "lowMills": 1283500,
+          "closeMills": 1284000,
+          "volume": 164550
+        },
+        {
+          "at": "2026-07-22T10:30:00+08:00",
+          "openMills": 1283990,
+          "highMills": 1288070,
+          "lowMills": 1283720,
+          "closeMills": 1286050,
+          "volume": 110928
+        },
+        {
+          "at": "2026-07-22T10:35:00+08:00",
+          "openMills": 1286010,
+          "highMills": 1295000,
+          "lowMills": 1285910,
+          "closeMills": 1294000,
+          "volume": 107630
+        },
+        {
+          "at": "2026-07-22T10:40:00+08:00",
+          "openMills": 1293980,
+          "highMills": 1294890,
+          "lowMills": 1291000,
+          "closeMills": 1292430,
+          "volume": 95900
+        },
+        {
+          "at": "2026-07-22T10:45:00+08:00",
+          "openMills": 1292440,
+          "highMills": 1296660,
+          "lowMills": 1292330,
+          "closeMills": 1296040,
+          "volume": 102300
+        },
+        {
+          "at": "2026-07-22T10:50:00+08:00",
+          "openMills": 1296500,
+          "highMills": 1299900,
+          "lowMills": 1293180,
+          "closeMills": 1298000,
+          "volume": 139900
+        },
+        {
+          "at": "2026-07-22T10:55:00+08:00",
+          "openMills": 1297030,
+          "highMills": 1298090,
+          "lowMills": 1292460,
+          "closeMills": 1293660,
+          "volume": 69900
+        },
+        {
+          "at": "2026-07-22T11:00:00+08:00",
+          "openMills": 1294350,
+          "highMills": 1296100,
+          "lowMills": 1293990,
+          "closeMills": 1293990,
+          "volume": 53900
+        },
+        {
+          "at": "2026-07-22T11:05:00+08:00",
+          "openMills": 1293990,
+          "highMills": 1295090,
+          "lowMills": 1291000,
+          "closeMills": 1291800,
+          "volume": 49900
+        },
+        {
+          "at": "2026-07-22T11:10:00+08:00",
+          "openMills": 1292750,
+          "highMills": 1294080,
+          "lowMills": 1291000,
+          "closeMills": 1291220,
+          "volume": 61700
+        },
+        {
+          "at": "2026-07-22T11:15:00+08:00",
+          "openMills": 1291980,
+          "highMills": 1292090,
+          "lowMills": 1284110,
+          "closeMills": 1286360,
+          "volume": 108600
+        },
+        {
+          "at": "2026-07-22T11:20:00+08:00",
+          "openMills": 1285010,
+          "highMills": 1288010,
+          "lowMills": 1284230,
+          "closeMills": 1286580,
+          "volume": 71500
+        }
+      ]
+    },
+    "batch-session/batch-report-1-E4": {
+      "sessionId": "batch-session",
+      "version": 6,
+      "symbol": "600519",
+      "fillId": "batch-report-1-E4",
+      "decisionAt": "2026-07-22T11:25:00+08:00",
+      "anchorAt": "2026-07-22T11:30:00+08:00",
+      "bars": [
+        {
+          "at": "2026-07-21T09:35:00+08:00",
+          "openMills": 1338980,
+          "highMills": 1338980,
+          "lowMills": 1315310,
+          "closeMills": 1320000,
+          "volume": 709962
+        },
+        {
+          "at": "2026-07-21T09:40:00+08:00",
+          "openMills": 1320010,
+          "highMills": 1325000,
+          "lowMills": 1316100,
+          "closeMills": 1319250,
+          "volume": 284310
+        },
+        {
+          "at": "2026-07-21T09:45:00+08:00",
+          "openMills": 1319250,
+          "highMills": 1330680,
+          "lowMills": 1317890,
+          "closeMills": 1329990,
+          "volume": 301775
+        },
+        {
+          "at": "2026-07-21T09:50:00+08:00",
+          "openMills": 1330010,
+          "highMills": 1331950,
+          "lowMills": 1323280,
+          "closeMills": 1327470,
+          "volume": 182300
+        },
+        {
+          "at": "2026-07-21T09:55:00+08:00",
+          "openMills": 1328040,
+          "highMills": 1334980,
+          "lowMills": 1327540,
+          "closeMills": 1334810,
+          "volume": 225345
+        },
+        {
+          "at": "2026-07-21T10:00:00+08:00",
+          "openMills": 1334020,
+          "highMills": 1338800,
+          "lowMills": 1333020,
+          "closeMills": 1337600,
+          "volume": 254043
+        },
+        {
+          "at": "2026-07-21T10:05:00+08:00",
+          "openMills": 1337590,
+          "highMills": 1344440,
+          "lowMills": 1336870,
+          "closeMills": 1344040,
+          "volume": 432583
+        },
+        {
+          "at": "2026-07-21T10:10:00+08:00",
+          "openMills": 1344040,
+          "highMills": 1344110,
+          "lowMills": 1338010,
+          "closeMills": 1342420,
+          "volume": 200505
+        },
+        {
+          "at": "2026-07-21T10:15:00+08:00",
+          "openMills": 1342420,
+          "highMills": 1344700,
+          "lowMills": 1334950,
+          "closeMills": 1337620,
+          "volume": 213313
+        },
+        {
+          "at": "2026-07-21T10:20:00+08:00",
+          "openMills": 1337600,
+          "highMills": 1338490,
+          "lowMills": 1334010,
+          "closeMills": 1335690,
+          "volume": 143550
+        },
+        {
+          "at": "2026-07-21T10:25:00+08:00",
+          "openMills": 1335700,
+          "highMills": 1336880,
+          "lowMills": 1330900,
+          "closeMills": 1333850,
+          "volume": 132100
+        },
+        {
+          "at": "2026-07-21T10:30:00+08:00",
+          "openMills": 1333960,
+          "highMills": 1334750,
+          "lowMills": 1331030,
+          "closeMills": 1333880,
+          "volume": 87900
+        },
+        {
+          "at": "2026-07-21T10:35:00+08:00",
+          "openMills": 1333890,
+          "highMills": 1333950,
+          "lowMills": 1329290,
+          "closeMills": 1330800,
+          "volume": 155419
+        },
+        {
+          "at": "2026-07-21T10:40:00+08:00",
+          "openMills": 1331240,
+          "highMills": 1332980,
+          "lowMills": 1324950,
+          "closeMills": 1325040,
+          "volume": 170592
+        },
+        {
+          "at": "2026-07-21T10:45:00+08:00",
+          "openMills": 1325040,
+          "highMills": 1330940,
+          "lowMills": 1324800,
+          "closeMills": 1326980,
+          "volume": 118150
+        },
+        {
+          "at": "2026-07-21T10:50:00+08:00",
+          "openMills": 1326500,
+          "highMills": 1327440,
+          "lowMills": 1318500,
+          "closeMills": 1319310,
+          "volume": 168900
+        },
+        {
+          "at": "2026-07-21T10:55:00+08:00",
+          "openMills": 1319310,
+          "highMills": 1322600,
+          "lowMills": 1316240,
+          "closeMills": 1317050,
+          "volume": 213900
+        },
+        {
+          "at": "2026-07-21T11:00:00+08:00",
+          "openMills": 1317900,
+          "highMills": 1317960,
+          "lowMills": 1314110,
+          "closeMills": 1315870,
+          "volume": 220400
+        },
+        {
+          "at": "2026-07-21T11:05:00+08:00",
+          "openMills": 1315980,
+          "highMills": 1317800,
+          "lowMills": 1308130,
+          "closeMills": 1309100,
+          "volume": 222800
+        },
+        {
+          "at": "2026-07-21T11:10:00+08:00",
+          "openMills": 1309100,
+          "highMills": 1310610,
+          "lowMills": 1303600,
+          "closeMills": 1305320,
+          "volume": 281678
+        },
+        {
+          "at": "2026-07-21T11:15:00+08:00",
+          "openMills": 1305330,
+          "highMills": 1311790,
+          "lowMills": 1304530,
+          "closeMills": 1306610,
+          "volume": 239605
+        },
+        {
+          "at": "2026-07-21T11:20:00+08:00",
+          "openMills": 1306100,
+          "highMills": 1307790,
+          "lowMills": 1304200,
+          "closeMills": 1306330,
+          "volume": 156859
+        },
+        {
+          "at": "2026-07-21T11:25:00+08:00",
+          "openMills": 1306330,
+          "highMills": 1307580,
+          "lowMills": 1301980,
+          "closeMills": 1301980,
+          "volume": 250440
+        },
+        {
+          "at": "2026-07-21T11:30:00+08:00",
+          "openMills": 1302000,
+          "highMills": 1305000,
+          "lowMills": 1301680,
+          "closeMills": 1301690,
+          "volume": 151500
+        },
+        {
+          "at": "2026-07-21T13:05:00+08:00",
+          "openMills": 1301660,
+          "highMills": 1303650,
+          "lowMills": 1296870,
+          "closeMills": 1299800,
+          "volume": 315720
+        },
+        {
+          "at": "2026-07-21T13:10:00+08:00",
+          "openMills": 1299990,
+          "highMills": 1305000,
+          "lowMills": 1299500,
+          "closeMills": 1299690,
+          "volume": 148100
+        },
+        {
+          "at": "2026-07-21T13:15:00+08:00",
+          "openMills": 1299690,
+          "highMills": 1303250,
+          "lowMills": 1299000,
+          "closeMills": 1303250,
+          "volume": 110600
+        },
+        {
+          "at": "2026-07-21T13:20:00+08:00",
+          "openMills": 1303000,
+          "highMills": 1309500,
+          "lowMills": 1303000,
+          "closeMills": 1308000,
+          "volume": 117800
+        },
+        {
+          "at": "2026-07-21T13:25:00+08:00",
+          "openMills": 1308010,
+          "highMills": 1313000,
+          "lowMills": 1307560,
+          "closeMills": 1310000,
+          "volume": 111346
+        },
+        {
+          "at": "2026-07-21T13:30:00+08:00",
+          "openMills": 1310530,
+          "highMills": 1311970,
+          "lowMills": 1307500,
+          "closeMills": 1307930,
+          "volume": 51000
+        },
+        {
+          "at": "2026-07-21T13:35:00+08:00",
+          "openMills": 1307500,
+          "highMills": 1309090,
+          "lowMills": 1305030,
+          "closeMills": 1308800,
+          "volume": 54310
+        },
+        {
+          "at": "2026-07-21T13:40:00+08:00",
+          "openMills": 1308290,
+          "highMills": 1310700,
+          "lowMills": 1307510,
+          "closeMills": 1308820,
+          "volume": 52200
+        },
+        {
+          "at": "2026-07-21T13:45:00+08:00",
+          "openMills": 1308790,
+          "highMills": 1310370,
+          "lowMills": 1306080,
+          "closeMills": 1306750,
+          "volume": 54700
+        },
+        {
+          "at": "2026-07-21T13:50:00+08:00",
+          "openMills": 1306800,
+          "highMills": 1309670,
+          "lowMills": 1306110,
+          "closeMills": 1307290,
+          "volume": 37300
+        },
+        {
+          "at": "2026-07-21T13:55:00+08:00",
+          "openMills": 1307200,
+          "highMills": 1307200,
+          "lowMills": 1303330,
+          "closeMills": 1303990,
+          "volume": 62700
+        },
+        {
+          "at": "2026-07-21T14:00:00+08:00",
+          "openMills": 1303990,
+          "highMills": 1305850,
+          "lowMills": 1303000,
+          "closeMills": 1305850,
+          "volume": 58500
+        },
+        {
+          "at": "2026-07-21T14:05:00+08:00",
+          "openMills": 1305830,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305250,
+          "volume": 47000
+        },
+        {
+          "at": "2026-07-21T14:10:00+08:00",
+          "openMills": 1305990,
+          "highMills": 1307020,
+          "lowMills": 1304980,
+          "closeMills": 1305060,
+          "volume": 43424
+        },
+        {
+          "at": "2026-07-21T14:15:00+08:00",
+          "openMills": 1305040,
+          "highMills": 1306000,
+          "lowMills": 1304000,
+          "closeMills": 1305150,
+          "volume": 60200
+        },
+        {
+          "at": "2026-07-21T14:20:00+08:00",
+          "openMills": 1304750,
+          "highMills": 1305600,
+          "lowMills": 1302350,
+          "closeMills": 1302860,
+          "volume": 79100
+        },
+        {
+          "at": "2026-07-21T14:25:00+08:00",
+          "openMills": 1302590,
+          "highMills": 1305990,
+          "lowMills": 1302590,
+          "closeMills": 1304900,
+          "volume": 53500
+        },
+        {
+          "at": "2026-07-21T14:30:00+08:00",
+          "openMills": 1305240,
+          "highMills": 1308000,
+          "lowMills": 1304020,
+          "closeMills": 1306000,
+          "volume": 81900
+        },
+        {
+          "at": "2026-07-21T14:35:00+08:00",
+          "openMills": 1306010,
+          "highMills": 1306990,
+          "lowMills": 1304010,
+          "closeMills": 1305000,
+          "volume": 109222
+        },
+        {
+          "at": "2026-07-21T14:40:00+08:00",
+          "openMills": 1305000,
+          "highMills": 1307500,
+          "lowMills": 1304580,
+          "closeMills": 1307490,
+          "volume": 106589
+        },
+        {
+          "at": "2026-07-21T14:45:00+08:00",
+          "openMills": 1306860,
+          "highMills": 1307490,
+          "lowMills": 1305390,
+          "closeMills": 1306200,
+          "volume": 96450
+        },
+        {
+          "at": "2026-07-21T14:50:00+08:00",
+          "openMills": 1306130,
+          "highMills": 1307500,
+          "lowMills": 1305020,
+          "closeMills": 1307000,
+          "volume": 126080
+        },
+        {
+          "at": "2026-07-21T14:55:00+08:00",
+          "openMills": 1307000,
+          "highMills": 1307800,
+          "lowMills": 1306050,
+          "closeMills": 1306760,
+          "volume": 114500
+        },
+        {
+          "at": "2026-07-21T15:00:00+08:00",
+          "openMills": 1306760,
+          "highMills": 1308000,
+          "lowMills": 1306750,
+          "closeMills": 1308000,
+          "volume": 104600
+        },
+        {
+          "at": "2026-07-22T09:35:00+08:00",
+          "openMills": 1300000,
+          "highMills": 1308000,
+          "lowMills": 1292000,
+          "closeMills": 1292500,
+          "volume": 542433
+        },
+        {
+          "at": "2026-07-22T09:40:00+08:00",
+          "openMills": 1292380,
+          "highMills": 1294920,
+          "lowMills": 1285010,
+          "closeMills": 1289430,
+          "volume": 556300
+        },
+        {
+          "at": "2026-07-22T09:45:00+08:00",
+          "openMills": 1289860,
+          "highMills": 1296000,
+          "lowMills": 1285050,
+          "closeMills": 1285480,
+          "volume": 474029
+        },
+        {
+          "at": "2026-07-22T09:50:00+08:00",
+          "openMills": 1285490,
+          "highMills": 1287240,
+          "lowMills": 1283240,
+          "closeMills": 1285230,
+          "volume": 398200
+        },
+        {
+          "at": "2026-07-22T09:55:00+08:00",
+          "openMills": 1285620,
+          "highMills": 1298000,
+          "lowMills": 1285240,
+          "closeMills": 1296100,
+          "volume": 210300
+        },
+        {
+          "at": "2026-07-22T10:00:00+08:00",
+          "openMills": 1296100,
+          "highMills": 1301000,
+          "lowMills": 1290210,
+          "closeMills": 1291560,
+          "volume": 238294
+        },
+        {
+          "at": "2026-07-22T10:05:00+08:00",
+          "openMills": 1292330,
+          "highMills": 1297000,
+          "lowMills": 1291000,
+          "closeMills": 1293770,
+          "volume": 160350
+        },
+        {
+          "at": "2026-07-22T10:10:00+08:00",
+          "openMills": 1293020,
+          "highMills": 1294660,
+          "lowMills": 1291000,
+          "closeMills": 1291110,
+          "volume": 106100
+        },
+        {
+          "at": "2026-07-22T10:15:00+08:00",
+          "openMills": 1291120,
+          "highMills": 1292550,
+          "lowMills": 1288000,
+          "closeMills": 1289280,
+          "volume": 136200
+        },
+        {
+          "at": "2026-07-22T10:20:00+08:00",
+          "openMills": 1288990,
+          "highMills": 1289370,
+          "lowMills": 1283660,
+          "closeMills": 1283660,
+          "volume": 256100
+        },
+        {
+          "at": "2026-07-22T10:25:00+08:00",
+          "openMills": 1283660,
+          "highMills": 1285000,
+          "lowMills": 1283500,
+          "closeMills": 1284000,
+          "volume": 164550
+        },
+        {
+          "at": "2026-07-22T10:30:00+08:00",
+          "openMills": 1283990,
+          "highMills": 1288070,
+          "lowMills": 1283720,
+          "closeMills": 1286050,
+          "volume": 110928
+        },
+        {
+          "at": "2026-07-22T10:35:00+08:00",
+          "openMills": 1286010,
+          "highMills": 1295000,
+          "lowMills": 1285910,
+          "closeMills": 1294000,
+          "volume": 107630
+        },
+        {
+          "at": "2026-07-22T10:40:00+08:00",
+          "openMills": 1293980,
+          "highMills": 1294890,
+          "lowMills": 1291000,
+          "closeMills": 1292430,
+          "volume": 95900
+        },
+        {
+          "at": "2026-07-22T10:45:00+08:00",
+          "openMills": 1292440,
+          "highMills": 1296660,
+          "lowMills": 1292330,
+          "closeMills": 1296040,
+          "volume": 102300
+        },
+        {
+          "at": "2026-07-22T10:50:00+08:00",
+          "openMills": 1296500,
+          "highMills": 1299900,
+          "lowMills": 1293180,
+          "closeMills": 1298000,
+          "volume": 139900
+        },
+        {
+          "at": "2026-07-22T10:55:00+08:00",
+          "openMills": 1297030,
+          "highMills": 1298090,
+          "lowMills": 1292460,
+          "closeMills": 1293660,
+          "volume": 69900
+        },
+        {
+          "at": "2026-07-22T11:00:00+08:00",
+          "openMills": 1294350,
+          "highMills": 1296100,
+          "lowMills": 1293990,
+          "closeMills": 1293990,
+          "volume": 53900
+        },
+        {
+          "at": "2026-07-22T11:05:00+08:00",
+          "openMills": 1293990,
+          "highMills": 1295090,
+          "lowMills": 1291000,
+          "closeMills": 1291800,
+          "volume": 49900
+        },
+        {
+          "at": "2026-07-22T11:10:00+08:00",
+          "openMills": 1292750,
+          "highMills": 1294080,
+          "lowMills": 1291000,
+          "closeMills": 1291220,
+          "volume": 61700
+        },
+        {
+          "at": "2026-07-22T11:15:00+08:00",
+          "openMills": 1291980,
+          "highMills": 1292090,
+          "lowMills": 1284110,
+          "closeMills": 1286360,
+          "volume": 108600
+        },
+        {
+          "at": "2026-07-22T11:20:00+08:00",
+          "openMills": 1285010,
+          "highMills": 1288010,
+          "lowMills": 1284230,
+          "closeMills": 1286580,
+          "volume": 71500
+        },
+        {
+          "at": "2026-07-22T11:25:00+08:00",
+          "openMills": 1286580,
+          "highMills": 1289980,
+          "lowMills": 1285610,
+          "closeMills": 1289000,
+          "volume": 51000
+        },
+        {
+          "at": "2026-07-22T11:30:00+08:00",
+          "openMills": 1288120,
+          "highMills": 1290100,
+          "lowMills": 1286660,
+          "closeMills": 1287130,
+          "volume": 74700
+        }
+      ]
+    },
+    "batch-session/batch-report-2-E1": {
+      "sessionId": "batch-session",
+      "version": 6,
+      "symbol": "510300",
+      "fillId": "batch-report-2-E1",
+      "decisionAt": "2026-07-22T11:05:00+08:00",
+      "anchorAt": "2026-07-22T11:10:00+08:00",
+      "bars": [
+        {
+          "at": "2026-07-21T09:35:00+08:00",
+          "openMills": 4677,
+          "highMills": 4679,
+          "lowMills": 4651,
+          "closeMills": 4667,
+          "volume": 122100880
+        },
+        {
+          "at": "2026-07-21T09:40:00+08:00",
+          "openMills": 4668,
+          "highMills": 4678,
+          "lowMills": 4665,
+          "closeMills": 4665,
+          "volume": 70141537
+        },
+        {
+          "at": "2026-07-21T09:45:00+08:00",
+          "openMills": 4667,
+          "highMills": 4676,
+          "lowMills": 4663,
+          "closeMills": 4668,
+          "volume": 56159800
+        },
+        {
+          "at": "2026-07-21T09:50:00+08:00",
+          "openMills": 4668,
+          "highMills": 4677,
+          "lowMills": 4663,
+          "closeMills": 4667,
+          "volume": 53571900
+        },
+        {
+          "at": "2026-07-21T09:55:00+08:00",
+          "openMills": 4665,
+          "highMills": 4668,
+          "lowMills": 4655,
+          "closeMills": 4658,
+          "volume": 62212300
+        },
+        {
+          "at": "2026-07-21T10:00:00+08:00",
+          "openMills": 4658,
+          "highMills": 4662,
+          "lowMills": 4641,
+          "closeMills": 4650,
+          "volume": 106634100
+        },
+        {
+          "at": "2026-07-21T10:05:00+08:00",
+          "openMills": 4650,
+          "highMills": 4653,
+          "lowMills": 4633,
+          "closeMills": 4635,
+          "volume": 131641900
+        },
+        {
+          "at": "2026-07-21T10:10:00+08:00",
+          "openMills": 4635,
+          "highMills": 4647,
+          "lowMills": 4622,
+          "closeMills": 4625,
+          "volume": 134685400
+        },
+        {
+          "at": "2026-07-21T10:15:00+08:00",
+          "openMills": 4625,
+          "highMills": 4635,
+          "lowMills": 4617,
+          "closeMills": 4635,
+          "volume": 87641174
+        },
+        {
+          "at": "2026-07-21T10:20:00+08:00",
+          "openMills": 4635,
+          "highMills": 4645,
+          "lowMills": 4631,
+          "closeMills": 4633,
+          "volume": 48770000
+        },
+        {
+          "at": "2026-07-21T10:25:00+08:00",
+          "openMills": 4633,
+          "highMills": 4666,
+          "lowMills": 4632,
+          "closeMills": 4666,
+          "volume": 54718600
+        },
+        {
+          "at": "2026-07-21T10:30:00+08:00",
+          "openMills": 4666,
+          "highMills": 4673,
+          "lowMills": 4657,
+          "closeMills": 4669,
+          "volume": 47080000
+        },
+        {
+          "at": "2026-07-21T10:35:00+08:00",
+          "openMills": 4670,
+          "highMills": 4684,
+          "lowMills": 4667,
+          "closeMills": 4679,
+          "volume": 55182400
+        },
+        {
+          "at": "2026-07-21T10:40:00+08:00",
+          "openMills": 4679,
+          "highMills": 4690,
+          "lowMills": 4675,
+          "closeMills": 4684,
+          "volume": 66802400
+        },
+        {
+          "at": "2026-07-21T10:45:00+08:00",
+          "openMills": 4684,
+          "highMills": 4685,
+          "lowMills": 4670,
+          "closeMills": 4671,
+          "volume": 66223400
+        },
+        {
+          "at": "2026-07-21T10:50:00+08:00",
+          "openMills": 4671,
+          "highMills": 4696,
+          "lowMills": 4670,
+          "closeMills": 4695,
+          "volume": 49506560
+        },
+        {
+          "at": "2026-07-21T10:55:00+08:00",
+          "openMills": 4695,
+          "highMills": 4706,
+          "lowMills": 4684,
+          "closeMills": 4705,
+          "volume": 125062000
+        },
+        {
+          "at": "2026-07-21T11:00:00+08:00",
+          "openMills": 4705,
+          "highMills": 4710,
+          "lowMills": 4702,
+          "closeMills": 4703,
+          "volume": 46821814
+        },
+        {
+          "at": "2026-07-21T11:05:00+08:00",
+          "openMills": 4704,
+          "highMills": 4718,
+          "lowMills": 4703,
+          "closeMills": 4717,
+          "volume": 30512100
+        },
+        {
+          "at": "2026-07-21T11:10:00+08:00",
+          "openMills": 4717,
+          "highMills": 4726,
+          "lowMills": 4709,
+          "closeMills": 4724,
+          "volume": 35849516
+        },
+        {
+          "at": "2026-07-21T11:15:00+08:00",
+          "openMills": 4724,
+          "highMills": 4724,
+          "lowMills": 4708,
+          "closeMills": 4709,
+          "volume": 34421800
+        },
+        {
+          "at": "2026-07-21T11:20:00+08:00",
+          "openMills": 4709,
+          "highMills": 4722,
+          "lowMills": 4708,
+          "closeMills": 4715,
+          "volume": 31382000
+        },
+        {
+          "at": "2026-07-21T11:25:00+08:00",
+          "openMills": 4715,
+          "highMills": 4717,
+          "lowMills": 4704,
+          "closeMills": 4716,
+          "volume": 20520500
+        },
+        {
+          "at": "2026-07-21T11:30:00+08:00",
+          "openMills": 4716,
+          "highMills": 4729,
+          "lowMills": 4715,
+          "closeMills": 4727,
+          "volume": 43174900
+        },
+        {
+          "at": "2026-07-21T13:05:00+08:00",
+          "openMills": 4727,
+          "highMills": 4754,
+          "lowMills": 4725,
+          "closeMills": 4749,
+          "volume": 129414223
+        },
+        {
+          "at": "2026-07-21T13:10:00+08:00",
+          "openMills": 4750,
+          "highMills": 4756,
+          "lowMills": 4737,
+          "closeMills": 4742,
+          "volume": 52057944
+        },
+        {
+          "at": "2026-07-21T13:15:00+08:00",
+          "openMills": 4742,
+          "highMills": 4747,
+          "lowMills": 4736,
+          "closeMills": 4737,
+          "volume": 55610555
+        },
+        {
+          "at": "2026-07-21T13:20:00+08:00",
+          "openMills": 4737,
+          "highMills": 4740,
+          "lowMills": 4722,
+          "closeMills": 4730,
+          "volume": 47236435
+        },
+        {
+          "at": "2026-07-21T13:25:00+08:00",
+          "openMills": 4730,
+          "highMills": 4732,
+          "lowMills": 4720,
+          "closeMills": 4731,
+          "volume": 33702200
+        },
+        {
+          "at": "2026-07-21T13:30:00+08:00",
+          "openMills": 4731,
+          "highMills": 4742,
+          "lowMills": 4728,
+          "closeMills": 4737,
+          "volume": 21040300
+        },
+        {
+          "at": "2026-07-21T13:35:00+08:00",
+          "openMills": 4739,
+          "highMills": 4745,
+          "lowMills": 4730,
+          "closeMills": 4731,
+          "volume": 24320600
+        },
+        {
+          "at": "2026-07-21T13:40:00+08:00",
+          "openMills": 4731,
+          "highMills": 4742,
+          "lowMills": 4730,
+          "closeMills": 4740,
+          "volume": 35957100
+        },
+        {
+          "at": "2026-07-21T13:45:00+08:00",
+          "openMills": 4741,
+          "highMills": 4749,
+          "lowMills": 4739,
+          "closeMills": 4745,
+          "volume": 24172600
+        },
+        {
+          "at": "2026-07-21T13:50:00+08:00",
+          "openMills": 4745,
+          "highMills": 4754,
+          "lowMills": 4742,
+          "closeMills": 4754,
+          "volume": 30146500
+        },
+        {
+          "at": "2026-07-21T13:55:00+08:00",
+          "openMills": 4754,
+          "highMills": 4762,
+          "lowMills": 4753,
+          "closeMills": 4761,
+          "volume": 40964212
+        },
+        {
+          "at": "2026-07-21T14:00:00+08:00",
+          "openMills": 4762,
+          "highMills": 4764,
+          "lowMills": 4748,
+          "closeMills": 4750,
+          "volume": 32257500
+        },
+        {
+          "at": "2026-07-21T14:05:00+08:00",
+          "openMills": 4750,
+          "highMills": 4765,
+          "lowMills": 4750,
+          "closeMills": 4764,
+          "volume": 17919135
+        },
+        {
+          "at": "2026-07-21T14:10:00+08:00",
+          "openMills": 4764,
+          "highMills": 4771,
+          "lowMills": 4762,
+          "closeMills": 4767,
+          "volume": 35232400
+        },
+        {
+          "at": "2026-07-21T14:15:00+08:00",
+          "openMills": 4768,
+          "highMills": 4770,
+          "lowMills": 4761,
+          "closeMills": 4770,
+          "volume": 40298600
+        },
+        {
+          "at": "2026-07-21T14:20:00+08:00",
+          "openMills": 4771,
+          "highMills": 4776,
+          "lowMills": 4769,
+          "closeMills": 4774,
+          "volume": 53159900
+        },
+        {
+          "at": "2026-07-21T14:25:00+08:00",
+          "openMills": 4773,
+          "highMills": 4774,
+          "lowMills": 4768,
+          "closeMills": 4772,
+          "volume": 55265900
+        },
+        {
+          "at": "2026-07-21T14:30:00+08:00",
+          "openMills": 4772,
+          "highMills": 4774,
+          "lowMills": 4760,
+          "closeMills": 4767,
+          "volume": 59936700
+        },
+        {
+          "at": "2026-07-21T14:35:00+08:00",
+          "openMills": 4767,
+          "highMills": 4775,
+          "lowMills": 4766,
+          "closeMills": 4775,
+          "volume": 60286600
+        },
+        {
+          "at": "2026-07-21T14:40:00+08:00",
+          "openMills": 4775,
+          "highMills": 4782,
+          "lowMills": 4774,
+          "closeMills": 4782,
+          "volume": 85365000
+        },
+        {
+          "at": "2026-07-21T14:45:00+08:00",
+          "openMills": 4782,
+          "highMills": 4788,
+          "lowMills": 4779,
+          "closeMills": 4788,
+          "volume": 65079445
+        },
+        {
+          "at": "2026-07-21T14:50:00+08:00",
+          "openMills": 4788,
+          "highMills": 4789,
+          "lowMills": 4780,
+          "closeMills": 4784,
+          "volume": 65769200
+        },
+        {
+          "at": "2026-07-21T14:55:00+08:00",
+          "openMills": 4784,
+          "highMills": 4788,
+          "lowMills": 4783,
+          "closeMills": 4787,
+          "volume": 58091182
+        },
+        {
+          "at": "2026-07-21T15:00:00+08:00",
+          "openMills": 4787,
+          "highMills": 4789,
+          "lowMills": 4786,
+          "closeMills": 4787,
+          "volume": 34730900
+        },
+        {
+          "at": "2026-07-22T09:35:00+08:00",
+          "openMills": 4750,
+          "highMills": 4790,
+          "lowMills": 4750,
+          "closeMills": 4789,
+          "volume": 118934789
+        },
+        {
+          "at": "2026-07-22T09:40:00+08:00",
+          "openMills": 4789,
+          "highMills": 4790,
+          "lowMills": 4780,
+          "closeMills": 4781,
+          "volume": 58062500
+        },
+        {
+          "at": "2026-07-22T09:45:00+08:00",
+          "openMills": 4781,
+          "highMills": 4790,
+          "lowMills": 4780,
+          "closeMills": 4788,
+          "volume": 59713500
+        },
+        {
+          "at": "2026-07-22T09:50:00+08:00",
+          "openMills": 4789,
+          "highMills": 4800,
+          "lowMills": 4788,
+          "closeMills": 4793,
+          "volume": 53244300
+        },
+        {
+          "at": "2026-07-22T09:55:00+08:00",
+          "openMills": 4793,
+          "highMills": 4801,
+          "lowMills": 4790,
+          "closeMills": 4793,
+          "volume": 66296938
+        },
+        {
+          "at": "2026-07-22T10:00:00+08:00",
+          "openMills": 4791,
+          "highMills": 4806,
+          "lowMills": 4787,
+          "closeMills": 4806,
+          "volume": 54452209
+        },
+        {
+          "at": "2026-07-22T10:05:00+08:00",
+          "openMills": 4806,
+          "highMills": 4810,
+          "lowMills": 4798,
+          "closeMills": 4807,
+          "volume": 46801000
+        },
+        {
+          "at": "2026-07-22T10:10:00+08:00",
+          "openMills": 4806,
+          "highMills": 4810,
+          "lowMills": 4800,
+          "closeMills": 4807,
+          "volume": 35001035
+        },
+        {
+          "at": "2026-07-22T10:15:00+08:00",
+          "openMills": 4807,
+          "highMills": 4813,
+          "lowMills": 4804,
+          "closeMills": 4805,
+          "volume": 30798000
+        },
+        {
+          "at": "2026-07-22T10:20:00+08:00",
+          "openMills": 4805,
+          "highMills": 4813,
+          "lowMills": 4804,
+          "closeMills": 4809,
+          "volume": 16790100
+        },
+        {
+          "at": "2026-07-22T10:25:00+08:00",
+          "openMills": 4810,
+          "highMills": 4817,
+          "lowMills": 4806,
+          "closeMills": 4812,
+          "volume": 27510085
+        },
+        {
+          "at": "2026-07-22T10:30:00+08:00",
+          "openMills": 4811,
+          "highMills": 4817,
+          "lowMills": 4810,
+          "closeMills": 4817,
+          "volume": 18519300
+        },
+        {
+          "at": "2026-07-22T10:35:00+08:00",
+          "openMills": 4815,
+          "highMills": 4817,
+          "lowMills": 4806,
+          "closeMills": 4809,
+          "volume": 26272700
+        },
+        {
+          "at": "2026-07-22T10:40:00+08:00",
+          "openMills": 4809,
+          "highMills": 4813,
+          "lowMills": 4801,
+          "closeMills": 4805,
+          "volume": 27356000
+        },
+        {
+          "at": "2026-07-22T10:45:00+08:00",
+          "openMills": 4804,
+          "highMills": 4808,
+          "lowMills": 4792,
+          "closeMills": 4802,
+          "volume": 29787350
+        },
+        {
+          "at": "2026-07-22T10:50:00+08:00",
+          "openMills": 4802,
+          "highMills": 4811,
+          "lowMills": 4801,
+          "closeMills": 4810,
+          "volume": 14463900
+        },
+        {
+          "at": "2026-07-22T10:55:00+08:00",
+          "openMills": 4809,
+          "highMills": 4820,
+          "lowMills": 4809,
+          "closeMills": 4819,
+          "volume": 26184800
+        },
+        {
+          "at": "2026-07-22T11:00:00+08:00",
+          "openMills": 4819,
+          "highMills": 4819,
+          "lowMills": 4811,
+          "closeMills": 4814,
+          "volume": 9684400
+        },
+        {
+          "at": "2026-07-22T11:05:00+08:00",
+          "openMills": 4815,
+          "highMills": 4815,
+          "lowMills": 4797,
+          "closeMills": 4798,
+          "volume": 12096300
+        },
+        {
+          "at": "2026-07-22T11:10:00+08:00",
+          "openMills": 4797,
+          "highMills": 4803,
+          "lowMills": 4793,
+          "closeMills": 4799,
+          "volume": 17408300
+        }
+      ]
+    },
+    "batch-session/batch-report-2-E2": {
+      "sessionId": "batch-session",
+      "version": 6,
+      "symbol": "510300",
+      "fillId": "batch-report-2-E2",
+      "decisionAt": "2026-07-22T11:20:00+08:00",
+      "anchorAt": "2026-07-22T11:25:00+08:00",
+      "bars": [
+        {
+          "at": "2026-07-21T09:35:00+08:00",
+          "openMills": 4677,
+          "highMills": 4679,
+          "lowMills": 4651,
+          "closeMills": 4667,
+          "volume": 122100880
+        },
+        {
+          "at": "2026-07-21T09:40:00+08:00",
+          "openMills": 4668,
+          "highMills": 4678,
+          "lowMills": 4665,
+          "closeMills": 4665,
+          "volume": 70141537
+        },
+        {
+          "at": "2026-07-21T09:45:00+08:00",
+          "openMills": 4667,
+          "highMills": 4676,
+          "lowMills": 4663,
+          "closeMills": 4668,
+          "volume": 56159800
+        },
+        {
+          "at": "2026-07-21T09:50:00+08:00",
+          "openMills": 4668,
+          "highMills": 4677,
+          "lowMills": 4663,
+          "closeMills": 4667,
+          "volume": 53571900
+        },
+        {
+          "at": "2026-07-21T09:55:00+08:00",
+          "openMills": 4665,
+          "highMills": 4668,
+          "lowMills": 4655,
+          "closeMills": 4658,
+          "volume": 62212300
+        },
+        {
+          "at": "2026-07-21T10:00:00+08:00",
+          "openMills": 4658,
+          "highMills": 4662,
+          "lowMills": 4641,
+          "closeMills": 4650,
+          "volume": 106634100
+        },
+        {
+          "at": "2026-07-21T10:05:00+08:00",
+          "openMills": 4650,
+          "highMills": 4653,
+          "lowMills": 4633,
+          "closeMills": 4635,
+          "volume": 131641900
+        },
+        {
+          "at": "2026-07-21T10:10:00+08:00",
+          "openMills": 4635,
+          "highMills": 4647,
+          "lowMills": 4622,
+          "closeMills": 4625,
+          "volume": 134685400
+        },
+        {
+          "at": "2026-07-21T10:15:00+08:00",
+          "openMills": 4625,
+          "highMills": 4635,
+          "lowMills": 4617,
+          "closeMills": 4635,
+          "volume": 87641174
+        },
+        {
+          "at": "2026-07-21T10:20:00+08:00",
+          "openMills": 4635,
+          "highMills": 4645,
+          "lowMills": 4631,
+          "closeMills": 4633,
+          "volume": 48770000
+        },
+        {
+          "at": "2026-07-21T10:25:00+08:00",
+          "openMills": 4633,
+          "highMills": 4666,
+          "lowMills": 4632,
+          "closeMills": 4666,
+          "volume": 54718600
+        },
+        {
+          "at": "2026-07-21T10:30:00+08:00",
+          "openMills": 4666,
+          "highMills": 4673,
+          "lowMills": 4657,
+          "closeMills": 4669,
+          "volume": 47080000
+        },
+        {
+          "at": "2026-07-21T10:35:00+08:00",
+          "openMills": 4670,
+          "highMills": 4684,
+          "lowMills": 4667,
+          "closeMills": 4679,
+          "volume": 55182400
+        },
+        {
+          "at": "2026-07-21T10:40:00+08:00",
+          "openMills": 4679,
+          "highMills": 4690,
+          "lowMills": 4675,
+          "closeMills": 4684,
+          "volume": 66802400
+        },
+        {
+          "at": "2026-07-21T10:45:00+08:00",
+          "openMills": 4684,
+          "highMills": 4685,
+          "lowMills": 4670,
+          "closeMills": 4671,
+          "volume": 66223400
+        },
+        {
+          "at": "2026-07-21T10:50:00+08:00",
+          "openMills": 4671,
+          "highMills": 4696,
+          "lowMills": 4670,
+          "closeMills": 4695,
+          "volume": 49506560
+        },
+        {
+          "at": "2026-07-21T10:55:00+08:00",
+          "openMills": 4695,
+          "highMills": 4706,
+          "lowMills": 4684,
+          "closeMills": 4705,
+          "volume": 125062000
+        },
+        {
+          "at": "2026-07-21T11:00:00+08:00",
+          "openMills": 4705,
+          "highMills": 4710,
+          "lowMills": 4702,
+          "closeMills": 4703,
+          "volume": 46821814
+        },
+        {
+          "at": "2026-07-21T11:05:00+08:00",
+          "openMills": 4704,
+          "highMills": 4718,
+          "lowMills": 4703,
+          "closeMills": 4717,
+          "volume": 30512100
+        },
+        {
+          "at": "2026-07-21T11:10:00+08:00",
+          "openMills": 4717,
+          "highMills": 4726,
+          "lowMills": 4709,
+          "closeMills": 4724,
+          "volume": 35849516
+        },
+        {
+          "at": "2026-07-21T11:15:00+08:00",
+          "openMills": 4724,
+          "highMills": 4724,
+          "lowMills": 4708,
+          "closeMills": 4709,
+          "volume": 34421800
+        },
+        {
+          "at": "2026-07-21T11:20:00+08:00",
+          "openMills": 4709,
+          "highMills": 4722,
+          "lowMills": 4708,
+          "closeMills": 4715,
+          "volume": 31382000
+        },
+        {
+          "at": "2026-07-21T11:25:00+08:00",
+          "openMills": 4715,
+          "highMills": 4717,
+          "lowMills": 4704,
+          "closeMills": 4716,
+          "volume": 20520500
+        },
+        {
+          "at": "2026-07-21T11:30:00+08:00",
+          "openMills": 4716,
+          "highMills": 4729,
+          "lowMills": 4715,
+          "closeMills": 4727,
+          "volume": 43174900
+        },
+        {
+          "at": "2026-07-21T13:05:00+08:00",
+          "openMills": 4727,
+          "highMills": 4754,
+          "lowMills": 4725,
+          "closeMills": 4749,
+          "volume": 129414223
+        },
+        {
+          "at": "2026-07-21T13:10:00+08:00",
+          "openMills": 4750,
+          "highMills": 4756,
+          "lowMills": 4737,
+          "closeMills": 4742,
+          "volume": 52057944
+        },
+        {
+          "at": "2026-07-21T13:15:00+08:00",
+          "openMills": 4742,
+          "highMills": 4747,
+          "lowMills": 4736,
+          "closeMills": 4737,
+          "volume": 55610555
+        },
+        {
+          "at": "2026-07-21T13:20:00+08:00",
+          "openMills": 4737,
+          "highMills": 4740,
+          "lowMills": 4722,
+          "closeMills": 4730,
+          "volume": 47236435
+        },
+        {
+          "at": "2026-07-21T13:25:00+08:00",
+          "openMills": 4730,
+          "highMills": 4732,
+          "lowMills": 4720,
+          "closeMills": 4731,
+          "volume": 33702200
+        },
+        {
+          "at": "2026-07-21T13:30:00+08:00",
+          "openMills": 4731,
+          "highMills": 4742,
+          "lowMills": 4728,
+          "closeMills": 4737,
+          "volume": 21040300
+        },
+        {
+          "at": "2026-07-21T13:35:00+08:00",
+          "openMills": 4739,
+          "highMills": 4745,
+          "lowMills": 4730,
+          "closeMills": 4731,
+          "volume": 24320600
+        },
+        {
+          "at": "2026-07-21T13:40:00+08:00",
+          "openMills": 4731,
+          "highMills": 4742,
+          "lowMills": 4730,
+          "closeMills": 4740,
+          "volume": 35957100
+        },
+        {
+          "at": "2026-07-21T13:45:00+08:00",
+          "openMills": 4741,
+          "highMills": 4749,
+          "lowMills": 4739,
+          "closeMills": 4745,
+          "volume": 24172600
+        },
+        {
+          "at": "2026-07-21T13:50:00+08:00",
+          "openMills": 4745,
+          "highMills": 4754,
+          "lowMills": 4742,
+          "closeMills": 4754,
+          "volume": 30146500
+        },
+        {
+          "at": "2026-07-21T13:55:00+08:00",
+          "openMills": 4754,
+          "highMills": 4762,
+          "lowMills": 4753,
+          "closeMills": 4761,
+          "volume": 40964212
+        },
+        {
+          "at": "2026-07-21T14:00:00+08:00",
+          "openMills": 4762,
+          "highMills": 4764,
+          "lowMills": 4748,
+          "closeMills": 4750,
+          "volume": 32257500
+        },
+        {
+          "at": "2026-07-21T14:05:00+08:00",
+          "openMills": 4750,
+          "highMills": 4765,
+          "lowMills": 4750,
+          "closeMills": 4764,
+          "volume": 17919135
+        },
+        {
+          "at": "2026-07-21T14:10:00+08:00",
+          "openMills": 4764,
+          "highMills": 4771,
+          "lowMills": 4762,
+          "closeMills": 4767,
+          "volume": 35232400
+        },
+        {
+          "at": "2026-07-21T14:15:00+08:00",
+          "openMills": 4768,
+          "highMills": 4770,
+          "lowMills": 4761,
+          "closeMills": 4770,
+          "volume": 40298600
+        },
+        {
+          "at": "2026-07-21T14:20:00+08:00",
+          "openMills": 4771,
+          "highMills": 4776,
+          "lowMills": 4769,
+          "closeMills": 4774,
+          "volume": 53159900
+        },
+        {
+          "at": "2026-07-21T14:25:00+08:00",
+          "openMills": 4773,
+          "highMills": 4774,
+          "lowMills": 4768,
+          "closeMills": 4772,
+          "volume": 55265900
+        },
+        {
+          "at": "2026-07-21T14:30:00+08:00",
+          "openMills": 4772,
+          "highMills": 4774,
+          "lowMills": 4760,
+          "closeMills": 4767,
+          "volume": 59936700
+        },
+        {
+          "at": "2026-07-21T14:35:00+08:00",
+          "openMills": 4767,
+          "highMills": 4775,
+          "lowMills": 4766,
+          "closeMills": 4775,
+          "volume": 60286600
+        },
+        {
+          "at": "2026-07-21T14:40:00+08:00",
+          "openMills": 4775,
+          "highMills": 4782,
+          "lowMills": 4774,
+          "closeMills": 4782,
+          "volume": 85365000
+        },
+        {
+          "at": "2026-07-21T14:45:00+08:00",
+          "openMills": 4782,
+          "highMills": 4788,
+          "lowMills": 4779,
+          "closeMills": 4788,
+          "volume": 65079445
+        },
+        {
+          "at": "2026-07-21T14:50:00+08:00",
+          "openMills": 4788,
+          "highMills": 4789,
+          "lowMills": 4780,
+          "closeMills": 4784,
+          "volume": 65769200
+        },
+        {
+          "at": "2026-07-21T14:55:00+08:00",
+          "openMills": 4784,
+          "highMills": 4788,
+          "lowMills": 4783,
+          "closeMills": 4787,
+          "volume": 58091182
+        },
+        {
+          "at": "2026-07-21T15:00:00+08:00",
+          "openMills": 4787,
+          "highMills": 4789,
+          "lowMills": 4786,
+          "closeMills": 4787,
+          "volume": 34730900
+        },
+        {
+          "at": "2026-07-22T09:35:00+08:00",
+          "openMills": 4750,
+          "highMills": 4790,
+          "lowMills": 4750,
+          "closeMills": 4789,
+          "volume": 118934789
+        },
+        {
+          "at": "2026-07-22T09:40:00+08:00",
+          "openMills": 4789,
+          "highMills": 4790,
+          "lowMills": 4780,
+          "closeMills": 4781,
+          "volume": 58062500
+        },
+        {
+          "at": "2026-07-22T09:45:00+08:00",
+          "openMills": 4781,
+          "highMills": 4790,
+          "lowMills": 4780,
+          "closeMills": 4788,
+          "volume": 59713500
+        },
+        {
+          "at": "2026-07-22T09:50:00+08:00",
+          "openMills": 4789,
+          "highMills": 4800,
+          "lowMills": 4788,
+          "closeMills": 4793,
+          "volume": 53244300
+        },
+        {
+          "at": "2026-07-22T09:55:00+08:00",
+          "openMills": 4793,
+          "highMills": 4801,
+          "lowMills": 4790,
+          "closeMills": 4793,
+          "volume": 66296938
+        },
+        {
+          "at": "2026-07-22T10:00:00+08:00",
+          "openMills": 4791,
+          "highMills": 4806,
+          "lowMills": 4787,
+          "closeMills": 4806,
+          "volume": 54452209
+        },
+        {
+          "at": "2026-07-22T10:05:00+08:00",
+          "openMills": 4806,
+          "highMills": 4810,
+          "lowMills": 4798,
+          "closeMills": 4807,
+          "volume": 46801000
+        },
+        {
+          "at": "2026-07-22T10:10:00+08:00",
+          "openMills": 4806,
+          "highMills": 4810,
+          "lowMills": 4800,
+          "closeMills": 4807,
+          "volume": 35001035
+        },
+        {
+          "at": "2026-07-22T10:15:00+08:00",
+          "openMills": 4807,
+          "highMills": 4813,
+          "lowMills": 4804,
+          "closeMills": 4805,
+          "volume": 30798000
+        },
+        {
+          "at": "2026-07-22T10:20:00+08:00",
+          "openMills": 4805,
+          "highMills": 4813,
+          "lowMills": 4804,
+          "closeMills": 4809,
+          "volume": 16790100
+        },
+        {
+          "at": "2026-07-22T10:25:00+08:00",
+          "openMills": 4810,
+          "highMills": 4817,
+          "lowMills": 4806,
+          "closeMills": 4812,
+          "volume": 27510085
+        },
+        {
+          "at": "2026-07-22T10:30:00+08:00",
+          "openMills": 4811,
+          "highMills": 4817,
+          "lowMills": 4810,
+          "closeMills": 4817,
+          "volume": 18519300
+        },
+        {
+          "at": "2026-07-22T10:35:00+08:00",
+          "openMills": 4815,
+          "highMills": 4817,
+          "lowMills": 4806,
+          "closeMills": 4809,
+          "volume": 26272700
+        },
+        {
+          "at": "2026-07-22T10:40:00+08:00",
+          "openMills": 4809,
+          "highMills": 4813,
+          "lowMills": 4801,
+          "closeMills": 4805,
+          "volume": 27356000
+        },
+        {
+          "at": "2026-07-22T10:45:00+08:00",
+          "openMills": 4804,
+          "highMills": 4808,
+          "lowMills": 4792,
+          "closeMills": 4802,
+          "volume": 29787350
+        },
+        {
+          "at": "2026-07-22T10:50:00+08:00",
+          "openMills": 4802,
+          "highMills": 4811,
+          "lowMills": 4801,
+          "closeMills": 4810,
+          "volume": 14463900
+        },
+        {
+          "at": "2026-07-22T10:55:00+08:00",
+          "openMills": 4809,
+          "highMills": 4820,
+          "lowMills": 4809,
+          "closeMills": 4819,
+          "volume": 26184800
+        },
+        {
+          "at": "2026-07-22T11:00:00+08:00",
+          "openMills": 4819,
+          "highMills": 4819,
+          "lowMills": 4811,
+          "closeMills": 4814,
+          "volume": 9684400
+        },
+        {
+          "at": "2026-07-22T11:05:00+08:00",
+          "openMills": 4815,
+          "highMills": 4815,
+          "lowMills": 4797,
+          "closeMills": 4798,
+          "volume": 12096300
+        },
+        {
+          "at": "2026-07-22T11:10:00+08:00",
+          "openMills": 4797,
+          "highMills": 4803,
+          "lowMills": 4793,
+          "closeMills": 4799,
+          "volume": 17408300
+        },
+        {
+          "at": "2026-07-22T11:15:00+08:00",
+          "openMills": 4798,
+          "highMills": 4807,
+          "lowMills": 4796,
+          "closeMills": 4802,
+          "volume": 9237600
+        },
+        {
+          "at": "2026-07-22T11:20:00+08:00",
+          "openMills": 4802,
+          "highMills": 4808,
+          "lowMills": 4801,
+          "closeMills": 4806,
+          "volume": 7216400
+        },
+        {
+          "at": "2026-07-22T11:25:00+08:00",
+          "openMills": 4807,
+          "highMills": 4816,
+          "lowMills": 4806,
+          "closeMills": 4814,
+          "volume": 11957000
+        }
+      ]
+    }
+  },
+  "states": {
+    "PENDING": {
+      "id": "sample-report-1",
+      "symbol": "600519",
+      "status": "PENDING",
+      "openingFillId": "sample-report-1-E1",
+      "closingFillId": "sample-report-1-E2",
+      "cutoffAt": "2026-07-22T13:30:00+08:00",
+      "cutoffVersion": 12,
+      "realizedMills": null,
+      "sessionId": "sample-session",
+      "datasetId": "a29683a1fa82b5a6e6d1f334ba4eda34a25ed2d85251de08aaa34d010c9d2183",
+      "rulesVersion": "replay-1",
+      "cutoffSeq": 77,
+      "plan": null,
+      "metrics": null,
+      "evidence": [],
+      "content": null,
+      "limitations": [
+        "仅按五分钟收盘估值，成交费用按零计算。"
+      ],
+      "failureCode": null,
+      "retryable": false
+    },
+    "DEGRADED": {
+      "id": "sample-report-1",
+      "symbol": "600519",
+      "status": "DEGRADED",
+      "openingFillId": "sample-report-1-E1",
+      "closingFillId": "sample-report-1-E2",
+      "cutoffAt": "2026-07-22T13:30:00+08:00",
+      "cutoffVersion": 12,
+      "realizedMills": 330600,
+      "sessionId": "sample-session",
+      "datasetId": "a29683a1fa82b5a6e6d1f334ba4eda34a25ed2d85251de08aaa34d010c9d2183",
+      "rulesVersion": "replay-1",
+      "cutoffSeq": 77,
+      "plan": {
+        "reason": "观察开盘后的波动",
+        "targetWeightBps": 3000,
+        "holdingBars": 11,
+        "decisionVersion": 0,
+        "decisionSeq": 65,
+        "decisionAt": "2026-07-22T11:00:00+08:00",
+        "decisionCloseMills": 1293990
+      },
+      "metrics": {
+        "holdingBars": 11,
+        "spentMills": 77639400,
+        "realizedMills": 330600,
+        "returnBps": 43,
+        "entryWeightBps": 7761,
+        "deviationBps": 4761,
+        "lowAt": "2026-07-22T11:15:00+08:00",
+        "lowCloseMills": 1286360,
+        "lowUnrealizedMills": -457800,
+        "path": [
+          {
+            "at": "2026-07-22T11:00:00+08:00",
+            "pnlMills": 0
+          },
+          {
+            "at": "2026-07-22T11:05:00+08:00",
+            "pnlMills": -131400
+          },
+          {
+            "at": "2026-07-22T11:10:00+08:00",
+            "pnlMills": -166200
+          },
+          {
+            "at": "2026-07-22T11:15:00+08:00",
+            "pnlMills": -457800
+          },
+          {
+            "at": "2026-07-22T11:20:00+08:00",
+            "pnlMills": -444600
+          },
+          {
+            "at": "2026-07-22T11:25:00+08:00",
+            "pnlMills": -299400
+          },
+          {
+            "at": "2026-07-22T11:30:00+08:00",
+            "pnlMills": -411600
+          },
+          {
+            "at": "2026-07-22T13:05:00+08:00",
+            "pnlMills": -359400
+          },
+          {
+            "at": "2026-07-22T13:10:00+08:00",
+            "pnlMills": -372000
+          },
+          {
+            "at": "2026-07-22T13:15:00+08:00",
+            "pnlMills": -265800
+          },
+          {
+            "at": "2026-07-22T13:20:00+08:00",
+            "pnlMills": -148200
+          },
+          {
+            "at": "2026-07-22T13:25:00+08:00",
+            "pnlMills": 330000
+          },
+          {
+            "at": "2026-07-22T13:30:00+08:00",
+            "pnlMills": 330600
+          }
+        ],
+        "trial": {
+          "maxQty": 77,
+          "actualQty": 60,
+          "plannedQty": 23,
+          "plannedRealizedMills": 126730,
+          "plannedLowMills": -175490,
+          "plannedWeightBps": 2973,
+          "decisionTotalMills": 100000000,
+          "entryTotalMills": 99868600,
+          "entryCloseMills": 1291800,
+          "decisionCloseMills": 1293990
+        },
+        "trialReason": null
+      },
+      "evidence": [
+        {
+          "id": "E1",
+          "fill": {
+            "plan": {
+              "reason": "观察开盘后的波动",
+              "targetWeightBps": 3000,
+              "holdingBars": 11,
+              "decisionVersion": 0,
+              "decisionSeq": 65,
+              "decisionAt": "2026-07-22T11:00:00+08:00",
+              "decisionCloseMills": 1293990
+            },
+            "id": "sample-report-1-E1",
+            "symbol": "600519",
+            "side": "BUY",
+            "quantity": 60,
+            "barEndAt": "2026-07-22T11:05:00+08:00",
+            "priceMills": 1293990,
+            "amountMills": 77639400,
+            "realizedMills": null,
+            "cashAfterMills": 22360600
+          },
+          "decisionAt": "2026-07-22T11:00:00+08:00",
+          "remainingQuantity": 60,
+          "remainingCostMills": 77639400
+        },
+        {
+          "id": "E2",
+          "fill": {
+            "plan": null,
+            "id": "sample-report-1-E2",
+            "symbol": "600519",
+            "side": "SELL",
+            "quantity": 60,
+            "barEndAt": "2026-07-22T13:30:00+08:00",
+            "priceMills": 1299500,
+            "amountMills": 77970000,
+            "realizedMills": 330600,
+            "cashAfterMills": 100330600
+          },
+          "decisionAt": "2026-07-22T13:25:00+08:00",
+          "remainingQuantity": 0,
+          "remainingCostMills": 0
+        }
+      ],
+      "content": null,
+      "limitations": [
+        "仅按五分钟收盘估值，成交费用按零计算。",
+        "解释不可用，仅展示已核算的结果。"
+      ],
+      "failureCode": "MODEL_DISABLED",
+      "retryable": true
+    },
+    "PROCESSING": {
+      "id": "sample-report-1",
+      "symbol": "600519",
+      "status": "PROCESSING",
+      "openingFillId": "sample-report-1-E1",
+      "closingFillId": "sample-report-1-E2",
+      "cutoffAt": "2026-07-22T13:30:00+08:00",
+      "cutoffVersion": 12,
+      "realizedMills": 330600,
+      "sessionId": "sample-session",
+      "datasetId": "a29683a1fa82b5a6e6d1f334ba4eda34a25ed2d85251de08aaa34d010c9d2183",
+      "rulesVersion": "replay-1",
+      "cutoffSeq": 77,
+      "plan": {
+        "reason": "观察开盘后的波动",
+        "targetWeightBps": 3000,
+        "holdingBars": 11,
+        "decisionVersion": 0,
+        "decisionSeq": 65,
+        "decisionAt": "2026-07-22T11:00:00+08:00",
+        "decisionCloseMills": 1293990
+      },
+      "metrics": {
+        "holdingBars": 11,
+        "spentMills": 77639400,
+        "realizedMills": 330600,
+        "returnBps": 43,
+        "entryWeightBps": 7761,
+        "deviationBps": 4761,
+        "lowAt": "2026-07-22T11:15:00+08:00",
+        "lowCloseMills": 1286360,
+        "lowUnrealizedMills": -457800,
+        "path": [
+          {
+            "at": "2026-07-22T11:00:00+08:00",
+            "pnlMills": 0
+          },
+          {
+            "at": "2026-07-22T11:05:00+08:00",
+            "pnlMills": -131400
+          },
+          {
+            "at": "2026-07-22T11:10:00+08:00",
+            "pnlMills": -166200
+          },
+          {
+            "at": "2026-07-22T11:15:00+08:00",
+            "pnlMills": -457800
+          },
+          {
+            "at": "2026-07-22T11:20:00+08:00",
+            "pnlMills": -444600
+          },
+          {
+            "at": "2026-07-22T11:25:00+08:00",
+            "pnlMills": -299400
+          },
+          {
+            "at": "2026-07-22T11:30:00+08:00",
+            "pnlMills": -411600
+          },
+          {
+            "at": "2026-07-22T13:05:00+08:00",
+            "pnlMills": -359400
+          },
+          {
+            "at": "2026-07-22T13:10:00+08:00",
+            "pnlMills": -372000
+          },
+          {
+            "at": "2026-07-22T13:15:00+08:00",
+            "pnlMills": -265800
+          },
+          {
+            "at": "2026-07-22T13:20:00+08:00",
+            "pnlMills": -148200
+          },
+          {
+            "at": "2026-07-22T13:25:00+08:00",
+            "pnlMills": 330000
+          },
+          {
+            "at": "2026-07-22T13:30:00+08:00",
+            "pnlMills": 330600
+          }
+        ],
+        "trial": {
+          "maxQty": 77,
+          "actualQty": 60,
+          "plannedQty": 23,
+          "plannedRealizedMills": 126730,
+          "plannedLowMills": -175490,
+          "plannedWeightBps": 2973,
+          "decisionTotalMills": 100000000,
+          "entryTotalMills": 99868600,
+          "entryCloseMills": 1291800,
+          "decisionCloseMills": 1293990
+        },
+        "trialReason": null
+      },
+      "evidence": [
+        {
+          "id": "E1",
+          "fill": {
+            "plan": {
+              "reason": "观察开盘后的波动",
+              "targetWeightBps": 3000,
+              "holdingBars": 11,
+              "decisionVersion": 0,
+              "decisionSeq": 65,
+              "decisionAt": "2026-07-22T11:00:00+08:00",
+              "decisionCloseMills": 1293990
+            },
+            "id": "sample-report-1-E1",
+            "symbol": "600519",
+            "side": "BUY",
+            "quantity": 60,
+            "barEndAt": "2026-07-22T11:05:00+08:00",
+            "priceMills": 1293990,
+            "amountMills": 77639400,
+            "realizedMills": null,
+            "cashAfterMills": 22360600
+          },
+          "decisionAt": "2026-07-22T11:00:00+08:00",
+          "remainingQuantity": 60,
+          "remainingCostMills": 77639400
+        },
+        {
+          "id": "E2",
+          "fill": {
+            "plan": null,
+            "id": "sample-report-1-E2",
+            "symbol": "600519",
+            "side": "SELL",
+            "quantity": 60,
+            "barEndAt": "2026-07-22T13:30:00+08:00",
+            "priceMills": 1299500,
+            "amountMills": 77970000,
+            "realizedMills": 330600,
+            "cashAfterMills": 100330600
+          },
+          "decisionAt": "2026-07-22T13:25:00+08:00",
+          "remainingQuantity": 0,
+          "remainingCostMills": 0
+        }
+      ],
+      "content": null,
+      "limitations": [
+        "仅按五分钟收盘估值，成交费用按零计算。"
+      ],
+      "failureCode": null,
+      "retryable": false
+    },
+    "READY": {
+      "id": "sample-report-1",
+      "symbol": "600519",
+      "status": "READY",
+      "openingFillId": "sample-report-1-E1",
+      "closingFillId": "sample-report-1-E2",
+      "cutoffAt": "2026-07-22T13:30:00+08:00",
+      "cutoffVersion": 12,
+      "realizedMills": 330600,
+      "sessionId": "sample-session",
+      "datasetId": "a29683a1fa82b5a6e6d1f334ba4eda34a25ed2d85251de08aaa34d010c9d2183",
+      "rulesVersion": "replay-1",
+      "cutoffSeq": 77,
+      "plan": {
+        "reason": "观察开盘后的波动",
+        "targetWeightBps": 3000,
+        "holdingBars": 11,
+        "decisionVersion": 0,
+        "decisionSeq": 65,
+        "decisionAt": "2026-07-22T11:00:00+08:00",
+        "decisionCloseMills": 1293990
+      },
+      "metrics": {
+        "holdingBars": 11,
+        "spentMills": 77639400,
+        "realizedMills": 330600,
+        "returnBps": 43,
+        "entryWeightBps": 7761,
+        "deviationBps": 4761,
+        "lowAt": "2026-07-22T11:15:00+08:00",
+        "lowCloseMills": 1286360,
+        "lowUnrealizedMills": -457800,
+        "path": [
+          {
+            "at": "2026-07-22T11:00:00+08:00",
+            "pnlMills": 0
+          },
+          {
+            "at": "2026-07-22T11:05:00+08:00",
+            "pnlMills": -131400
+          },
+          {
+            "at": "2026-07-22T11:10:00+08:00",
+            "pnlMills": -166200
+          },
+          {
+            "at": "2026-07-22T11:15:00+08:00",
+            "pnlMills": -457800
+          },
+          {
+            "at": "2026-07-22T11:20:00+08:00",
+            "pnlMills": -444600
+          },
+          {
+            "at": "2026-07-22T11:25:00+08:00",
+            "pnlMills": -299400
+          },
+          {
+            "at": "2026-07-22T11:30:00+08:00",
+            "pnlMills": -411600
+          },
+          {
+            "at": "2026-07-22T13:05:00+08:00",
+            "pnlMills": -359400
+          },
+          {
+            "at": "2026-07-22T13:10:00+08:00",
+            "pnlMills": -372000
+          },
+          {
+            "at": "2026-07-22T13:15:00+08:00",
+            "pnlMills": -265800
+          },
+          {
+            "at": "2026-07-22T13:20:00+08:00",
+            "pnlMills": -148200
+          },
+          {
+            "at": "2026-07-22T13:25:00+08:00",
+            "pnlMills": 330000
+          },
+          {
+            "at": "2026-07-22T13:30:00+08:00",
+            "pnlMills": 330600
+          }
+        ],
+        "trial": {
+          "maxQty": 77,
+          "actualQty": 60,
+          "plannedQty": 23,
+          "plannedRealizedMills": 126730,
+          "plannedLowMills": -175490,
+          "plannedWeightBps": 2973,
+          "decisionTotalMills": 100000000,
+          "entryTotalMills": 99868600,
+          "entryCloseMills": 1291800,
+          "decisionCloseMills": 1293990
+        },
+        "trialReason": null
+      },
+      "evidence": [
+        {
+          "id": "E1",
+          "fill": {
+            "plan": {
+              "reason": "观察开盘后的波动",
+              "targetWeightBps": 3000,
+              "holdingBars": 11,
+              "decisionVersion": 0,
+              "decisionSeq": 65,
+              "decisionAt": "2026-07-22T11:00:00+08:00",
+              "decisionCloseMills": 1293990
+            },
+            "id": "sample-report-1-E1",
+            "symbol": "600519",
+            "side": "BUY",
+            "quantity": 60,
+            "barEndAt": "2026-07-22T11:05:00+08:00",
+            "priceMills": 1293990,
+            "amountMills": 77639400,
+            "realizedMills": null,
+            "cashAfterMills": 22360600
+          },
+          "decisionAt": "2026-07-22T11:00:00+08:00",
+          "remainingQuantity": 60,
+          "remainingCostMills": 77639400
+        },
+        {
+          "id": "E2",
+          "fill": {
+            "plan": null,
+            "id": "sample-report-1-E2",
+            "symbol": "600519",
+            "side": "SELL",
+            "quantity": 60,
+            "barEndAt": "2026-07-22T13:30:00+08:00",
+            "priceMills": 1299500,
+            "amountMills": 77970000,
+            "realizedMills": 330600,
+            "cashAfterMills": 100330600
+          },
+          "decisionAt": "2026-07-22T13:25:00+08:00",
+          "remainingQuantity": 0,
+          "remainingCostMills": 0
+        }
+      ],
+      "content": {
+        "model": "offline-test",
+        "promptVersion": "replay-observations-v1",
+        "findings": [
+          {
+            "code": "OVER_TARGET",
+            "evidenceIds": [
+              "E1"
+            ],
+            "text": "计划仓位 30.00%，建仓当根收盘仓位 77.61%，高出计划 47.61 个百分点。可核对首次买入数量与计划预算。",
+            "topic": "仓位偏差"
+          }
+        ]
+      },
+      "limitations": [
+        "仅按五分钟收盘估值，成交费用按零计算。"
+      ],
+      "failureCode": null,
+      "retryable": false
+    },
+    "FAILED": {
+      "id": "sample-report-1",
+      "symbol": "600519",
+      "status": "FAILED",
+      "openingFillId": "sample-report-1-E1",
+      "closingFillId": "sample-report-1-E2",
+      "cutoffAt": "2026-07-22T13:30:00+08:00",
+      "cutoffVersion": 12,
+      "realizedMills": null,
+      "sessionId": "sample-session",
+      "datasetId": "a29683a1fa82b5a6e6d1f334ba4eda34a25ed2d85251de08aaa34d010c9d2183",
+      "rulesVersion": "replay-1",
+      "cutoffSeq": 77,
+      "plan": null,
+      "metrics": null,
+      "evidence": [],
+      "content": null,
+      "limitations": [
+        "核算未通过，请检查行情和成交流水。"
+      ],
+      "failureCode": "CALCULATION_FAILED",
+      "retryable": true
+    }
+  },
+  "errors": {
+    "missingMarket": {
+      "status": 503,
+      "body": {
+        "code": "MARKET_DATA_UNAVAILABLE",
+        "message": "行情数据尚未导入或不完整"
+      }
+    },
+    "denied": {
+      "status": 404,
+      "body": {
+        "code": "NOT_FOUND",
+        "message": "找不到该成交"
+      }
+    },
+    "retry": {
+      "status": 409,
+      "body": {
+        "code": "REPORT_NOT_RETRYABLE",
+        "message": "该报告无需重试"
+      }
+    }
+  }
+}
