@@ -67,7 +67,7 @@ node --experimental-strip-types tests/replay.mjs http://127.0.0.1:8000/api/v1
 
 ## 功能范围
 
-Web 回放支持贵州茅台和沪深300ETF 共用资金、分批买卖、记录计划和按标的清仓复盘。自由投资已接入 FastAPI 的历史样本与盘中模拟。后端报告支持离线核算、成交证据和模型辅助分析，完整报告面板尚未接入。
+Web 回放支持贵州茅台和沪深300ETF 共用资金、分批买卖、记录计划和按标的清仓复盘。自由投资已接入 FastAPI 的历史样本与盘中模拟。清仓后可在复盘页查看服务端报告、成交证据和可降级的模型分析。
 
 - Web 设计与自由投资界面的初始版本保存在标签 `v0.1.0-web-design` 和 `v0.2.0-invest-ui`。
 - [行情验证](./market-lab/intraday/README.md) · [离线引擎](./replay/README.md) · [报告接口类型](./server/app/report_schema.py)

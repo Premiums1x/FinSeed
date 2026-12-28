@@ -32,8 +32,10 @@ def retry(db, rid):
     if not job:
         raise ApiError(404, "NOT_FOUND", "找不到该报告")
     report = db.get(Report, rid)
+    if report.failure == "HISTORICAL":
+        raise ApiError(409, "REPORT_NOT_RETRYABLE", "该报告无需重试")
     if report.status in ("DEGRADED", "FAILED"):
-        job.attempts, job.due, job.token, job.offline = 0, now(), None, False
+        job.attempts, job.due, job.token = 0, now(), None
         report.status, report.failure = "PENDING", None
     elif report.status not in ("PENDING", "PROCESSING"):
         raise ApiError(409, "REPORT_NOT_RETRYABLE", "该报告无需重试")

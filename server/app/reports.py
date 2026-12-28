@@ -154,7 +154,7 @@ def detail(db, r):
         "cutoffSeq": r.cutoff_seq,
         "content": r.content,
         "failureCode": r.failure,
-        "retryable": r.status in ("DEGRADED", "FAILED"),
+        "retryable": r.status in ("DEGRADED", "FAILED") and r.failure != "HISTORICAL",
         "limitations": limitations,
         **(r.packet or {"metrics": None, "evidence": [], "plan": None}),
     }

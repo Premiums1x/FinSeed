@@ -153,6 +153,12 @@ def test_old_and_rollback(client, engine, monkeypatch):
     assert jobs.process(engine, rid, provider=lambda _: pytest.fail("must stay offline"))
     r = client.get(BASE + rid).json()
     assert r["metrics"]["holdingBars"] == 31 and r["failureCode"] == "HISTORICAL"
+    assert r["retryable"] is False
+    retry = client.post(BASE + rid + "/retry")
+    assert retry.status_code == 409 and retry.json()["code"] == "REPORT_NOT_RETRYABLE"
+    with Session(engine) as db:
+        assert db.get(ReviewJob, rid).offline
+        assert db.get(Report, rid).status == "DEGRADED"
 
 
 def test_zero_plan(client, engine):

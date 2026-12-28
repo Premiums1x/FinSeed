@@ -4,7 +4,7 @@ from threading import Event
 
 import pytest
 from sqlalchemy.orm import Session
-from test_reports import BASE, short, showcase
+from test_reports import BASE, items, short, showcase
 
 from app import cycles
 from app import review_jobs as jobs
@@ -106,6 +106,45 @@ def test_timeout_and_recovery(client, engine):
     jobs.process(engine, rid, Stub())
     r = client.get(BASE + rid).json()
     assert r["content"]["findings"][0]["code"] == "OVER_TARGET"
+
+
+def test_offline_retry_stays_numeric(client, engine, monkeypatch):
+    p = new_legacy_closed(client, engine, monkeypatch)
+    rid = items(client, p)[0]["id"]
+    with monkeypatch.context() as mp:
+
+        def fail(*args):
+            raise ArithmeticError()
+
+        mp.setattr(jobs.reports, "build", fail)
+        for _ in range(3):
+            expire(engine, rid)
+            assert jobs.process(engine, rid, provider=lambda _: pytest.fail("must stay offline"))
+    failed = client.get(BASE + rid).json()
+    assert failed["status"] == "FAILED" and failed["retryable"] is True
+    retried = client.post(BASE + rid + "/retry")
+    assert retried.status_code == 200 and retried.json()["status"] == "PENDING"
+    with Session(engine) as db:
+        assert db.get(ReviewJob, rid).offline
+    assert jobs.process(engine, rid, provider=lambda _: pytest.fail("must stay offline"))
+    done = client.get(BASE + rid).json()
+    assert done["status"] == "DEGRADED" and done["failureCode"] == "HISTORICAL"
+    assert done["retryable"] is False and done["metrics"]
+
+
+def new_legacy_closed(client, engine, monkeypatch):
+    from test_api import new, step, trade
+    from test_reports import order
+
+    p = new(client)
+    sid = p.split("/")[-1]
+    with monkeypatch.context() as mp:
+        mp.setattr(cycles, "record", lambda *args, **kwargs: None)
+        order(client, p, trade(0, 10))
+        client.post(p + "/advance", json=step(1, "NEXT_DAY"))
+        order(client, p, trade(2, 10, "SELL"))
+    assert cycles.run(engine, True, sid)["reports"] == 1
+    return p
 
 
 def test_failed_computation_and_retry(client, engine, monkeypatch):
