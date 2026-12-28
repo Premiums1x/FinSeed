@@ -1,6 +1,50 @@
 {
   "pages": [
     {
+      "path": "pages/home/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "首页",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/replay/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "历史回放"
+      }
+    },
+    {
+      "path": "pages/desk/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "交易台"
+      }
+    },
+    {
+      "path": "pages/invest/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "自由投资",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/quote/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "行情"
+      }
+    },
+    {
+      "path": "pages/portfolio/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的资产"
+      }
+    },
+    {
       "path": "pages/reviews/index",
       "style": {
         "navigationStyle": "custom",

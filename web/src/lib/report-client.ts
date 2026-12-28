@@ -1,8 +1,9 @@
 import { minuteKeyReviver } from "./minute-key";
 import type { Bar } from "./types";
 import type {
-  Evidence, Explanation, FillContext, Finding, Metrics, PathPoint,
-  RecordedPlan, ReportDetail, ReportFill, ReportSummary, SessionReports, Trial,
+  ArchiveItem, Evidence, Explanation, FillContext, Finding, Metrics, PathPoint,
+  Profile, RecordedPlan, ReportArchive, ReportDetail, ReportFill, ReportSummary,
+  SessionArchive, SessionReports, Trial,
 } from "./report-types";
 
 /**
@@ -12,7 +13,7 @@ import type {
 const BASE = `${import.meta.env.VITE_API_BASE ?? "/api"}`;
 
 /** 报告接口返回的时间字段，统一成与成交、图表相同的分钟键。 */
-const TIME_KEYS = ["at", "anchorAt", "decisionAt", "cutoffAt", "lowAt", "barEndAt"];
+const TIME_KEYS = ["at", "anchorAt", "decisionAt", "cutoffAt", "lowAt", "barEndAt", "startAt", "currentAt", "updatedAt"];
 
 const STATUSES = ["PENDING", "PROCESSING", "READY", "DEGRADED", "FAILED"] as const;
 const SIDES = ["BUY", "SELL"] as const;
@@ -200,6 +201,53 @@ const parseSessionReports: Parser<SessionReports> = (raw, status) => {
   };
 };
 
+function parseArchiveItem(raw: unknown, path: string, status: number): ArchiveItem {
+  const s = rec(raw, path, status);
+  return {
+    ...parseSummary(s, path, status),
+    sessionId: text(s.sessionId, `${path}.sessionId`, status),
+    startAt: text(s.startAt, `${path}.startAt`, status),
+  };
+}
+
+const parseArchive: Parser<ReportArchive> = (raw, status) => {
+  const r = rec(raw, "archive", status);
+  return {
+    items: list(r.items, "archive.items", status).map((item, i) => parseArchiveItem(item, `archive.items[${i}]`, status)),
+    nextCursor: r.nextCursor === null ? null : text(r.nextCursor, "archive.nextCursor", status),
+  };
+};
+
+const parseSessionArchive: Parser<SessionArchive> = (raw, status) => {
+  const r = rec(raw, "sessions", status);
+  return {
+    items: list(r.items, "sessions.items", status).map((item, i) => {
+      const s = rec(item, `sessions.items[${i}]`, status);
+      return {
+        id: text(s.id, `sessions.items[${i}].id`, status),
+        startAt: text(s.startAt, `sessions.items[${i}].startAt`, status),
+        currentAt: text(s.currentAt, `sessions.items[${i}].currentAt`, status),
+        status: text(s.status, `sessions.items[${i}].status`, status),
+        version: int(s.version, `sessions.items[${i}].version`, status),
+        reportCount: int(s.reportCount, `sessions.items[${i}].reportCount`, status),
+        updatedAt: text(s.updatedAt, `sessions.items[${i}].updatedAt`, status),
+      };
+    }),
+    nextCursor: r.nextCursor === null ? null : text(r.nextCursor, "sessions.nextCursor", status),
+  };
+};
+
+const parseProfile: Parser<Profile> = (raw, status) => {
+  const p = rec(raw, "me", status);
+  return {
+    id: text(p.id, "me.id", status),
+    kind: p.kind === "LOCAL_DEMO" ? "LOCAL_DEMO" : bad("me.kind", status),
+    sessionCount: int(p.sessionCount, "me.sessionCount", status),
+    reportCount: int(p.reportCount, "me.reportCount", status),
+    latestReport: p.latestReport === null ? null : parseArchiveItem(p.latestReport, "me.latestReport", status),
+  };
+};
+
 const parseReportDetail: Parser<ReportDetail> = (raw, status) => {
   const d = rec(raw, "report", status);
   return {
@@ -235,6 +283,19 @@ export const reportClient = {
   /** 本局报告列表：按清仓倒序，用 closingFillId 找报告编号。 */
   listSessionReports: (sessionId: string, signal?: AbortSignal) =>
     request(`/replay/sessions/${encodeURIComponent(sessionId)}/reports`, parseSessionReports, { signal }),
+  /** 当前身份的跨局报告。cursor 取上一页最后一条的报告编号。 */
+  listArchive: (query: { cursor?: string | null; symbol?: string; status?: string; sessionId?: string } = {}, signal?: AbortSignal) => {
+    const params = new URLSearchParams();
+    if (query.cursor) params.set("cursor", query.cursor);
+    if (query.symbol) params.set("symbol", query.symbol);
+    if (query.status) params.set("status", query.status);
+    if (query.sessionId) params.set("sessionId", query.sessionId);
+    const suffix = params.size ? "?" + params.toString() : "";
+    return request("/reports" + suffix, parseArchive, { signal });
+  },
+  listSessions: (cursor?: string | null, signal?: AbortSignal) =>
+    request("/replay/sessions" + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""), parseSessionArchive, { signal }),
+  getProfile: (signal?: AbortSignal) => request("/me", parseProfile, { signal }),
   /** 报告详情：数值、证据、解释与限制。读取不会触发写入或模型调用。 */
   getReport: (reportId: string, signal?: AbortSignal) => request(`/reports/${encodeURIComponent(reportId)}`, parseReportDetail, { signal }),
   /** 成交证据窗口：校验归属，只读，不推进交易。 */

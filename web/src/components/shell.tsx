@@ -24,7 +24,13 @@ export function TopNav({ right }: { right?: ReactNode }) {
           </NavLink>
         ))}
       </nav>
-      <div className="ml-auto text-sm">{right ?? <span className="font-medium text-ink-2">模拟交易</span>}</div>
+      <div className="ml-auto text-sm">
+        {right ?? (
+          <NavLink to="/me" viewTransition className="rounded-full px-3 py-1.5 font-bold text-ink-2 hover:bg-ink/8 aria-[current=page]:bg-ink aria-[current=page]:text-paper">
+            我的
+          </NavLink>
+        )}
+      </div>
     </header>
   );
 }

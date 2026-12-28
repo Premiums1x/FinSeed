@@ -24,6 +24,31 @@ export type ReportSummary = {
 
 export type SessionReports = { version: number; items: ReportSummary[] };
 
+/** 跨局档案里的一条报告，附带所属局与开局时刻。 */
+export type ArchiveItem = ReportSummary & { sessionId: string; startAt: string };
+
+export type ReportArchive = { items: ArchiveItem[]; nextCursor: string | null };
+
+export type SessionCard = {
+  id: string;
+  startAt: string;
+  currentAt: string;
+  status: string;
+  version: number;
+  reportCount: number;
+  updatedAt: string;
+};
+
+export type SessionArchive = { items: SessionCard[]; nextCursor: string | null };
+
+export type Profile = {
+  id: string;
+  kind: "LOCAL_DEMO";
+  sessionCount: number;
+  reportCount: number;
+  latestReport: ArchiveItem | null;
+};
+
 /** 一笔成交的证据：成交后的剩余数量与剩余成本。 */
 export type Evidence = {
   id: string;

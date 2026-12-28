@@ -2,7 +2,6 @@
   <view class="page">
     <NavBar />
     <text class="display">我的练习</text>
-    <text class="lead">当前是本机演示身份，不需要注册。投资资产仍留在各自模式里，这里只汇总练习进度。</text>
 
     <StatePage v-if="phase === 'loading'" title="正在打开个人中心…" busy />
     <StatePage v-else-if="phase === 'error'" title="暂时读不到个人中心" :detail="error">

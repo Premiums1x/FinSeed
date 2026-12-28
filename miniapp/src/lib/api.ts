@@ -8,11 +8,12 @@ export class ApiError extends Error {
 
 type Method = "GET" | "POST";
 
-function request<T>(path: string, method: Method = "GET"): Promise<T> {
+function request<T>(path: string, method: Method = "GET", body?: object): Promise<T> {
   return new Promise((resolve, reject) => {
     uni.request({
       url: BASE + path,
       method,
+      data: body,
       timeout: 15000,
       success: (res) => {
         const data = res.data as { code?: string; message?: string };
@@ -26,6 +27,8 @@ function request<T>(path: string, method: Method = "GET"): Promise<T> {
     });
   });
 }
+
+export const newCommand = () => `cmd-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
 export type ArchiveItem = {
   id: string;
@@ -118,6 +121,61 @@ function query(params: ReportQuery) {
   return parts.length ? "?" + parts.join("&") : "";
 }
 
+export type ReplayBar = { at: string; openMills: number; highMills: number; lowMills: number; closeMills: number; volume: number };
+export type ReplayQuote = { symbol: string; name: string; unit: string; previousCloseMills: number | null; bars: ReplayBar[] };
+export type ReplayPosition = { symbol: string; quantity: number; costMills: number; marketValueMills: number; unrealizedMills: number };
+export type ReplaySnapshot = {
+  id: string;
+  datasetId: string;
+  version: number;
+  startAt: string;
+  currentAt: string;
+  status: "ACTIVE" | "FINISHED";
+  hasNextDay: boolean;
+  account: { initialMills: number; cashMills: number; marketValueMills: number; totalMills: number; realizedMills: number; unrealizedMills: number; pnlMills: number };
+  positions: ReplayPosition[];
+  quotes: ReplayQuote[];
+};
+export type ReplayFill = {
+  id: string;
+  symbol: string;
+  side: "BUY" | "SELL";
+  quantity: number;
+  barEndAt: string;
+  priceMills: number;
+  amountMills: number;
+  realizedMills: number | null;
+};
+export type ReplayOptions = { datasetId: string; starts: string[]; defaultStartAt: string; symbols: { symbol: string; name: string; unit: string }[] };
+export type OrderResult = { status: "FILLED" | "REJECTED"; reason: string | null; fill: ReplayFill | null; snapshot: ReplaySnapshot };
+
+export type InvestQuote = {
+  id: string;
+  symbol: string;
+  name: string;
+  kind: "STOCK" | "ETF";
+  unit: "股" | "份";
+  status: string;
+  lastMills: number;
+  previousCloseMills: number;
+  openMills: number;
+  highMills: number;
+  lowMills: number;
+};
+export type InvestAccount = {
+  id: string;
+  version: number;
+  cashMills: number;
+  totalMills: number;
+  pnlMills: number;
+  positions: { symbol: string; quantity: number; marketValueMills: number; unrealizedMills: number }[];
+  fills: { id: string; symbol: string; side: string; quantity: number; priceMills: number; amountMills: number; realizedMills: number | null }[];
+};
+export type InvestState = {
+  market: { mode: string; status: string; quotes: InvestQuote[]; progress: { read: number; total: number } | null };
+  account: InvestAccount | null;
+};
+
 export const api = {
   listReports: (params: ReportQuery = {}) =>
     request<{ items: ArchiveItem[]; nextCursor: string | null }>("/reports" + query(params)),
@@ -126,4 +184,20 @@ export const api = {
     request<FillContext>(`/replay/sessions/${encodeURIComponent(sessionId)}/fills/${encodeURIComponent(fillId)}/context`),
   getProfile: () => request<Profile>("/me"),
   listSessions: () => request<{ items: SessionCard[]; nextCursor: string | null }>("/replay/sessions"),
+  replayOptions: () => request<ReplayOptions>("/replay/options"),
+  createSession: (datasetId: string, startAt: string, commandId: string) =>
+    request<ReplaySnapshot>("/replay/sessions", "POST", { commandId, datasetId, startAt }),
+  getSession: (id: string) => request<ReplaySnapshot>("/replay/sessions/" + encodeURIComponent(id)),
+  getFills: (id: string) => request<{ version: number; items: ReplayFill[] }>("/replay/sessions/" + encodeURIComponent(id) + "/fills"),
+  advance: (id: string, expectedVersion: number, mode: "BAR" | "NEXT_DAY", commandId: string) =>
+    request<ReplaySnapshot>("/replay/sessions/" + encodeURIComponent(id) + "/advance", "POST", { commandId, expectedVersion, mode }),
+  order: (id: string, body: { commandId: string; expectedVersion: number; symbol: string; side: "BUY" | "SELL"; quantity: number; plan?: { reason: string | null; targetWeightBps: number | null; holdingBars: number | null } }) =>
+    request<OrderResult>("/replay/sessions/" + encodeURIComponent(id) + "/orders", "POST", body),
+  investMarket: () => request<InvestState>("/invest/market"),
+  investAccount: (id: string) => request<InvestState>("/invest/accounts/" + encodeURIComponent(id)),
+  investOpen: (commandId: string) => request<InvestState>("/invest/accounts", "POST", { commandId }),
+  investNext: (id: string, expectedVersion: number, commandId: string) =>
+    request<InvestState>("/invest/accounts/" + encodeURIComponent(id) + "/next", "POST", { commandId, expectedVersion }),
+  investOrder: (id: string, body: { commandId: string; expectedVersion: number; symbol: string; side: "BUY" | "SELL"; quantity: number; quoteId: string }) =>
+    request<InvestState>("/invest/accounts/" + encodeURIComponent(id) + "/orders", "POST", body),
 };

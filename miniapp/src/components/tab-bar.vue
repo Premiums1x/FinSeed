@@ -1,21 +1,25 @@
 <template>
   <view class="tabbar">
-    <view :class="['item', current === 'reviews' ? 'on' : '']" @click="go('reviews')">
-      <image class="icon-img" :src="current === 'reviews' ? '/static/tab-reviews-on.png' : '/static/tab-reviews.png'" mode="aspectFit" />
-      <text class="label">复盘</text>
-    </view>
-    <view :class="['item', current === 'me' ? 'on' : '']" @click="go('me')">
-      <image class="icon-img" :src="current === 'me' ? '/static/tab-me-on.png' : '/static/tab-me.png'" mode="aspectFit" />
-      <text class="label">我的</text>
+    <view v-for="item in items" :key="item.id" :class="['item', current === item.id ? 'on' : '']" @click="go(item.path)">
+      <view class="icon">{{ item.mark }}</view>
+      <text class="label">{{ item.label }}</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-defineProps<{ current: "reviews" | "me" }>();
+defineProps<{ current: "home" | "replay" | "invest" | "reviews" | "me" }>();
 
-function go(page: "reviews" | "me") {
-  uni.redirectTo({ url: page === "reviews" ? "/pages/reviews/index" : "/pages/me/index" });
+const items = [
+  { id: "home", label: "首页", mark: "首", path: "/pages/home/index" },
+  { id: "replay", label: "回放", mark: "回", path: "/pages/replay/index" },
+  { id: "invest", label: "投资", mark: "投", path: "/pages/invest/index" },
+  { id: "reviews", label: "复盘", mark: "复", path: "/pages/reviews/index" },
+  { id: "me", label: "我的", mark: "我", path: "/pages/me/index" },
+] as const;
+
+function go(path: string) {
+  uni.redirectTo({ url: path });
 }
 </script>
 
@@ -41,14 +45,17 @@ function go(page: "reviews" | "me") {
   gap: 4rpx;
   color: #4a4563;
 }
-.icon-img {
-  width: 88rpx;
-  height: 52rpx;
-  padding: 8rpx 0;
+.icon {
+  width: 56rpx;
+  height: 44rpx;
   border-radius: 999rpx;
-  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: 800;
 }
 .item.on { color: #1c1833; }
-.item.on .icon-img { background: #ffc72c; }
+.item.on .icon { background: #ffc72c; }
 .label { font-size: 20rpx; font-weight: 800; }
 </style>

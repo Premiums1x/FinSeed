@@ -2,7 +2,6 @@
   <view class="page">
     <NavBar />
     <text class="display">全部复盘记录</text>
-    <text class="lead">跨局查看已经清仓的报告。筛选只改变列表，不改任何一局的交易。</text>
 
     <view class="chips">
       <button v-for="item in symbols" :key="item.id || 'all-symbols'" :class="['chip', symbol === item.id ? 'on' : '']" @click="setSymbol(item.id)">{{ item.label }}</button>
@@ -15,7 +14,9 @@
     <StatePage v-else-if="phase === 'error'" title="暂时读不到全部记录" :detail="error">
       <button class="btn" @click="load()">重新读取</button>
     </StatePage>
-    <StatePage v-else-if="!items.length" title="还没有可以复盘的买卖" detail="完成一笔清仓后，这里会留下跨局记录。" />
+    <StatePage v-else-if="!items.length" title="还没有可以复盘的买卖">
+      <button class="btn" @click="goReplay">去历史回放</button>
+    </StatePage>
     <view v-else>
       <ReportCard v-for="item in items" :key="item.id" :item="item" @open="open(item)" />
       <view v-if="cursor" class="more">
@@ -81,6 +82,10 @@ function setStatus(next: string) {
 
 function open(item: ArchiveItem) {
   uni.navigateTo({ url: `/pages/detail/index?id=${encodeURIComponent(item.id)}` });
+}
+
+function goReplay() {
+  uni.redirectTo({ url: "/pages/replay/index" });
 }
 
 onShow(() => load());

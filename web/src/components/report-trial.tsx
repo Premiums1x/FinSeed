@@ -267,9 +267,6 @@ export function TrialLab({ metrics, symbol, entryPriceMills, compact }: { metric
             ))}
           </div>
         </div>
-        <p className="mt-4 px-2 text-sm text-white/85">
-          只改数量，买卖时间和价格不变。实际与按计划两列是服务端核算结果，试算列按数量等比例推算，不会改动账户，也没有计手续费。
-        </p>
       </div>
     </section>
   );

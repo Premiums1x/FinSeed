@@ -11,7 +11,6 @@
       <button class="btn" @click="load">重新读取</button>
     </StatePage>
     <view v-else>
-      <text class="lead">{{ view === "decision" ? "只显示下单前已经看到的 K 线。" : "行情截止到成交所在的 K 线。" }}</text>
       <text class="cutoff">截至 {{ stamp(cutoff) }}</text>
       <KlineChart :bars="visible" />
       <view class="paper">
@@ -26,7 +25,6 @@
           </view>
         </view>
       </view>
-      <text class="foot">证据窗口只读，不会推进回放时间，也不会改变现金、持仓或交易版本。</text>
     </view>
   </view>
 </template>

@@ -295,7 +295,6 @@ function Lab({ round, data, compact }: { round: Round; data: Analysis; compact: 
             ))}
           </div>
         </div>
-        <p className="mt-4 px-2 text-sm text-white/85">只改数量，买卖时间和价格不变。不影响账户，未计手续费。</p>
       </div>
     </section>
   );

@@ -11,7 +11,6 @@
         <StatusPill :status="report.status" />
         <view v-if="failed" class="block">
           <text class="display">这一轮的核算没有通过</text>
-          <text class="lead">为了不给你错误的盈亏，这份报告不展示任何数字。成交记录仍然保留。</text>
         </view>
         <view v-else-if="metrics" class="block">
           <view class="head">
@@ -54,7 +53,6 @@
         </view>
         <view v-else class="block">
           <text class="display">数值还在核算中</text>
-          <text class="lead">报告可能要几十秒。数值算好后会先显示，页面会自己继续读取。</text>
         </view>
       </view>
 
@@ -66,13 +64,11 @@
 
       <view v-if="metrics?.path?.length" class="section">
         <text class="display small">这 {{ metrics.holdingBars }} 根 K 线里，收益怎么走</text>
-        <text class="lead">曲线是这一轮已实现加收盘浮动盈亏，来自服务端核算</text>
         <PathChart :path="metrics.path" />
       </view>
 
       <view v-if="report.content?.findings?.length" class="section">
         <text class="display small">AI 辅助分析</text>
-        <text class="lead">每条结论都能点开支撑它的成交记录。</text>
         <view v-for="(finding, i) in report.content.findings" :key="i" class="paper">
           <text class="topic">{{ finding.topic }}</text>
           <text class="finding">{{ finding.text }}</text>
@@ -87,7 +83,6 @@
         <view class="paper soft">
           <text class="name">按计划 {{ metrics.trial.plannedQty }} {{ unitOf(report.symbol) }}</text>
           <text :class="['pnl-sm', 'figure', toneClass(metrics.trial.plannedRealizedMills)]">{{ yuan(metrics.trial.plannedRealizedMills, true) }}</text>
-          <text class="meta">只对照数量，买卖时间和价格仍按当时成交。</text>
         </view>
       </view>
       <view v-else-if="metrics?.trialReason" class="section">
@@ -96,7 +91,6 @@
 
       <view id="trades" class="section">
         <text class="display small">这 {{ report.evidence.length }} 笔成交</text>
-        <text class="lead">每一笔都能打开当时的行情：下单前看到什么，和成交时发生了什么。</text>
         <view class="paper trades">
           <view v-for="item in report.evidence" :key="item.id" class="trade" @click="openFill(item.fill.id)">
             <text :class="['badge', item.fill.side === 'BUY' ? 'buy' : 'sell']">{{ item.fill.side === 'BUY' ? '买' : '卖' }}</text>

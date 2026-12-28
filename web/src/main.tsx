@@ -30,6 +30,7 @@ const router = createBrowserRouter([
   ] : []),
   { path: "/reviews", Component: Reviews },
   { path: "/reviews/:sessionId/:sellFillId", HydrateFallback: Fallback, lazy: async () => ({ Component: (await import("./pages/review-detail")).default }) },
+  { path: "/me", HydrateFallback: Fallback, lazy: async () => ({ Component: (await import("./pages/me")).default }) },
   { path: "*", Component: NotFound },
 ]);
 
