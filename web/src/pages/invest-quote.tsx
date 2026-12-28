@@ -28,7 +28,7 @@ function Detail({ state, quote: q }: { state: InvestState; quote: InvestQuote })
     <>
       <MarketBar state={state} />
       <div className="mx-auto grid w-full max-w-[1440px] flex-1 gap-4 px-3 pb-4 pt-3 lg:max-h-[860px] lg:grid-cols-[minmax(0,1fr)_372px] lg:px-10 lg:pb-6">
-        <section className="night flex min-w-0 flex-col rounded-[28px] bg-field p-4 lg:rounded-[36px] lg:p-6" style={{ viewTransitionName: `stock-${q.symbol}` }} aria-label="行情">
+        <section className="flex min-w-0 flex-col rounded-[28px] border border-line bg-paper p-4 lg:rounded-[36px] lg:p-6" style={{ viewTransitionName: `stock-${q.symbol}` }} aria-label="行情">
           <div className="flex items-center gap-2">
             <button type="button" aria-label="返回" onClick={() => (key === "default" ? navigate("/invest") : navigate(-1))} className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-ink/10"><ArrowLeft className="size-5" /></button>
             <h1 className="min-w-0 text-xl font-extrabold leading-tight">{q.name}<span className="ml-2 whitespace-nowrap text-sm font-normal text-ink-2">{q.symbol}</span></h1>
@@ -41,11 +41,11 @@ function Detail({ state, quote: q }: { state: InvestState; quote: InvestQuote })
             </div>
             <dl className="grid grid-cols-2 gap-2 text-sm max-sm:w-full">
               {([["卖一", q.askMills], ["买一", q.bidMills]] as const).map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between gap-4 rounded-2xl bg-paper px-4 py-2.5"><dt className="text-ink-2">{k}</dt><dd className="figure text-base">{v === null ? "—" : price(v, q.digits)}</dd></div>
+                <div key={k} className="flex items-baseline justify-between gap-4 rounded-2xl bg-field px-4 py-2.5"><dt className="text-ink-2">{k}</dt><dd className="figure text-base">{v === null ? "—" : price(v, q.digits)}</dd></div>
               ))}
             </dl>
           </div>
-          <div className="mt-3 h-[230px] [--chart-ground:var(--field)] lg:h-auto lg:min-h-[180px] lg:flex-1 lg:contain-size">
+          <div className="mt-3 h-[230px] [--chart-ground:var(--paper)] lg:h-auto lg:min-h-[180px] lg:flex-1 lg:contain-size">
             <InvestChart quote={q} range={market.range} fills={fills} costMills={held ? held.costMills / held.quantity : null} compact={compact} />
           </div>
           <DayRange quote={q} className="mt-2" />

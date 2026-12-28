@@ -24,7 +24,7 @@ export function TopNav({ right }: { right?: ReactNode }) {
           </NavLink>
         ))}
       </nav>
-      <div className="ml-auto text-sm">{right ?? <span className="font-medium opacity-75">模拟交易</span>}</div>
+      <div className="ml-auto text-sm">{right ?? <span className="font-medium text-ink-2">模拟交易</span>}</div>
     </header>
   );
 }

@@ -68,16 +68,17 @@ export function PositionGauge({ value, plan, actual, tone = "ink", size = "md", 
       </div>
       {slider && (
         <Slider.Root
-          className={cn("absolute inset-x-0 top-[13px] flex touch-none items-center", tall ? "h-[50px]" : "h-9")}
+          className={cn("absolute inset-x-0 top-[18px] flex touch-none items-center", tall ? "h-10" : "h-[26px]")}
           min={0} max={Math.max(1, slider.max)} value={[Math.min(slider.value, slider.max)]}
           onValueChange={([x]) => slider.onChange(Math.max(slider.min ?? 1, x))}
         >
           <Slider.Track className="h-full grow cursor-pointer" />
           <Slider.Thumb
             aria-label={slider.label} aria-valuetext={`${slider.value} ${slider.unit}`}
-            className={cn("grid w-[22px] cursor-grab place-items-center rounded-full border-[3px] bg-paper shadow-[0_3px_10px_rgb(28_24_51/.3)] transition-transform active:scale-110 active:cursor-grabbing", tall ? "h-[50px]" : "h-9", tone === "ink" ? "border-ink" : "border-what")}
+            className="group relative flex h-full w-[22px] cursor-grab items-center justify-center rounded-sm bg-transparent active:cursor-grabbing"
           >
-            <i className={cn("h-3 w-[3px] rounded-full", tone === "ink" ? "bg-ink" : "bg-what")} />
+            <i className={cn("h-full w-[3px] rounded-full ring-1 ring-paper transition-transform group-active:scale-x-125", tone === "ink" ? "bg-ink" : "bg-what")} />
+            <i className={cn("absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rounded-full ring-2 ring-paper shadow-[0_1px_4px_rgb(28_24_51/.28)] transition-transform group-active:scale-110", tone === "ink" ? "bg-ink" : "bg-what")} />
           </Slider.Thumb>
         </Slider.Root>
       )}
