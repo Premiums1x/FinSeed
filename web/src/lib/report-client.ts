@@ -32,10 +32,13 @@ export class ReportError extends Error {
 
 type Parser<T> = (raw: unknown, status: number) => T;
 
-async function request<T>(path: string, parse: Parser<T>): Promise<T> {
+/** method 只用于人工重试；signal 让页面卸载时能取消在途请求。 */
+type RequestOptions = { method?: "GET" | "POST"; signal?: AbortSignal };
+
+async function request<T>(path: string, parse: Parser<T>, options: RequestOptions = {}): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(BASE + path, { headers: { accept: "application/json" } });
+    res = await fetch(BASE + path, { method: options.method ?? "GET", headers: { accept: "application/json" }, signal: options.signal });
   } catch {
     throw new ReportError("NETWORK", "连接不上报告服务，请检查网络后重试");
   }
@@ -230,11 +233,16 @@ const parseFillContext: Parser<FillContext> = (raw, status) => {
 
 export const reportClient = {
   /** 本局报告列表：按清仓倒序，用 closingFillId 找报告编号。 */
-  listSessionReports: (sessionId: string) =>
-    request(`/replay/sessions/${encodeURIComponent(sessionId)}/reports`, parseSessionReports),
+  listSessionReports: (sessionId: string, signal?: AbortSignal) =>
+    request(`/replay/sessions/${encodeURIComponent(sessionId)}/reports`, parseSessionReports, { signal }),
   /** 报告详情：数值、证据、解释与限制。读取不会触发写入或模型调用。 */
-  getReport: (reportId: string) => request(`/reports/${encodeURIComponent(reportId)}`, parseReportDetail),
+  getReport: (reportId: string, signal?: AbortSignal) => request(`/reports/${encodeURIComponent(reportId)}`, parseReportDetail, { signal }),
   /** 成交证据窗口：校验归属，只读，不推进交易。 */
-  getFillContext: (sessionId: string, fillId: string) =>
-    request(`/replay/sessions/${encodeURIComponent(sessionId)}/fills/${encodeURIComponent(fillId)}/context`, parseFillContext),
+  getFillContext: (sessionId: string, fillId: string, signal?: AbortSignal) =>
+    request(`/replay/sessions/${encodeURIComponent(sessionId)}/fills/${encodeURIComponent(fillId)}/context`, parseFillContext, { signal }),
+  /**
+   * 人工重试：只在用户明确点击时调用，不新建报告，返回同一份详情。
+   * 进入页面、刷新、重新联网都不会触发它。
+   */
+  retryReport: (reportId: string) => request(`/reports/${encodeURIComponent(reportId)}/retry`, parseReportDetail, { method: "POST" }),
 };

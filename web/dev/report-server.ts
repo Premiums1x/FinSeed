@@ -14,7 +14,12 @@ type Samples = {
   /** 键为 `${sessionId}/${fillId}` */
   contexts: Record<string, { sessionId: string; fillId: string }>;
   states: Record<string, unknown>;
+  errors: Record<string, { status: number; body: { code: string; message: string } }>;
 };
+
+/** 样例报告只需要读到 retryable，用来决定重试是原样返回还是回 409。 */
+const reportOf = (s: Samples, id: string) =>
+  (Object.hasOwn(s.reports, id) ? s.reports[id] : Object.hasOwn(s.states, id) ? s.states[id] : null) as Record<string, unknown> | null;
 
 const FILE = path.resolve(import.meta.dirname, "../../docs/samples/reports.json");
 
@@ -34,14 +39,21 @@ export function reportDevServer(file = FILE): Plugin {
 
       // 挂载在 /api 且早于回放开发服务，避免 .../fills/{id}/context 被成交列表截走
       server.middlewares.use("/api", (req, res, next) => {
-        if (req.method !== "GET") return next();
         const parts = (req.url ?? "").split("?")[0].split("/").filter(Boolean);
         const [a, b, c, d, e, f] = parts;
         try {
-          if (a === "reports" && b && parts.length === 2) {
+          // 人工重试：可重试的报告原样返回同一份详情，不可重试的按契约回 409
+          if (req.method === "POST" && a === "reports" && b && c === "retry" && parts.length === 3) {
             const s = samples();
+            const report = reportOf(s, b);
+            if (!report) return missing(res, "这份报告");
+            // 重试只把任务重新排队，不新建报告；这里用同一份报告改成 PENDING 来模拟重新排队
+            return report.retryable ? send(res, 200, { ...report, status: "PENDING" }) : send(res, s.errors.retry.status, s.errors.retry.body);
+          }
+          if (req.method !== "GET") return next();
+          if (a === "reports" && b && parts.length === 2) {
             // 样例编号之外，五种状态名也可直接读取，例如 /api/reports/DEGRADED
-            const report = Object.hasOwn(s.reports, b) ? s.reports[b] : Object.hasOwn(s.states, b) ? s.states[b] : null;
+            const report = reportOf(samples(), b);
             return report ? send(res, 200, report) : missing(res, "这份报告");
           }
           if (a === "replay" && b === "sessions" && c && d === "reports" && parts.length === 4) {
